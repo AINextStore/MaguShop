@@ -1,0 +1,120 @@
+export interface WCImage {
+  id: number;
+  src: string;
+  alt: string;
+  name: string;
+}
+
+export interface WCCategory {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  count: number;
+  image: WCImage | null;
+  parent: number;
+}
+
+export interface WCReview {
+  id: number;
+  reviewer: string;
+  review: string;
+  rating: number;
+  date_created: string;
+}
+
+export interface WCProduct {
+  id: number;
+  name: string;
+  slug: string;
+  permalink: string;
+  description: string;
+  short_description: string;
+  sku: string;
+  price: string;
+  regular_price: string;
+  sale_price: string;
+  on_sale: boolean;
+  average_rating: string;
+  rating_count: number;
+  images: WCImage[];
+  categories: Array<{ id: number; name: string; slug: string }>;
+  stock_status: "instock" | "outofstock" | "onbackorder";
+  meta_data?: Array<{ key: string; value: unknown }>;
+}
+
+export interface CartItem {
+  key: string;
+  id: number;
+  quantity: number;
+  name: string;
+  slug: string;
+  price: number;
+  regularPrice: number;
+  image: string;
+  lineTotal: number;
+}
+
+export interface Cart {
+  items: CartItem[];
+  itemCount: number;
+  subtotal: number;
+  total: number;
+  currency: string;
+}
+
+export interface StoreCartItem {
+  key: string;
+  id: number;
+  quantity: number;
+  name: string;
+  slug: string;
+  prices: {
+    price: string;
+    regular_price: string;
+    sale_price: string;
+    currency_code: string;
+  };
+  images: Array<{ src: string; alt: string }>;
+  totals: {
+    line_total: string;
+  };
+}
+
+export interface StoreCart {
+  items: StoreCartItem[];
+  items_count: number;
+  totals: {
+    total_items: string;
+    total_price: string;
+    currency_code: string;
+  };
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  shortDescription: string;
+  sku: string;
+  price: number;
+  regularPrice: number;
+  salePrice: number;
+  onSale: boolean;
+  averageRating: number;
+  ratingCount: number;
+  images: WCImage[];
+  categories: Array<{ id: number; name: string; slug: string }>;
+  inStock: boolean;
+  benefits?: string[];
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  count: number;
+  image: WCImage | null;
+}

@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+:root {
+  /* ── Neutrals: warm stone + cool ink ── */
+  --stone-50: #faf9f6;
+  --stone-100: #f3f0e8;
+  --stone-200: #e8e3d8;
+  --surface: #faf8f4;
+  --background: #f0ebe3;
+  --foreground: #0f1816;
+  --ink: #152220;
+  --ink-muted: #4d5f59;
+
+  /* ── Primary: deep forest emerald ── */
+  --brand-50: #edf5f1;
+  --brand-100: #d4e8df;
+  --brand-200: #a8d0c0;
+  --brand-300: #6fb39a;
+  --brand-400: #42957a;
+  --brand-500: #2b7862;
+  --brand-600: #22604e;
+  --brand-700: #1c4d3f;
+  --brand-800: #173f34;
+  --brand-900: #13302a;
+  --brand-950: #0b1d19;
+
+  /* ── Secondary: copper & amber ── */
+  --copper-50: #faf4ec;
+  --copper-100: #f3e6d4;
+  --copper-200: #e6ccad;
+  --copper-300: #d6ad7e;
+  --copper-400: #c48f56;
+  --copper-500: #b47a42;
+  --copper-600: #986336;
+  --copper-700: #7a4f2c;
+  --accent-warm: #c4864a;
+  --gold: #c9a06a;
+  --bronze: #8f6b45;
+
+  /* ── Tertiary: sage & moss ── */
+  --sage-50: #f1f4ef;
+  --sage-100: #dfe6da;
+  --sage-200: #c2d0b9;
+  --sage-300: #9eb391;
+  --sage-400: #7a9670;
+  --sage-500: #5f7a56;
+
+  /* ── Accent: aqua shimmer ── */
+  --accent: #42d4bb;
+  --accent-light: #86ebe0;
+  --accent-deep: #1fb8a0;
+
+  /* ── Depth: midnight forest ── */
+  --midnight: #0f1a17;
+  --midnight-elevated: #172824;
+  --plum-shadow: #1a2420;
+
+  /* ── Semantic ── */
+  --rose-muted: #c07868;
+  --rose-soft: #f6ece9;
+  --rose-deep: #9e5a4c;
+}
+
+@theme inline {
+  --color-stone-50: var(--stone-50);
+  --color-stone-100: var(--stone-100);
+  --color-stone-200: var(--stone-200);
+  --color-surface: var(--surface);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-copper-50: var(--copper-50);
+  --color-copper-100: var(--copper-100);
+  --color-copper-200: var(--copper-200);
+  --color-copper-300: var(--copper-300);
+  --color-copper-400: var(--copper-400);
+  --color-copper-500: var(--copper-500);
+  --color-copper-600: var(--copper-600);
+  --color-copper-700: var(--copper-700);
+  --color-sage-50: var(--sage-50);
+  --color-sage-100: var(--sage-100);
+  --color-sage-200: var(--sage-200);
+  --color-sage-300: var(--sage-300);
+  --color-sage-400: var(--sage-400);
+  --color-sage-500: var(--sage-500);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-warm: var(--accent-warm);
+  --color-gold: var(--gold);
+  --color-bronze: var(--bronze);
+  --color-midnight: var(--midnight);
+  --color-midnight-elevated: var(--midnight-elevated);
+  --color-rose-muted: var(--rose-muted);
+  --color-rose-soft: var(--rose-soft);
+  --color-rose-deep: var(--rose-deep);
+  --font-sans: var(--font-plus-jakarta);
+  --font-display: var(--font-outfit);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+}
+
+/* ── Premium utilities ── */
+
+.glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(250, 248, 244, 0.72) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.premium-page {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent) 0, transparent 58%),
+    radial-gradient(ellipse 55% 45% at 100% 0%, color-mix(in srgb, var(--copper-300) 16%, transparent) 0, transparent 52%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, color-mix(in srgb, var(--sage-300) 12%, transparent) 0, transparent 55%),
+    radial-gradient(ellipse 80% 40% at 20% 80%, color-mix(in srgb, var(--brand-400) 8%, transparent) 0, transparent 50%),
+    linear-gradient(168deg, var(--stone-50) 0%, var(--background) 45%, color-mix(in srgb, var(--copper-50) 40%, var(--background)) 100%);
+}
+
+.mesh-gradient {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 75% 60% at 5% 5%, color-mix(in srgb, var(--accent-light) 22%, transparent) 0, transparent 58%),
+    radial-gradient(ellipse 50% 45% at 95% 10%, color-mix(in srgb, var(--copper-200) 25%, transparent) 0, transparent 50%),
+    radial-gradient(ellipse 65% 45% at 50% 100%, color-mix(in srgb, var(--brand-200) 30%, transparent) 0, transparent 52%),
+    linear-gradient(175deg, var(--surface) 0%, var(--background) 100%);
+}
+
+.card-modern,
+.card-premium {
+  border: 1px solid color-mix(in srgb, var(--brand-900) 7%, transparent);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    color-mix(in srgb, var(--stone-50) 85%, white) 55%,
+    color-mix(in srgb, var(--sage-50) 30%, white) 100%
+  );
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--brand-950) 4%, transparent),
+    0 4px 20px color-mix(in srgb, var(--brand-900) 5%, transparent),
+    0 20px 50px color-mix(in srgb, var(--copper-700) 4%, transparent);
+}
+
+.card-warm {
+  border: 1px solid color-mix(in srgb, var(--copper-400) 18%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--rose-soft) 70%, white) 0%,
+    color-mix(in srgb, var(--copper-50) 80%, white) 100%
+  );
+  box-shadow:
+    0 4px 20px color-mix(in srgb, var(--copper-600) 6%, transparent);
+}
+
+.card-cool {
+  border: 1px solid color-mix(in srgb, var(--brand-300) 22%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--brand-50) 80%, white) 0%,
+    color-mix(in srgb, var(--sage-50) 60%, white) 100%
+  );
+  box-shadow:
+    0 4px 20px color-mix(in srgb, var(--brand-700) 6%, transparent);
+}
+
+.section-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  font-family: var(--font-outfit), sans-serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.page-header {
+  padding-top: 3rem;
+  padding-bottom: 2rem;
+}
+
+.page-header .section-label {
+  color: var(--copper-500);
+}
+
+.page-header .section-title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  margin-top: 0.75rem;
+}
+
+.text-gradient {
+  background: linear-gradient(
+    125deg,
+    var(--brand-800) 0%,
+    var(--brand-500) 38%,
+    var(--accent-deep) 72%,
+    var(--copper-400) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-warm {
+  background: linear-gradient(135deg, var(--copper-600) 0%, var(--gold) 50%, var(--copper-300) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.divider-gold {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--copper-300),
+    var(--gold),
+    var(--copper-300),
+    transparent
+  );
+  opacity: 0.55;
+}
+
+/* ── Prose ── */
+
+.prose-product h2 {
+  font-family: var(--font-outfit), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--brand-900);
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose-product h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--brand-800);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-product p,
+.prose-product li {
+  color: var(--ink-muted);
+  line-height: 1.75;
+}
+
+.prose-product ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.legal-content a {
+  color: var(--brand-600);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-content a:hover {
+  color: var(--brand-800);
+}
+
+.legal-content ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.legal-content ul li {
+  margin-top: 0.35rem;
+}
+
+.legal-content strong {
+  color: var(--brand-800);
+  font-weight: 600;
+}
+
+/* ── Animations ── */
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-deep) 40%, transparent); }
+  70% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent-deep) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-deep) 0%, transparent); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out both;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.body-zone-pulse {
+  animation: pulse-ring 2s infinite;
+}
+
+.top-bar-premium {
+  background: linear-gradient(
+    95deg,
+    var(--midnight) 0%,
+    var(--brand-950) 22%,
+    var(--brand-900) 42%,
+    color-mix(in srgb, var(--brand-800) 80%, var(--midnight-elevated)) 55%,
+    var(--brand-950) 72%,
+    var(--midnight) 100%
+  );
+}
