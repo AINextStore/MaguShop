@@ -1,5 +1,9 @@
 import type { WCProduct, Product } from "./types";
 
+export function isPublishedWCProduct(product: WCProduct): boolean {
+  return product.status === undefined || product.status === "publish";
+}
+
 export function isWooCommerceConfigured(): boolean {
   return Boolean(
     process.env.WC_STORE_URL &&

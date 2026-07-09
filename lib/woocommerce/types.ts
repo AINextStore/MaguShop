@@ -27,6 +27,7 @@ export interface WCProduct {
   id: number;
   name: string;
   slug: string;
+  status?: "draft" | "pending" | "private" | "publish";
   permalink: string;
   description: string;
   short_description: string;

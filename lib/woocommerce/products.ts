@@ -4,6 +4,7 @@ import {
   fallbackProducts,
 } from "@/lib/woocommerce/fallback";
 import {
+  isPublishedWCProduct,
   isWooCommerceConfigured,
   mapWCProduct,
 } from "@/lib/woocommerce/client";
@@ -45,7 +46,7 @@ export async function getProducts(): Promise<Product[]> {
       "products?status=publish&per_page=100",
       { next: { revalidate: revalidateTimes.shop, tags: [cacheTags.products] } },
     );
-    return data.map(mapWCProduct);
+    return data.filter(isPublishedWCProduct).map(mapWCProduct);
   } catch {
     return fallbackProducts;
   }
@@ -66,7 +67,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
         },
       },
     );
-    const product = data[0];
+    const product = data.find(isPublishedWCProduct);
     return product ? mapWCProduct(product) : null;
   } catch {
     return fallbackProducts.find((p) => p.slug === slug) ?? null;
