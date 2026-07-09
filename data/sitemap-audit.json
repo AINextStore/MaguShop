@@ -1,0 +1,27 @@
+{
+  "totalLiveUrls": 190,
+  "keptCount": 17,
+  "redirectCount": 178,
+  "kept": [
+    "/",
+    "/checkout/",
+    "/kontakt/",
+    "/kosarica/",
+    "/o-nas/",
+    "/piskotki/",
+    "/pravilnik-o-zasebnosti/",
+    "/product-category/bolecine-hrbta/",
+    "/product-category/bolecine-ramen/",
+    "/product-category/bolecine-sklepov/",
+    "/product-category/bolecine-vratu/",
+    "/product-category/lajsanje-bolecin/",
+    "/product/gel-kapa-za-migreno/",
+    "/product/terapevtska-zapestnica-z-energijo/",
+    "/reklamacije-in-vracila/",
+    "/splosni-pogoji-poslovanja/",
+    "/trgovina/"
+  ],
+  "aliases": {
+    "/product/super-gel-kapa-za-migreno/": "/product/gel-kapa-za-migreno/"
+  }
+}

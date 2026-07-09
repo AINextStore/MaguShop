@@ -8,7 +8,7 @@ export const mainNav = [
 export const footerNav = {
   shop: [
     { label: "Vsi izdelki", href: "/trgovina/" },
-    { label: "Gel kapa za migreno", href: "/product/gel-kapa-za-migrene/" },
+    { label: "Gel kapa za migreno", href: "/product/gel-kapa-za-migreno/" },
     {
       label: "Terapevtska zapestnica",
       href: "/product/terapevtska-zapestnica-z-energijo/",

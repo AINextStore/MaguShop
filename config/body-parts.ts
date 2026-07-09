@@ -10,7 +10,7 @@ export const bodyParts: BodyPart[] = [
     id: "head",
     label: "Glava & migrene",
     description: "Hladna terapija za migrene in glavobole",
-    href: "/product/gel-kapa-za-migrene/",
+    href: "/product/gel-kapa-za-migreno/",
   },
   {
     id: "neck",

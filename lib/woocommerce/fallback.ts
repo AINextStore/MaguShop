@@ -7,7 +7,7 @@ export const fallbackProducts: Product[] = [
   {
     id: 1,
     name: "Gel kapa za migreno",
-    slug: "gel-kapa-za-migrene",
+    slug: "gel-kapa-za-migreno",
     description: `
       <h2>Naravno olajšanje migrenskih simptomov</h2>
       <p>Migrenska kapa omogoča hladno ali vročo terapijo. Gel kapo lahko zamrznete za hladno terapijo ali segrejete v mikrovalovni pečici za segreto terapijo.</p>
