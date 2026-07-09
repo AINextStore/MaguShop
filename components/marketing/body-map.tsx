@@ -51,8 +51,8 @@ export function BodyMap() {
           description="Kliknite na del telesa in odkrijte izdelke, prilagojene vašim potrebam."
         />
 
-        <div className="mt-16 grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="relative mx-auto flex w-full max-w-md justify-center lg:sticky lg:top-28">
+        <div className="mt-16 grid min-w-0 items-start gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="relative mx-auto flex w-full min-w-0 max-w-md justify-center lg:sticky lg:top-28">
             <div className="card-premium relative w-full rounded-[2.5rem] p-6 md:p-10">
               <div
                 className="pointer-events-none absolute inset-0 rounded-[2.5rem] bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--sage-300)_14%,transparent),transparent_70%)]"
@@ -72,7 +72,7 @@ export function BodyMap() {
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             {bodyParts.map((part) => {
               const isActive = active === part.id;
               return (
@@ -82,9 +82,9 @@ export function BodyMap() {
                   onMouseEnter={() => setActive(part.id)}
                   onMouseLeave={() => setActive(null)}
                   className={cn(
-                    "group flex items-center gap-4 rounded-2xl border p-5 transition-all duration-300",
+                    "group flex min-w-0 items-center gap-4 rounded-2xl border p-5 transition-all duration-300",
                     isActive
-                      ? "card-premium scale-[1.02] border-brand-300"
+                      ? "card-premium border-brand-300 md:scale-[1.02]"
                       : "border-brand-100/80 bg-white/70 hover:border-brand-200 hover:bg-white",
                   )}
                 >

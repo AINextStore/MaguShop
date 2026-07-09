@@ -37,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="sl"
-      className={`${plusJakarta.variable} ${outfit.variable} h-full scroll-smooth`}
+      className={`${plusJakarta.variable} ${outfit.variable} h-full scroll-smooth overflow-x-hidden`}
     >
       <head>
         <script
@@ -45,10 +45,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
       </head>
-      <body className="flex min-h-full flex-col antialiased">
+      <body className="flex min-h-full flex-col overflow-x-hidden antialiased">
         <CartProvider>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main className="min-w-0 flex-1">{children}</main>
           <Footer />
           <CartDrawer />
         </CartProvider>

@@ -41,20 +41,22 @@ export function CartDrawer() {
       <div
         className={cn(
           "fixed inset-0 z-[60] bg-brand-900/40 backdrop-blur-sm transition-opacity duration-300",
-          isCartOpen ? "opacity-100" : "pointer-events-none opacity-0",
+          isCartOpen ? "opacity-100" : "pointer-events-none invisible opacity-0",
         )}
         onClick={closeCart}
-        aria-hidden
+        aria-hidden={!isCartOpen}
       />
 
       <aside
         className={cn(
-          "fixed right-0 top-0 z-[70] flex h-full w-full max-w-[420px] flex-col bg-white/98 shadow-2xl backdrop-blur-xl transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
-          isCartOpen ? "translate-x-0" : "translate-x-full",
+          "fixed right-0 top-0 z-[70] flex h-full w-[min(100vw,420px)] flex-col bg-white/98 shadow-2xl backdrop-blur-xl transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          isCartOpen ? "visible translate-x-0" : "invisible translate-x-full",
         )}
         aria-label="Košarica"
         role="dialog"
-        aria-modal="true"
+        aria-modal={isCartOpen}
+        aria-hidden={!isCartOpen}
+        inert={!isCartOpen ? true : undefined}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-brand-100 px-6 py-5">

@@ -21,17 +21,19 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
       <div
         className={cn(
           "fixed inset-0 z-[55] bg-brand-900/50 backdrop-blur-sm transition-opacity md:hidden",
-          open ? "opacity-100" : "pointer-events-none opacity-0",
+          open ? "opacity-100" : "pointer-events-none invisible opacity-0",
         )}
         onClick={onClose}
-        aria-hidden
+        aria-hidden={!open}
       />
       <nav
         className={cn(
           "fixed right-0 top-0 z-[56] flex h-full w-[min(100vw,320px)] flex-col bg-white/98 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] md:hidden",
-          open ? "translate-x-0" : "translate-x-full",
+          open ? "visible translate-x-0" : "invisible translate-x-full",
         )}
         aria-label="Mobilna navigacija"
+        aria-hidden={!open}
+        inert={!open ? true : undefined}
       >
         <div className="flex items-center justify-between border-b border-brand-100 px-5 py-4">
           <span className="font-display font-bold text-brand-900">

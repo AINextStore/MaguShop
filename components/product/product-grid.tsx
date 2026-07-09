@@ -31,7 +31,7 @@ export function ProductGrid({
   }
 
   return (
-    <ul className={cn(layout[size], className)}>
+    <ul className={cn("min-w-0", layout[size], className)}>
       {products.map((product) => (
         <li key={product.id}>
           <ProductCard product={product} size={size} />
