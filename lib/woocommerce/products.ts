@@ -1,5 +1,8 @@
 import { cacheTags, revalidateTimes } from "@/lib/cache/tags";
 import {
+  featuredCategories,
+} from "@/config/featured-categories";
+import {
   fallbackCategories,
   fallbackProducts,
 } from "@/lib/woocommerce/fallback";
@@ -79,6 +82,43 @@ export async function getProductSlugs(): Promise<string[]> {
   return products.map((p) => p.slug);
 }
 
+function resolveFeaturedCategories(
+  fromApi: Array<{
+    id: number;
+    name: string;
+    slug: string;
+    description: string;
+    count: number;
+    image: Category["image"];
+  }>,
+): Category[] {
+  const bySlug = new Map(fromApi.map((category) => [category.slug, category]));
+
+  return featuredCategories.map((featured, index) => {
+    const match = bySlug.get(featured.slug);
+
+    if (match) {
+      return {
+        id: match.id,
+        name: match.name,
+        slug: match.slug,
+        description: match.description || featured.description,
+        count: match.count,
+        image: match.image,
+      };
+    }
+
+    return {
+      id: index + 1,
+      name: featured.name,
+      slug: featured.slug,
+      description: featured.description,
+      count: 0,
+      image: null,
+    };
+  });
+}
+
 export async function getCategories(): Promise<Category[]> {
   if (!isWooCommerceConfigured()) {
     return fallbackCategories;
@@ -95,21 +135,14 @@ export async function getCategories(): Promise<Category[]> {
         image: Category["image"];
         parent: number;
       }>
-    >("products/categories?per_page=100&hide_empty=true", {
+    >("products/categories?per_page=100", {
       next: {
         revalidate: revalidateTimes.category,
         tags: [cacheTags.categories],
       },
     });
 
-    return data.map((c) => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      description: c.description,
-      count: c.count,
-      image: c.image,
-    }));
+    return resolveFeaturedCategories(data);
   } catch {
     return fallbackCategories;
   }

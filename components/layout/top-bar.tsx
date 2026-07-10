@@ -33,12 +33,10 @@ export function TopBar() {
       <div className="mx-auto flex h-11 max-w-7xl items-center gap-5 px-4 sm:px-6 lg:px-8">
         <a
           href={`mailto:${siteConfig.contact.email}`}
-          className="group flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 backdrop-blur-sm transition-colors hover:border-white/20 hover:bg-white/10"
+          className="group flex shrink-0 items-center gap-2 text-white/75 transition-colors hover:text-white"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-copper-500/20 text-copper-200">
-            <MailIcon />
-          </span>
-          <span className="hidden text-[11px] font-medium tracking-wide text-white/80 transition-colors group-hover:text-white sm:inline">
+          <MailIcon />
+          <span className="hidden text-[11px] font-medium tracking-wide sm:inline">
             {siteConfig.contact.email}
           </span>
         </a>
@@ -71,7 +69,7 @@ export function TopBar() {
 
 function MailIcon() {
   return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0 text-copper-200" aria-hidden>
       <path
         d="M4 6h16v12H4V6Zm0 0 8 6 8-6"
         stroke="currentColor"

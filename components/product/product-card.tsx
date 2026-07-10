@@ -16,7 +16,7 @@ const sizeStyles = {
   compact: {
     root: "rounded-2xl",
     frame: "rounded-xl",
-    aspect: "aspect-[3/4]",
+    aspect: "aspect-square",
     body: "p-3.5 pt-3",
     title: "text-sm font-bold leading-snug",
     desc: "hidden",
@@ -28,7 +28,7 @@ const sizeStyles = {
   default: {
     root: "rounded-[1.5rem]",
     frame: "rounded-[1.1rem]",
-    aspect: "aspect-[4/5]",
+    aspect: "aspect-square",
     body: "p-5",
     title: "text-base font-bold leading-snug",
     desc: "line-clamp-2 text-sm leading-relaxed text-ink-muted",

@@ -48,7 +48,7 @@ export function BodyMap() {
         <SectionHeader
           label="Interaktivni vodnik"
           title="Kje vas boli?"
-          description="Kliknite na del telesa in odkrijte izdelke, prilagojene vašim potrebam."
+          description="Kliknite na del telesa in odkrijte kategorije izdelkov, prilagojene vašim potrebam."
         />
 
         <div className="mt-16 grid min-w-0 items-start gap-10 lg:grid-cols-2 lg:gap-16">
@@ -132,8 +132,8 @@ function BodyIcon({ id }: { id: string }) {
     shoulders: "💪",
     stress: "🧘",
     back: "🔙",
-    wrist: "✋",
-    joints: "🦵",
+    legs: "🦵",
+    general: "✋",
   };
   return <span aria-hidden>{icons[id] ?? "•"}</span>;
 }

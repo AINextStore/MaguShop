@@ -34,9 +34,7 @@ export const fallbackProducts: Product[] = [
         name: "gel-kapa",
       },
     ],
-    categories: [
-      { id: 1, name: "Lajšanje bolečin", slug: "lajsanje-bolecin" },
-    ],
+    categories: [{ id: 5, name: "Glava", slug: "glava" }],
     inStock: true,
     benefits: [
       "Lajšanje migren in glavobolov",
@@ -71,7 +69,7 @@ export const fallbackProducts: Product[] = [
       },
     ],
     categories: [
-      { id: 1, name: "Lajšanje bolečin", slug: "lajsanje-bolecin" },
+      { id: 1, name: "Splošno / pripomočki", slug: "splosno-pripomocki" },
     ],
     inStock: true,
     benefits: [
@@ -86,42 +84,55 @@ export const fallbackProducts: Product[] = [
 export const fallbackCategories: Category[] = [
   {
     id: 1,
-    name: "Lajšanje bolečin",
-    slug: "lajsanje-bolecin",
+    name: "Splošno / pripomočki",
+    slug: "splosno-pripomocki",
     description:
-      "Premium izdelki za naravno lajšanje bolečin – migrene, vrat, sklepi.",
-    count: 2,
-    image: null,
-  },
-  {
-    id: 2,
-    name: "Bolečine v vratu",
-    slug: "bolecine-vratu",
-    description: "Rešitve za napetost in bolečine v vratu.",
+      "Vsestranski pripomočki in izdelki za vsakodnevno udobje in dobro počutje.",
     count: 1,
     image: null,
   },
   {
+    id: 2,
+    name: "Sprostitev in napetost",
+    slug: "sprostitev-in-napetost",
+    description:
+      "Naravna pomoč pri stresu, napetosti in sproščanju telesa ter uma.",
+    count: 0,
+    image: null,
+  },
+  {
     id: 3,
-    name: "Bolečine v hrbtu",
-    slug: "bolecine-hrbta",
-    description: "Podpora pri kroničnih bolečinah v hrbtu.",
+    name: "Vrat in ramena",
+    slug: "vrat-in-ramena",
+    description:
+      "Rešitve za napetost, bolečine in togost v vratu ter ramenih.",
     count: 0,
     image: null,
   },
   {
     id: 4,
-    name: "Bolečine v sklepih",
-    slug: "bolecine-sklepov",
-    description: "Naravna pomoč pri bolečinah v sklepih.",
-    count: 1,
+    name: "Noge in stopala",
+    slug: "noge-in-stopala",
+    description:
+      "Podpora in olajšanje za noge, stopala ter spodnji del telesa.",
+    count: 0,
     image: null,
   },
   {
     id: 5,
-    name: "Bolečine v ramenih",
-    slug: "bolecine-ramen",
-    description: "Sprostitev in lajšanje bolečin v ramenih.",
+    name: "Glava",
+    slug: "glava",
+    description:
+      "Izdelki za lajšanje glavobolov, migren in nelagodja v glavi.",
+    count: 1,
+    image: null,
+  },
+  {
+    id: 6,
+    name: "Hrbet",
+    slug: "hrbet",
+    description:
+      "Podpora pri bolečinah in napetosti v hrbtu ter zgornjem delu telesa.",
     count: 0,
     image: null,
   },

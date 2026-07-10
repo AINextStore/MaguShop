@@ -19,8 +19,8 @@ export const bodyZones: BodyZone[] = [
   { id: "shoulders", cx: 120, cy: 128, rx: 54, ry: 22, r: 0 },
   { id: "stress", cx: 120, cy: 172, rx: 28, ry: 20, r: 0 },
   { id: "back", cx: 120, cy: 210, rx: 36, ry: 52, r: 0 },
-  { id: "wrist", cx: 38, cy: 248, r: 16 },
-  { id: "joints", cx: 158, cy: 358, rx: 18, ry: 22, r: 0 },
+  { id: "legs", cx: 120, cy: 390, rx: 28, ry: 36, r: 0 },
+  { id: "general", cx: 38, cy: 248, r: 16 },
 ];
 
 interface BodyMapFigureProps {
@@ -43,7 +43,7 @@ export function BodyMapFigure({
   return (
     <svg
       viewBox="0 0 240 480"
-      className="h-auto w-full max-w-[300px]"
+      className="h-auto w-full max-w-[340px]"
       aria-hidden={false}
       role="img"
       aria-label="Anatomski prikaz telesa – izberite območje bolečine"
@@ -106,8 +106,13 @@ export function BodyMapFigure({
           opacity="0.5"
         />
         {/* Ears */}
-        <ellipse cx="84" cy="58" rx="5" ry="8" fill="#d4ebe3" stroke="#9bcfc1" strokeWidth="0.8" />
-        <ellipse cx="156" cy="58" rx="5" ry="8" fill="#d4ebe3" stroke="#9bcfc1" strokeWidth="0.8" />
+        <ellipse cx="84" cy="58" rx="5" ry="8" fill="var(--brand-100)" stroke="var(--brand-300)" strokeWidth="0.8" />
+        <ellipse cx="156" cy="58" rx="5" ry="8" fill="var(--brand-100)" stroke="var(--brand-300)" strokeWidth="0.8" />
+        {/* Face detail */}
+        <path d="M108 52 Q112 54 116 52" fill="none" stroke="var(--brand-400)" strokeWidth="0.9" opacity="0.45" />
+        <path d="M124 52 Q128 54 132 52" fill="none" stroke="var(--brand-400)" strokeWidth="0.9" opacity="0.45" />
+        <path d="M118 62 Q120 65 122 62" fill="none" stroke="var(--brand-400)" strokeWidth="0.7" opacity="0.35" />
+        <path d="M114 72 Q120 76 126 72" fill="none" stroke="var(--brand-400)" strokeWidth="0.8" opacity="0.3" />
 
         {/* Neck */}
         <path
@@ -160,7 +165,15 @@ export function BodyMapFigure({
         <path d="M106 244 Q120 252 134 244" fill="none" stroke="#b0d9cc" strokeWidth="0.8" opacity="0.45" />
         <path d="M108 268 Q120 276 132 268" fill="none" stroke="#b0d9cc" strokeWidth="0.8" opacity="0.4" />
         {/* Clavicles */}
-        <path d="M78 130 Q100 124 120 126 Q140 124 162 130" fill="none" stroke="#a8d5c8" strokeWidth="1.2" opacity="0.8" />
+        <path d="M78 130 Q100 124 120 126 Q140 124 162 130" fill="none" stroke="var(--brand-300)" strokeWidth="1.2" opacity="0.8" />
+        {/* Deltoids */}
+        <path d="M68 134 Q58 142 52 152" fill="none" stroke="var(--brand-300)" strokeWidth="0.9" opacity="0.5" />
+        <path d="M172 134 Q182 142 188 152" fill="none" stroke="var(--brand-300)" strokeWidth="0.9" opacity="0.5" />
+        {/* Hip line */}
+        <path d="M88 300 Q120 308 152 300" fill="none" stroke="var(--brand-300)" strokeWidth="0.8" opacity="0.45" />
+        {/* Calf muscles */}
+        <path d="M94 400 Q98 420 96 434" fill="none" stroke="var(--brand-300)" strokeWidth="0.7" opacity="0.4" />
+        <path d="M146 400 Q142 420 144 434" fill="none" stroke="var(--brand-300)" strokeWidth="0.7" opacity="0.4" />
 
         {/* Left arm */}
         <path
