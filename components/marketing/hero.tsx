@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
 
+const HERO_PRODUCT_SLUG = "gel-kapa-za-migreno";
 const HERO_IMAGE =
   "https://magushop.si/wp-content/uploads/2022/12/Gel-kapa-za-migreno__.jpg";
 
@@ -59,7 +60,10 @@ export function Hero() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md animate-scale-in">
-            <div className="card-premium overflow-hidden rounded-[2rem] p-3">
+            <Link
+              href={`/product/${HERO_PRODUCT_SLUG}/`}
+              className="card-premium block overflow-hidden rounded-[2rem] p-3 transition-transform duration-300 hover:scale-[1.01]"
+            >
               <div className="relative aspect-square overflow-hidden rounded-[1.35rem] bg-brand-100">
                 <Image
                   src={HERO_IMAGE}
@@ -91,7 +95,7 @@ export function Hero() {
                   </p>
                 </div>
               </div>
-            </div>
+            </Link>
           </div>
         </div>
       </Container>

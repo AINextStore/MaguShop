@@ -1,18 +1,21 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils/cn";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 interface AddToCartButtonProps {
   productId: number;
   productName: string;
   quantity?: number;
   disabled?: boolean;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
+  variant?: ButtonProps["variant"];
   fullWidth?: boolean;
   className?: string;
+  label?: ReactNode;
+  addedLabel?: string;
 }
 
 export function AddToCartButton({
@@ -21,8 +24,11 @@ export function AddToCartButton({
   quantity = 1,
   disabled,
   size = "lg",
+  variant = "primary",
   fullWidth = true,
   className,
+  label = "Dodaj v košarico",
+  addedLabel = "Dodano!",
 }: AddToCartButtonProps) {
   const { addItem, isLoading } = useCart();
   const [added, setAdded] = useState(false);
@@ -35,6 +41,7 @@ export function AddToCartButton({
 
   return (
     <Button
+      variant={variant}
       size={size}
       fullWidth={fullWidth}
       disabled={disabled || isLoading}
@@ -44,14 +51,15 @@ export function AddToCartButton({
     >
       {added ? (
         <span className="flex items-center gap-2">
-          <CheckIcon /> Dodano!
+          <CheckIcon /> {addedLabel}
         </span>
       ) : isLoading ? (
-        <span className="flex items-center gap-2">
-          <Spinner /> Dodajam...
+        <span className="flex items-center gap-1.5">
+          <Spinner />
+          {size === "sm" ? null : <span>Dodajam...</span>}
         </span>
       ) : (
-        "Dodaj v košarico"
+        label
       )}
     </Button>
   );

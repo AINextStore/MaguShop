@@ -55,7 +55,7 @@ export function buildProductMetadata(
   return buildPageMetadata({
     title: `${name} | ${siteConfig.name}`,
     description: description.replace(/<[^>]*>/g, "").slice(0, 160),
-    path: `/product/${slug}`,
+    path: `/product/${slug}/`,
     image,
   });
 }

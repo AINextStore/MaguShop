@@ -1,7 +1,10 @@
 import { cacheTags, revalidateTimes } from "@/lib/cache/tags";
 import {
-  featuredCategories,
-} from "@/config/featured-categories";
+  applyCanonicalProductSlug,
+  getAllProductPathSlugs,
+  resolveProductFetchSlug,
+} from "@/config/product-aliases";
+import { featuredCategories } from "@/config/featured-categories";
 import {
   fallbackCategories,
   fallbackProducts,
@@ -49,37 +52,47 @@ export async function getProducts(): Promise<Product[]> {
       "products?status=publish&per_page=100",
       { next: { revalidate: revalidateTimes.shop, tags: [cacheTags.products] } },
     );
-    return data.filter(isPublishedWCProduct).map(mapWCProduct);
+    return data.filter(isPublishedWCProduct).map(mapWCProduct).map(applyCanonicalProductSlug);
   } catch {
     return fallbackProducts;
   }
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
+  const fetchSlug = resolveProductFetchSlug(slug);
+
   if (!isWooCommerceConfigured()) {
-    return fallbackProducts.find((p) => p.slug === slug) ?? null;
+    const fallback =
+      fallbackProducts.find((p) => p.slug === slug) ??
+      fallbackProducts.find((p) => p.slug === fetchSlug);
+    return fallback ? applyCanonicalProductSlug(fallback) : null;
   }
 
   try {
     const data = await wcFetch<WCProduct[]>(
-      `products?slug=${encodeURIComponent(slug)}&status=publish`,
+      `products?slug=${encodeURIComponent(fetchSlug)}&status=publish`,
       {
         next: {
           revalidate: revalidateTimes.product,
-          tags: [cacheTags.product(slug)],
+          tags: [cacheTags.product(fetchSlug)],
         },
       },
     );
     const product = data.find(isPublishedWCProduct);
-    return product ? mapWCProduct(product) : null;
+    return product
+      ? applyCanonicalProductSlug(mapWCProduct(product))
+      : null;
   } catch {
-    return fallbackProducts.find((p) => p.slug === slug) ?? null;
+    const fallback =
+      fallbackProducts.find((p) => p.slug === slug) ??
+      fallbackProducts.find((p) => p.slug === fetchSlug);
+    return fallback ? applyCanonicalProductSlug(fallback) : null;
   }
 }
 
 export async function getProductSlugs(): Promise<string[]> {
   const products = await getProducts();
-  return products.map((p) => p.slug);
+  return getAllProductPathSlugs(products.map((p) => p.slug));
 }
 
 function resolveFeaturedCategories(
