@@ -2,16 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PAYMENT_METHODS,
-  SHIPPING_METHODS,
   type PaymentMethodId,
   type ShippingMethodId,
 } from "@/config/shipping";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
-import { calculateOrderTotals } from "@/lib/commerce/shipping";
+import {
+  calculateOrderTotals,
+  getPaymentSurcharge,
+} from "@/lib/commerce/shipping";
+import type { ShippingRateOption } from "@/lib/woocommerce/types";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
 
@@ -36,7 +39,9 @@ export function CheckoutForm() {
   const [step, setStep] = useState(1);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>("posta");
+  const [shippingRates, setShippingRates] = useState<ShippingRateOption[]>([]);
+  const [shippingRatesLoading, setShippingRatesLoading] = useState(false);
+  const [shippingRateId, setShippingRateId] = useState("");
   const [payment, setPayment] = useState<PaymentMethodId>("cod");
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
@@ -48,10 +53,81 @@ export function CheckoutForm() {
     city: "",
   });
 
-  const totals = useMemo(
-    () => calculateOrderTotals(cart.subtotal, shippingMethod, payment),
-    [cart.subtotal, shippingMethod, payment],
-  );
+  const selectedRate = shippingRates.find((rate) => rate.rateId === shippingRateId);
+
+  const totals = useMemo(() => {
+    const base = calculateOrderTotals(cart.subtotal, undefined, payment);
+    const shipping = selectedRate?.price ?? base.shipping;
+
+    return {
+      ...base,
+      shipping,
+      total: cart.subtotal + shipping + getPaymentSurcharge(payment),
+    };
+  }, [cart.subtotal, payment, selectedRate]);
+
+  const loadShippingRates = useCallback(async () => {
+    if (
+      !formData.firstName.trim() ||
+      !formData.lastName.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.address.trim() ||
+      !formData.postcode.trim() ||
+      !formData.city.trim()
+    ) {
+      return;
+    }
+
+    setShippingRatesLoading(true);
+    setErrorMessage("");
+
+    try {
+      const res = await fetch("/api/wc/shipping", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = (await res.json()) as {
+        rates?: ShippingRateOption[];
+        error?: string;
+      };
+
+      if (!res.ok) {
+        throw new Error(data.error ?? "Napaka pri pridobivanju možnosti dostave");
+      }
+
+      const rates = data.rates ?? [];
+      setShippingRates(rates);
+      setShippingRateId((current) => {
+        if (current && rates.some((rate) => rate.rateId === current)) {
+          return current;
+        }
+        return rates[0]?.rateId ?? "";
+      });
+    } catch (error) {
+      setShippingRates([]);
+      setShippingRateId("");
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Možnosti dostave trenutno niso na voljo.",
+      );
+    } finally {
+      setShippingRatesLoading(false);
+    }
+  }, [formData]);
+
+  useEffect(() => {
+    if (step !== 2) return;
+
+    const timer = window.setTimeout(() => {
+      void loadShippingRates();
+    }, 400);
+
+    return () => window.clearTimeout(timer);
+  }, [step, loadShippingRates]);
 
   function updateField(name: keyof FormData, value: string) {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -74,7 +150,10 @@ export function CheckoutForm() {
       if (!formData.address.trim() || !formData.postcode.trim() || !formData.city.trim()) {
         return "Vnesite celoten naslov za dostavo.";
       }
-      if (!shippingMethod) {
+      if (shippingRatesLoading) {
+        return "Počakajte, da se izračunajo možnosti dostave.";
+      }
+      if (!shippingRateId) {
         return "Izberite način dostave.";
       }
     }
@@ -107,11 +186,18 @@ export function CheckoutForm() {
     setStatus("loading");
     setErrorMessage("");
 
+    const shippingMethod = selectedRate?.rateId as ShippingMethodId | undefined;
+
     try {
       const res = await fetch("/api/wc/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, shippingMethod, payment }),
+        body: JSON.stringify({
+          ...formData,
+          shippingMethod,
+          shippingRateId,
+          payment,
+        }),
       });
 
       const data = (await res.json()) as {
@@ -271,49 +357,67 @@ export function CheckoutForm() {
               </div>
 
               <div>
-                <p className="mb-3 text-sm font-medium text-brand-700">
-                  Način dostave
-                </p>
-                <div className="space-y-3">
-                  {SHIPPING_METHODS.map((method) => (
-                    <label
-                      key={method.id}
-                      className={cn(
-                        "flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-all",
-                        shippingMethod === method.id
-                          ? "border-brand-500 bg-brand-50 shadow-sm"
-                          : "border-brand-100 hover:border-brand-200",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="shipping"
-                        value={method.id}
-                        checked={shippingMethod === method.id}
-                        onChange={() => setShippingMethod(method.id)}
-                        className="sr-only"
-                      />
-                      <span className="text-2xl" aria-hidden>
-                        {method.icon}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-brand-900">{method.label}</p>
-                        <p className="mt-0.5 text-sm text-brand-500">
-                          {method.description}
-                        </p>
-                      </div>
-                      <span className="shrink-0 text-sm font-semibold text-brand-700">
-                        {totals.hasFreeShipping
-                          ? "Brezplačno"
-                          : formatPrice(totals.shipping)}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-                {totals.hasFreeShipping && (
-                  <p className="mt-3 text-sm font-medium text-brand-600">
-                    Brezplačna dostava za naročila nad 50 €
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-brand-700">
+                    Način dostave
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => void loadShippingRates()}
+                    disabled={shippingRatesLoading}
+                    className="text-xs font-medium text-brand-500 hover:text-brand-700 disabled:opacity-50"
+                  >
+                    {shippingRatesLoading ? "Nalagam..." : "Osveži"}
+                  </button>
+                </div>
+
+                {shippingRatesLoading && shippingRates.length === 0 ? (
+                  <p className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-600">
+                    Izračunavam možnosti dostave...
+                  </p>
+                ) : shippingRates.length === 0 ? (
+                  <p className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-600">
+                    Vnesite naslov in počakajte, da se prikažejo možnosti dostave.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {shippingRates.map((rate) => (
+                      <label
+                        key={rate.rateId}
+                        className={cn(
+                          "flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-all",
+                          shippingRateId === rate.rateId
+                            ? "border-brand-500 bg-brand-50 shadow-sm"
+                            : "border-brand-100 hover:border-brand-200",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="shipping"
+                          value={rate.rateId}
+                          checked={shippingRateId === rate.rateId}
+                          onChange={() => setShippingRateId(rate.rateId)}
+                          className="sr-only"
+                        />
+                        <span className="text-2xl" aria-hidden>
+                          📦
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-brand-900">{rate.name}</p>
+                          {rate.description && (
+                            <p className="mt-0.5 text-sm text-brand-500">
+                              {rate.description}
+                            </p>
+                          )}
+                        </div>
+                        <span className="shrink-0 text-sm font-semibold text-brand-700">
+                          {rate.price <= 0
+                            ? "Brezplačno"
+                            : formatPrice(rate.price)}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
                 )}
               </div>
 
@@ -321,7 +425,12 @@ export function CheckoutForm() {
                 <Button variant="outline" onClick={() => goToStep(1)}>
                   Nazaj
                 </Button>
-                <Button fullWidth size="lg" onClick={() => goToStep(3)}>
+                <Button
+                  fullWidth
+                  size="lg"
+                  disabled={shippingRatesLoading || !shippingRateId}
+                  onClick={() => goToStep(3)}
+                >
                   Nadaljuj na plačilo
                 </Button>
               </div>
@@ -438,11 +547,18 @@ export function CheckoutForm() {
             <div className="flex justify-between text-brand-500">
               <dt>Dostava</dt>
               <dd className="text-brand-600">
-                {totals.hasFreeShipping
-                  ? "Brezplačno"
-                  : formatPrice(totals.shipping)}
+                {selectedRate
+                  ? selectedRate.price <= 0
+                    ? "Brezplačno"
+                    : formatPrice(selectedRate.price)
+                  : totals.shipping <= 0
+                    ? "—"
+                    : formatPrice(totals.shipping)}
               </dd>
             </div>
+            {selectedRate && (
+              <div className="text-xs text-brand-400">{selectedRate.name}</div>
+            )}
             {totals.paymentSurcharge > 0 && (
               <div className="flex justify-between text-brand-500">
                 <dt>Doplačilo ob prevzemu</dt>

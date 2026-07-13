@@ -1,6 +1,7 @@
 import type { PaymentMethodId, ShippingMethodId } from "@/config/shipping";
 
-export interface WCImage {  id: number;
+export interface WCImage {
+  id: number;
   src: string;
   alt: string;
   name: string;
@@ -123,6 +124,15 @@ export interface StoreCheckoutResponse {
   };
 }
 
+export interface ShippingRateOption {
+  rateId: string;
+  packageId: number;
+  name: string;
+  description: string;
+  price: number;
+  currency: string;
+}
+
 export interface CheckoutRequest {
   firstName: string;
   lastName: string;
@@ -131,7 +141,8 @@ export interface CheckoutRequest {
   address: string;
   postcode: string;
   city: string;
-  shippingMethod: ShippingMethodId;
+  shippingMethod?: ShippingMethodId;
+  shippingRateId?: string;
   payment: PaymentMethodId;
 }
 

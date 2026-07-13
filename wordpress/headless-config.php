@@ -21,7 +21,8 @@ add_action('rest_api_init', function () {
         header('Access-Control-Allow-Origin: ' . esc_url_raw($origin));
         header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
         header('Access-Control-Allow-Credentials: true');
-        header('Access-Control-Allow-Headers: Authorization, Content-Type, X-WC-Store-API-Nonce, Cart-Token');
+        header('Access-Control-Allow-Headers: Authorization, Content-Type, Nonce, X-WC-Store-API-Nonce, Cart-Token');
+        header('Access-Control-Expose-Headers: Nonce, X-WC-Store-API-Nonce, Cart-Token');
         return $value;
     });
 }, 15);

@@ -27,7 +27,6 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     "address",
     "postcode",
     "city",
-    "shippingMethod",
     "payment",
   ] as const;
 
@@ -37,7 +36,12 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     }
   }
 
+  if (!body.shippingRateId && !body.shippingMethod) {
+    return "Izberite način dostave";
+  }
+
   if (
+    body.shippingMethod &&
     !SHIPPING_METHODS.some((method) => method.id === body.shippingMethod)
   ) {
     return "Neveljaven način dostave";
@@ -114,14 +118,24 @@ export async function POST(request: Request) {
 
     ({ cart: storeCart, session } = await updateStoreCustomer(session, checkout));
 
-    const shippingRate = pickShippingRate(storeCart, checkout.shippingMethod);
-    if (shippingRate) {
-      ({ cart: storeCart, session } = await selectStoreShippingRate(
-        session,
-        shippingRate.packageId,
-        shippingRate.rateId,
-      ));
+    const shippingRate = pickShippingRate(
+      storeCart,
+      checkout.shippingMethod,
+      checkout.shippingRateId,
+    );
+
+    if (!shippingRate) {
+      return NextResponse.json(
+        { error: "Izbrani način dostave ni na voljo. Posodobite možnosti dostave." },
+        { status: 400 },
+      );
     }
+
+    ({ cart: storeCart, session } = await selectStoreShippingRate(
+      session,
+      shippingRate.packageId,
+      shippingRate.rateId,
+    ));
 
     const { data } = await processStoreCheckout(session, checkout, paymentMethod);
     const orderId = data.order_id ? String(data.order_id) : generateOrderNumber();

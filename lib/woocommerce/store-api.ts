@@ -1,6 +1,7 @@
 import type {
   Cart,
   CartItem,
+  ShippingRateOption,
   StoreCart,
   StoreCheckoutResponse,
 } from "./types";
@@ -12,7 +13,6 @@ const CART_COOKIE = "magushop_cart";
 export interface StoreApiSession {
   cartToken?: string;
   nonce?: string;
-  setCookie?: string;
 }
 
 export function parseLocalCart(raw: string | undefined): Cart {
@@ -73,17 +73,17 @@ export function mapStoreCart(storeCart: StoreCart): Cart {
   };
 }
 
-function extractSession(res: Response): StoreApiSession {
-  const session: StoreApiSession = {};
-  const cartToken = res.headers.get("Cart-Token");
-  const nonce = res.headers.get("Nonce") ?? res.headers.get("X-WC-Store-API-Nonce");
-  const setCookie = res.headers.get("set-cookie") ?? undefined;
+function extractSession(res: Response, current: StoreApiSession = {}): StoreApiSession {
+  const cartToken = res.headers.get("Cart-Token") ?? current.cartToken;
+  const nonce =
+    res.headers.get("Nonce") ??
+    res.headers.get("X-WC-Store-API-Nonce") ??
+    current.nonce;
 
-  if (cartToken) session.cartToken = cartToken;
-  if (nonce) session.nonce = nonce;
-  if (setCookie) session.setCookie = setCookie;
-
-  return session;
+  return {
+    cartToken: cartToken ?? undefined,
+    nonce: nonce ?? undefined,
+  };
 }
 
 function sessionHeaders(session: StoreApiSession): Record<string, string> {
@@ -91,8 +91,13 @@ function sessionHeaders(session: StoreApiSession): Record<string, string> {
     "Content-Type": "application/json",
   };
 
-  if (session.cartToken) headers["Cart-Token"] = session.cartToken;
-  if (session.nonce) headers["Nonce"] = session.nonce;
+  if (session.cartToken) {
+    headers["Cart-Token"] = session.cartToken;
+  }
+  if (session.nonce) {
+    headers["Nonce"] = session.nonce;
+    headers["X-WC-Store-API-Nonce"] = session.nonce;
+  }
 
   return headers;
 }
@@ -112,10 +117,7 @@ async function storeApiFetch<T>(
     cache: "no-store",
   });
 
-  const nextSession = {
-    ...session,
-    ...extractSession(res),
-  };
+  const nextSession = extractSession(res, session);
 
   if (!res.ok) {
     const errorBody = await res.text().catch(() => "");
@@ -124,6 +126,11 @@ async function storeApiFetch<T>(
 
   const data = (await res.json()) as T;
   return { data, session: nextSession };
+}
+
+export async function bootstrapStoreSession(): Promise<StoreApiSession> {
+  const { session } = await storeApiFetch<StoreCart>("cart");
+  return session;
 }
 
 export async function getStoreCart(session: StoreApiSession = {}): Promise<{
@@ -146,7 +153,17 @@ export async function syncCartToStore(
   items: Array<{ id: number; quantity: number }>,
   session: StoreApiSession = {},
 ): Promise<{ cart: StoreCart; session: StoreApiSession }> {
-  let currentSession = session;
+  let currentSession =
+    session.cartToken ? session : await bootstrapStoreSession();
+
+  if (items.length === 0) {
+    const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+      "cart",
+      {},
+      currentSession,
+    );
+    return { cart: data, session: nextSession };
+  }
 
   try {
     const { session: clearedSession } = await storeApiFetch<StoreCart>(
@@ -156,16 +173,7 @@ export async function syncCartToStore(
     );
     currentSession = clearedSession;
   } catch {
-    // Fresh session or already empty cart — continue.
-  }
-
-  if (items.length === 0) {
-    const { data, session: nextSession } = await storeApiFetch<StoreCart>(
-      "cart",
-      {},
-      currentSession,
-    );
-    return { cart: data, session: nextSession };
+    // Cart may already be empty on a fresh session.
   }
 
   let latestCart: StoreCart | null = null;
@@ -186,19 +194,18 @@ export async function syncCartToStore(
   return { cart: latestCart!, session: currentSession };
 }
 
-export async function updateStoreCustomer(
-  session: StoreApiSession,
-  address: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    address: string;
-    postcode: string;
-    city: string;
-  },
-): Promise<{ cart: StoreCart; session: StoreApiSession }> {
-  const wcAddress = {
+type CustomerAddress = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+  city: string;
+};
+
+function toWcAddress(address: CustomerAddress) {
+  return {
     first_name: address.firstName,
     last_name: address.lastName,
     email: address.email,
@@ -208,6 +215,13 @@ export async function updateStoreCustomer(
     city: address.city,
     country: "SI",
   };
+}
+
+export async function updateStoreCustomer(
+  session: StoreApiSession,
+  address: CustomerAddress,
+): Promise<{ cart: StoreCart; session: StoreApiSession }> {
+  const wcAddress = toWcAddress(address);
 
   const { data, session: nextSession } = await storeApiFetch<StoreCart>(
     "cart/update-customer",
@@ -241,10 +255,49 @@ export async function selectStoreShippingRate(
   return { cart: data, session: nextSession };
 }
 
+export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[] {
+  const rates: ShippingRateOption[] = [];
+
+  for (const pkg of storeCart.shipping_rates ?? []) {
+    for (const rate of pkg.shipping_rates ?? []) {
+      rates.push({
+        rateId: rate.rate_id,
+        packageId: pkg.package_id,
+        name: rate.name,
+        description: rate.description || rate.delivery_time || "",
+        price: parseInt(rate.price, 10) / 100,
+        currency: rate.currency_code,
+      });
+    }
+  }
+
+  return rates;
+}
+
+export async function fetchStoreShippingRates(
+  items: Array<{ id: number; quantity: number }>,
+  address: CustomerAddress,
+): Promise<{ rates: ShippingRateOption[]; session: StoreApiSession }> {
+  let { cart: storeCart, session } = await syncCartToStore(items);
+  ({ cart: storeCart, session } = await updateStoreCustomer(session, address));
+  return { rates: extractShippingRates(storeCart), session };
+}
+
 export function pickShippingRate(
   storeCart: StoreCart,
-  shippingMethod: string,
+  shippingMethod?: string,
+  shippingRateId?: string,
 ): { packageId: number; rateId: string } | null {
+  if (shippingRateId) {
+    for (const pkg of storeCart.shipping_rates ?? []) {
+      const rate = pkg.shipping_rates?.find((r) => r.rate_id === shippingRateId);
+      if (rate) {
+        return { packageId: pkg.package_id, rateId: rate.rate_id };
+      }
+    }
+    return { packageId: 0, rateId: shippingRateId };
+  }
+
   const packages = storeCart.shipping_rates ?? [];
   if (packages.length === 0) return null;
 
@@ -252,10 +305,21 @@ export function pickShippingRate(
   const rates = pkg.shipping_rates ?? [];
   if (rates.length === 0) return null;
 
-  const normalized = shippingMethod.toLowerCase();
+  const normalized = (shippingMethod ?? "").toLowerCase();
+  const aliases: Record<string, string[]> = {
+    posta: ["pošta", "posta", "post", "slovenije"],
+    gls: ["gls"],
+  };
+  const terms = aliases[normalized] ?? [normalized];
+
   const match =
-    rates.find((rate) => rate.name.toLowerCase().includes(normalized)) ??
-    rates.find((rate) => rate.method_id.toLowerCase().includes(normalized)) ??
+    rates.find((rate) =>
+      terms.some(
+        (term) =>
+          rate.name.toLowerCase().includes(term) ||
+          rate.method_id.toLowerCase().includes(term),
+      ),
+    ) ??
     rates.find((rate) => rate.selected) ??
     rates[0];
 
@@ -264,27 +328,10 @@ export function pickShippingRate(
 
 export async function processStoreCheckout(
   session: StoreApiSession,
-  address: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-    address: string;
-    postcode: string;
-    city: string;
-  },
+  address: CustomerAddress,
   paymentMethod: string,
 ): Promise<{ data: StoreCheckoutResponse; session: StoreApiSession }> {
-  const wcAddress = {
-    first_name: address.firstName,
-    last_name: address.lastName,
-    email: address.email,
-    phone: address.phone,
-    address_1: address.address,
-    postcode: address.postcode,
-    city: address.city,
-    country: "SI",
-  };
+  const wcAddress = toWcAddress(address);
 
   const { data, session: nextSession } =
     await storeApiFetch<StoreCheckoutResponse>(
