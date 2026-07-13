@@ -1,5 +1,6 @@
-export interface WCImage {
-  id: number;
+import type { PaymentMethodId, ShippingMethodId } from "@/config/shipping";
+
+export interface WCImage {  id: number;
   src: string;
   alt: string;
   name: string;
@@ -60,6 +61,7 @@ export interface Cart {
   items: CartItem[];
   itemCount: number;
   subtotal: number;
+  shippingTotal: number;
   total: number;
   currency: string;
 }
@@ -87,9 +89,50 @@ export interface StoreCart {
   items_count: number;
   totals: {
     total_items: string;
+    total_shipping: string | null;
     total_price: string;
     currency_code: string;
   };
+  shipping_rates?: Array<{
+    package_id: number;
+    name: string;
+    destination: Record<string, string>;
+    items: Array<{ key: string; name: string; quantity: number }>;
+    shipping_rates: Array<{
+      rate_id: string;
+      name: string;
+      description: string;
+      delivery_time: string;
+      price: string;
+      taxes: string;
+      instance_id: number;
+      method_id: string;
+      meta_data: Array<{ key: string; value: string }>;
+      selected: boolean;
+      currency_code: string;
+    }>;
+  }>;
+}
+
+export interface StoreCheckoutResponse {
+  order_id: number;
+  status: string;
+  payment_result?: {
+    payment_status: string;
+    redirect_url?: string;
+  };
+}
+
+export interface CheckoutRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+  city: string;
+  shippingMethod: ShippingMethodId;
+  payment: PaymentMethodId;
 }
 
 export interface Product {

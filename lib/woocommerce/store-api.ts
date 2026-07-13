@@ -1,8 +1,19 @@
-import type { Cart, CartItem, StoreCart } from "./types";
+import type {
+  Cart,
+  CartItem,
+  StoreCart,
+  StoreCheckoutResponse,
+} from "./types";
 import { isWooCommerceConfigured } from "./client";
-import { getProductBySlug, getProducts } from "./products";
+import { getProducts } from "./products";
 
 const CART_COOKIE = "magushop_cart";
+
+export interface StoreApiSession {
+  cartToken?: string;
+  nonce?: string;
+  setCookie?: string;
+}
 
 export function parseLocalCart(raw: string | undefined): Cart {
   if (!raw) {
@@ -10,10 +21,17 @@ export function parseLocalCart(raw: string | undefined): Cart {
   }
   try {
     const parsed = JSON.parse(raw) as Cart;
-    return parsed.items ? parsed : emptyCart();
+    return parsed.items ? normalizeCart(parsed) : emptyCart();
   } catch {
     return emptyCart();
   }
+}
+
+function normalizeCart(cart: Cart): Cart {
+  return {
+    ...cart,
+    shippingTotal: cart.shippingTotal ?? 0,
+  };
 }
 
 export function emptyCart(): Cart {
@@ -21,6 +39,7 @@ export function emptyCart(): Cart {
     items: [],
     itemCount: 0,
     subtotal: 0,
+    shippingTotal: 0,
     total: 0,
     currency: "EUR",
   };
@@ -39,48 +58,250 @@ export function mapStoreCart(storeCart: StoreCart): Cart {
     lineTotal: parseInt(item.totals.line_total, 10) / 100,
   }));
 
+  const subtotal = parseInt(storeCart.totals.total_items, 10) / 100;
+  const shippingTotal = storeCart.totals.total_shipping
+    ? parseInt(storeCart.totals.total_shipping, 10) / 100
+    : 0;
+
   return {
     items,
     itemCount: storeCart.items_count,
-    subtotal: parseInt(storeCart.totals.total_items, 10) / 100,
+    subtotal,
+    shippingTotal,
     total: parseInt(storeCart.totals.total_price, 10) / 100,
     currency: storeCart.totals.currency_code,
   };
 }
 
+function extractSession(res: Response): StoreApiSession {
+  const session: StoreApiSession = {};
+  const cartToken = res.headers.get("Cart-Token");
+  const nonce = res.headers.get("Nonce") ?? res.headers.get("X-WC-Store-API-Nonce");
+  const setCookie = res.headers.get("set-cookie") ?? undefined;
+
+  if (cartToken) session.cartToken = cartToken;
+  if (nonce) session.nonce = nonce;
+  if (setCookie) session.setCookie = setCookie;
+
+  return session;
+}
+
+function sessionHeaders(session: StoreApiSession): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (session.cartToken) headers["Cart-Token"] = session.cartToken;
+  if (session.nonce) headers["Nonce"] = session.nonce;
+
+  return headers;
+}
+
 async function storeApiFetch<T>(
   endpoint: string,
   options: RequestInit = {},
-  cookieHeader?: string,
-): Promise<T> {
+  session: StoreApiSession = {},
+): Promise<{ data: T; session: StoreApiSession }> {
   const baseUrl = process.env.WC_STORE_URL?.replace(/\/$/, "");
   const res = await fetch(`${baseUrl}/wp-json/wc/store/v1/${endpoint}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
-      ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+      ...sessionHeaders(session),
       ...options.headers,
     },
     cache: "no-store",
   });
 
+  const nextSession = {
+    ...session,
+    ...extractSession(res),
+  };
+
   if (!res.ok) {
-    throw new Error(`Store API error: ${res.status}`);
+    const errorBody = await res.text().catch(() => "");
+    throw new Error(`Store API error: ${res.status} ${errorBody}`);
   }
 
-  return res.json() as Promise<T>;
+  const data = (await res.json()) as T;
+  return { data, session: nextSession };
 }
 
-export async function getStoreCart(cookieHeader?: string): Promise<Cart> {
+export async function getStoreCart(session: StoreApiSession = {}): Promise<{
+  cart: Cart;
+  session: StoreApiSession;
+}> {
   if (!isWooCommerceConfigured()) {
-    return emptyCart();
+    return { cart: emptyCart(), session };
   }
+
+  const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+    "cart",
+    {},
+    session,
+  );
+  return { cart: mapStoreCart(data), session: nextSession };
+}
+
+export async function syncCartToStore(
+  items: Array<{ id: number; quantity: number }>,
+  session: StoreApiSession = {},
+): Promise<{ cart: StoreCart; session: StoreApiSession }> {
+  let currentSession = session;
+
   try {
-    const data = await storeApiFetch<StoreCart>("cart", {}, cookieHeader);
-    return mapStoreCart(data);
+    const { session: clearedSession } = await storeApiFetch<StoreCart>(
+      "cart/items",
+      { method: "DELETE" },
+      currentSession,
+    );
+    currentSession = clearedSession;
   } catch {
-    return emptyCart();
+    // Fresh session or already empty cart — continue.
   }
+
+  if (items.length === 0) {
+    const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+      "cart",
+      {},
+      currentSession,
+    );
+    return { cart: data, session: nextSession };
+  }
+
+  let latestCart: StoreCart | null = null;
+
+  for (const item of items) {
+    const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+      "cart/add-item",
+      {
+        method: "POST",
+        body: JSON.stringify({ id: item.id, quantity: item.quantity }),
+      },
+      currentSession,
+    );
+    latestCart = data;
+    currentSession = nextSession;
+  }
+
+  return { cart: latestCart!, session: currentSession };
+}
+
+export async function updateStoreCustomer(
+  session: StoreApiSession,
+  address: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    address: string;
+    postcode: string;
+    city: string;
+  },
+): Promise<{ cart: StoreCart; session: StoreApiSession }> {
+  const wcAddress = {
+    first_name: address.firstName,
+    last_name: address.lastName,
+    email: address.email,
+    phone: address.phone,
+    address_1: address.address,
+    postcode: address.postcode,
+    city: address.city,
+    country: "SI",
+  };
+
+  const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+    "cart/update-customer",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        billing_address: wcAddress,
+        shipping_address: wcAddress,
+      }),
+    },
+    session,
+  );
+
+  return { cart: data, session: nextSession };
+}
+
+export async function selectStoreShippingRate(
+  session: StoreApiSession,
+  packageId: number,
+  rateId: string,
+): Promise<{ cart: StoreCart; session: StoreApiSession }> {
+  const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+    "cart/select-shipping-rate",
+    {
+      method: "POST",
+      body: JSON.stringify({ package_id: packageId, rate_id: rateId }),
+    },
+    session,
+  );
+
+  return { cart: data, session: nextSession };
+}
+
+export function pickShippingRate(
+  storeCart: StoreCart,
+  shippingMethod: string,
+): { packageId: number; rateId: string } | null {
+  const packages = storeCart.shipping_rates ?? [];
+  if (packages.length === 0) return null;
+
+  const pkg = packages[0];
+  const rates = pkg.shipping_rates ?? [];
+  if (rates.length === 0) return null;
+
+  const normalized = shippingMethod.toLowerCase();
+  const match =
+    rates.find((rate) => rate.name.toLowerCase().includes(normalized)) ??
+    rates.find((rate) => rate.method_id.toLowerCase().includes(normalized)) ??
+    rates.find((rate) => rate.selected) ??
+    rates[0];
+
+  return { packageId: pkg.package_id, rateId: match.rate_id };
+}
+
+export async function processStoreCheckout(
+  session: StoreApiSession,
+  address: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    address: string;
+    postcode: string;
+    city: string;
+  },
+  paymentMethod: string,
+): Promise<{ data: StoreCheckoutResponse; session: StoreApiSession }> {
+  const wcAddress = {
+    first_name: address.firstName,
+    last_name: address.lastName,
+    email: address.email,
+    phone: address.phone,
+    address_1: address.address,
+    postcode: address.postcode,
+    city: address.city,
+    country: "SI",
+  };
+
+  const { data, session: nextSession } =
+    await storeApiFetch<StoreCheckoutResponse>(
+      "checkout",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          billing_address: wcAddress,
+          shipping_address: wcAddress,
+          payment_method: paymentMethod,
+          payment_data: [],
+        }),
+      },
+      session,
+    );
+
+  return { data, session: nextSession };
 }
 
 export async function buildLocalCart(
@@ -112,6 +333,7 @@ export async function buildLocalCart(
     items: cartItems,
     itemCount: cartItems.reduce((sum, i) => sum + i.quantity, 0),
     subtotal,
+    shippingTotal: 0,
     total: subtotal,
     currency: "EUR",
   };
@@ -129,7 +351,10 @@ export async function addToLocalCart(
           ? { id: i.id, quantity: i.quantity + quantity }
           : { id: i.id, quantity: i.quantity },
       )
-    : [...current.items.map((i) => ({ id: i.id, quantity: i.quantity })), { id: productId, quantity }];
+    : [
+        ...current.items.map((i) => ({ id: i.id, quantity: i.quantity })),
+        { id: productId, quantity },
+      ];
 
   return buildLocalCart(items);
 }

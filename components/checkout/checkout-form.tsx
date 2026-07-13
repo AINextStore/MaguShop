@@ -2,9 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  PAYMENT_METHODS,
+  SHIPPING_METHODS,
+  type PaymentMethodId,
+  type ShippingMethodId,
+} from "@/config/shipping";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
+import { calculateOrderTotals } from "@/lib/commerce/shipping";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
 
@@ -14,18 +21,24 @@ const STEPS = [
   { id: 3, label: "Plačilo" },
 ] as const;
 
-const PAYMENT_METHODS = [
-  { id: "card", label: "Kreditna kartica", icon: "💳" },
-  { id: "paypal", label: "PayPal", icon: "🅿️" },
-  { id: "bank", label: "Bančno nakazilo", icon: "🏦" },
-];
+type FormData = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  postcode: string;
+  city: string;
+};
 
 export function CheckoutForm() {
-  const { cart } = useCart();
+  const { cart, refreshCart } = useCart();
   const [step, setStep] = useState(1);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [payment, setPayment] = useState("card");
-  const [formData, setFormData] = useState({
+  const [errorMessage, setErrorMessage] = useState("");
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethodId>("posta");
+  const [payment, setPayment] = useState<PaymentMethodId>("cod");
+  const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
     email: "",
@@ -35,28 +48,100 @@ export function CheckoutForm() {
     city: "",
   });
 
-  function updateField(name: string, value: string) {
+  const totals = useMemo(
+    () => calculateOrderTotals(cart.subtotal, shippingMethod, payment),
+    [cart.subtotal, shippingMethod, payment],
+  );
+
+  function updateField(name: keyof FormData, value: string) {
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
+  function validateStep(currentStep: number): string | null {
+    if (currentStep === 1) {
+      if (!formData.firstName.trim() || !formData.lastName.trim()) {
+        return "Vnesite ime in priimek.";
+      }
+      if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        return "Vnesite veljaven e-poštni naslov.";
+      }
+      if (!formData.phone.trim()) {
+        return "Vnesite telefonsko številko.";
+      }
+    }
+
+    if (currentStep === 2) {
+      if (!formData.address.trim() || !formData.postcode.trim() || !formData.city.trim()) {
+        return "Vnesite celoten naslov za dostavo.";
+      }
+      if (!shippingMethod) {
+        return "Izberite način dostave.";
+      }
+    }
+
+    return null;
+  }
+
+  function goToStep(nextStep: number) {
+    if (nextStep > step) {
+      for (let i = step; i < nextStep; i += 1) {
+        const error = validateStep(i);
+        if (error) {
+          setErrorMessage(error);
+          setStep(i);
+          return;
+        }
+      }
+    }
+    setErrorMessage("");
+    setStep(nextStep);
+  }
+
   async function handleSubmit() {
+    const error = validateStep(3) ?? validateStep(2) ?? validateStep(1);
+    if (error) {
+      setErrorMessage(error);
+      return;
+    }
+
     setStatus("loading");
+    setErrorMessage("");
+
     try {
       const res = await fetch("/api/wc/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...formData, payment }),
+        body: JSON.stringify({ ...formData, shippingMethod, payment }),
       });
-      if (!res.ok) throw new Error("Checkout failed");
-      const data = (await res.json()) as { redirectUrl?: string; message?: string };
+
+      const data = (await res.json()) as {
+        redirectUrl?: string;
+        error?: string;
+        message?: string;
+      };
+
+      if (!res.ok) {
+        throw new Error(data.error ?? "Checkout failed");
+      }
+
+      await refreshCart();
+
       if (data.redirectUrl) {
         window.location.href = data.redirectUrl;
-      } else if (data.message) {
+        return;
+      }
+
+      if (data.message) {
         setStatus("idle");
         alert(data.message);
       }
-    } catch {
+    } catch (error) {
       setStatus("error");
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Napaka pri oddaji. Preverite podatke in poskusite znova.",
+      );
     }
   }
 
@@ -75,15 +160,13 @@ export function CheckoutForm() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-5 lg:gap-12">
-      {/* Form */}
       <div className="lg:col-span-3">
-        {/* Steps */}
         <div className="mb-8 flex items-center gap-2">
           {STEPS.map((s, i) => (
             <div key={s.id} className="flex flex-1 items-center gap-2">
               <button
                 type="button"
-                onClick={() => s.id < step && setStep(s.id)}
+                onClick={() => s.id < step && goToStep(s.id)}
                 className={cn(
                   "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-all",
                   step >= s.id
@@ -116,6 +199,12 @@ export function CheckoutForm() {
         </div>
 
         <div className="card-premium rounded-3xl p-6 md:p-8">
+          {errorMessage && (
+            <p className="mb-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+              {errorMessage}
+            </p>
+          )}
+
           {step === 1 && (
             <div className="space-y-5 animate-fade-in">
               <h2 className="font-display text-xl font-bold text-brand-900">
@@ -149,7 +238,7 @@ export function CheckoutForm() {
                 onChange={(v) => updateField("phone", v)}
                 required
               />
-              <Button fullWidth size="lg" onClick={() => setStep(2)}>
+              <Button fullWidth size="lg" onClick={() => goToStep(2)}>
                 Nadaljuj na dostavo
               </Button>
             </div>
@@ -158,7 +247,7 @@ export function CheckoutForm() {
           {step === 2 && (
             <div className="space-y-5 animate-fade-in">
               <h2 className="font-display text-xl font-bold text-brand-900">
-                Naslov za dostavo
+                Naslov in dostava
               </h2>
               <Field
                 label="Ulica in hišna številka"
@@ -180,11 +269,59 @@ export function CheckoutForm() {
                   required
                 />
               </div>
+
+              <div>
+                <p className="mb-3 text-sm font-medium text-brand-700">
+                  Način dostave
+                </p>
+                <div className="space-y-3">
+                  {SHIPPING_METHODS.map((method) => (
+                    <label
+                      key={method.id}
+                      className={cn(
+                        "flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-all",
+                        shippingMethod === method.id
+                          ? "border-brand-500 bg-brand-50 shadow-sm"
+                          : "border-brand-100 hover:border-brand-200",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="shipping"
+                        value={method.id}
+                        checked={shippingMethod === method.id}
+                        onChange={() => setShippingMethod(method.id)}
+                        className="sr-only"
+                      />
+                      <span className="text-2xl" aria-hidden>
+                        {method.icon}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-brand-900">{method.label}</p>
+                        <p className="mt-0.5 text-sm text-brand-500">
+                          {method.description}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-sm font-semibold text-brand-700">
+                        {totals.hasFreeShipping
+                          ? "Brezplačno"
+                          : formatPrice(totals.shipping)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {totals.hasFreeShipping && (
+                  <p className="mt-3 text-sm font-medium text-brand-600">
+                    Brezplačna dostava za naročila nad 50 €
+                  </p>
+                )}
+              </div>
+
               <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setStep(1)}>
+                <Button variant="outline" onClick={() => goToStep(1)}>
                   Nazaj
                 </Button>
-                <Button fullWidth size="lg" onClick={() => setStep(3)}>
+                <Button fullWidth size="lg" onClick={() => goToStep(3)}>
                   Nadaljuj na plačilo
                 </Button>
               </div>
@@ -201,7 +338,7 @@ export function CheckoutForm() {
                   <label
                     key={method.id}
                     className={cn(
-                      "flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition-all",
+                      "flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-all",
                       payment === method.id
                         ? "border-brand-500 bg-brand-50 shadow-sm"
                         : "border-brand-100 hover:border-brand-200",
@@ -218,24 +355,27 @@ export function CheckoutForm() {
                     <span className="text-2xl" aria-hidden>
                       {method.icon}
                     </span>
-                    <span className="font-medium text-brand-900">
-                      {method.label}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-brand-900">{method.label}</p>
+                      <p className="mt-0.5 text-sm text-brand-500">
+                        {method.description}
+                      </p>
+                    </div>
                     {payment === method.id && (
-                      <span className="ml-auto text-brand-600">✓</span>
+                      <span className="text-brand-600">✓</span>
                     )}
                   </label>
                 ))}
               </div>
 
-              {status === "error" && (
+              {status === "error" && !errorMessage && (
                 <p className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
                   Napaka pri oddaji. Preverite podatke in poskusite znova.
                 </p>
               )}
 
               <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setStep(2)}>
+                <Button variant="outline" onClick={() => goToStep(2)}>
                   Nazaj
                 </Button>
                 <Button
@@ -246,19 +386,18 @@ export function CheckoutForm() {
                 >
                   {status === "loading"
                     ? "Obdelujem naročilo..."
-                    : `Plačaj ${formatPrice(cart.total)}`}
+                    : `Oddaj naročilo · ${formatPrice(totals.total)}`}
                 </Button>
               </div>
 
               <p className="text-center text-xs text-brand-400">
-                🔒 Varno šifrirano plačilo prek WooCommerce
+                Varno oddajanje naročila prek WooCommerce
               </p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Order summary */}
       <div className="lg:col-span-2">
         <div className="card-premium sticky top-24 rounded-3xl p-6">
           <h3 className="font-display text-lg font-bold text-brand-900">
@@ -294,15 +433,25 @@ export function CheckoutForm() {
           <dl className="mt-6 space-y-2 border-t border-brand-100 pt-4 text-sm">
             <div className="flex justify-between text-brand-500">
               <dt>Vmesna vsota</dt>
-              <dd>{formatPrice(cart.subtotal)}</dd>
+              <dd>{formatPrice(totals.subtotal)}</dd>
             </div>
             <div className="flex justify-between text-brand-500">
               <dt>Dostava</dt>
-              <dd className="text-brand-600">Brezplačno</dd>
+              <dd className="text-brand-600">
+                {totals.hasFreeShipping
+                  ? "Brezplačno"
+                  : formatPrice(totals.shipping)}
+              </dd>
             </div>
+            {totals.paymentSurcharge > 0 && (
+              <div className="flex justify-between text-brand-500">
+                <dt>Doplačilo ob prevzemu</dt>
+                <dd>{formatPrice(totals.paymentSurcharge)}</dd>
+              </div>
+            )}
             <div className="flex justify-between border-t border-brand-100 pt-3 font-display text-lg font-bold text-brand-900">
               <dt>Skupaj</dt>
-              <dd>{formatPrice(cart.total)}</dd>
+              <dd>{formatPrice(totals.total)}</dd>
             </div>
           </dl>
         </div>

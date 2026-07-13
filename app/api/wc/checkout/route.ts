@@ -1,61 +1,150 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import {
+  PAYMENT_METHODS,
+  SHIPPING_METHODS,
+} from "@/config/shipping";
+import { calculateOrderTotals } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
+import type { CheckoutRequest } from "@/lib/woocommerce/types";
+import {
+  CART_COOKIE,
+  emptyCart,
+  parseLocalCart,
+  pickShippingRate,
+  processStoreCheckout,
+  selectStoreShippingRate,
+  syncCartToStore,
+  updateStoreCustomer,
+} from "@/lib/woocommerce/store-api";
+
+function validateCheckout(body: Partial<CheckoutRequest>): string | null {
+  const required = [
+    "firstName",
+    "lastName",
+    "email",
+    "phone",
+    "address",
+    "postcode",
+    "city",
+    "shippingMethod",
+    "payment",
+  ] as const;
+
+  for (const field of required) {
+    if (!body[field]?.trim()) {
+      return `Manjka obvezen podatek: ${field}`;
+    }
+  }
+
+  if (
+    !SHIPPING_METHODS.some((method) => method.id === body.shippingMethod)
+  ) {
+    return "Neveljaven način dostave";
+  }
+
+  if (!PAYMENT_METHODS.some((method) => method.id === body.payment)) {
+    return "Neveljaven način plačila";
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? "")) {
+    return "Neveljaven e-poštni naslov";
+  }
+
+  return null;
+}
+
+function generateOrderNumber(): string {
+  const now = new Date();
+  const date = now.toISOString().slice(0, 10).replace(/-/g, "");
+  const suffix = Math.floor(Math.random() * 9000 + 1000);
+  return `MS-${date}-${suffix}`;
+}
 
 export async function POST(request: Request) {
-  const body = await request.json();
+  const body = (await request.json()) as Partial<CheckoutRequest>;
+  const validationError = validateCheckout(body);
+  if (validationError) {
+    return NextResponse.json({ error: validationError }, { status: 400 });
+  }
+
+  const checkout = body as CheckoutRequest;
+  const cookieStore = await cookies();
+  const cart = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
+
+  if (cart.items.length === 0) {
+    return NextResponse.json({ error: "Košarica je prazna" }, { status: 400 });
+  }
+
+  const totals = calculateOrderTotals(
+    cart.subtotal,
+    checkout.shippingMethod,
+    checkout.payment,
+  );
 
   if (!isWooCommerceConfigured()) {
-    return NextResponse.json(
-      {
-        message:
-          "WooCommerce ni konfiguriran. Nastavite WC_* spremenljivke v .env.local.",
-        demo: true,
-        received: body,
-      },
-      { status: 200 },
-    );
+    const orderId = generateOrderNumber();
+    const response = NextResponse.json({
+      orderId,
+      redirectUrl: `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`,
+      totals,
+      demo: true,
+    });
+    response.cookies.set(CART_COOKIE, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+    return response;
   }
 
-  // Production: forward to WooCommerce Store API checkout
-  const baseUrl = process.env.WC_STORE_URL?.replace(/\/$/, "");
-  const res = await fetch(`${baseUrl}/wp-json/wc/store/v1/checkout`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Cookie: request.headers.get("cookie") ?? "",
-    },
-    body: JSON.stringify({
-      billing_address: {
-        first_name: body.firstName,
-        last_name: body.lastName,
-        email: body.email,
-        phone: body.phone,
-        address_1: body.address,
-        postcode: body.postcode,
-        city: body.city,
-        country: "SI",
-      },
-      shipping_address: {
-        first_name: body.firstName,
-        last_name: body.lastName,
-        address_1: body.address,
-        postcode: body.postcode,
-        city: body.city,
-        country: "SI",
-      },
-    }),
-    cache: "no-store",
-  });
+  try {
+    const paymentMethod =
+      PAYMENT_METHODS.find((method) => method.id === checkout.payment)?.wcId ??
+      checkout.payment;
 
-  if (!res.ok) {
-    return NextResponse.json(
-      { error: "Checkout failed" },
-      { status: res.status },
-    );
+    const items = cart.items.map((item) => ({
+      id: item.id,
+      quantity: item.quantity,
+    }));
+
+    let { cart: storeCart, session } = await syncCartToStore(items);
+
+    ({ cart: storeCart, session } = await updateStoreCustomer(session, checkout));
+
+    const shippingRate = pickShippingRate(storeCart, checkout.shippingMethod);
+    if (shippingRate) {
+      ({ cart: storeCart, session } = await selectStoreShippingRate(
+        session,
+        shippingRate.packageId,
+        shippingRate.rateId,
+      ));
+    }
+
+    const { data } = await processStoreCheckout(session, checkout, paymentMethod);
+    const orderId = data.order_id ? String(data.order_id) : generateOrderNumber();
+    const redirectUrl =
+      data.payment_result?.redirect_url ??
+      `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`;
+
+    const response = NextResponse.json({
+      orderId,
+      redirectUrl,
+      totals,
+    });
+    response.cookies.set(CART_COOKIE, JSON.stringify(emptyCart()), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+    return response;
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Checkout failed";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
-
-  const data = await res.json();
-  return NextResponse.json({
-    redirectUrl: data.payment_result?.redirect_url ?? "/kosarica/",
-  });
 }

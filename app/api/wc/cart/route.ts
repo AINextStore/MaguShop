@@ -5,11 +5,8 @@ import {
   buildLocalCart,
   CART_COOKIE,
   emptyCart,
-  getStoreCart,
   parseLocalCart,
 } from "@/lib/woocommerce/store-api";
-import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
-import type { Cart } from "@/lib/woocommerce/types";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -19,26 +16,18 @@ const COOKIE_OPTIONS = {
   maxAge: 60 * 60 * 24 * 30,
 };
 
-async function getCart(request: NextRequest): Promise<Cart> {
+async function getLocalCart(): Promise<ReturnType<typeof parseLocalCart>> {
   const cookieStore = await cookies();
-  const cookieHeader = request.headers.get("cookie") ?? undefined;
-
-  if (isWooCommerceConfigured()) {
-    const storeCart = await getStoreCart(cookieHeader);
-    if (storeCart.itemCount > 0) return storeCart;
-  }
-
   const local = cookieStore.get(CART_COOKIE)?.value;
   if (local) {
     const parsed = parseLocalCart(local);
     if (parsed.items.length > 0) return parsed;
   }
-
   return emptyCart();
 }
 
-export async function GET(request: NextRequest) {
-  const cart = await getCart(request);
+export async function GET() {
+  const cart = await getLocalCart();
   return NextResponse.json(cart);
 }
 
@@ -87,5 +76,11 @@ export async function DELETE(request: NextRequest) {
   const cart = await buildLocalCart(items);
   const response = NextResponse.json(cart);
   response.cookies.set(CART_COOKIE, JSON.stringify(cart), COOKIE_OPTIONS);
+  return response;
+}
+
+export async function PUT() {
+  const response = NextResponse.json(emptyCart());
+  response.cookies.set(CART_COOKIE, "", { ...COOKIE_OPTIONS, maxAge: 0 });
   return response;
 }

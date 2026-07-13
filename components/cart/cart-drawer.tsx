@@ -3,12 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
+import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
-
-const FREE_SHIPPING_THRESHOLD = 50;
 
 export function CartDrawer() {
   const {
@@ -91,7 +90,7 @@ export function CartDrawer() {
             {hasFreeShipping ? (
               <p className="flex items-center gap-2 text-sm font-medium text-brand-700">
                 <CheckIcon />
-                Brezplačna dostava unlocked!
+                Brezplačna dostava omogočena!
               </p>
             ) : (
               <>
