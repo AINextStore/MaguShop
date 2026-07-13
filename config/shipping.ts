@@ -36,6 +36,14 @@ export const PAYMENT_METHODS = [
     wcId: "paypal",
     surcharge: 0,
   },
+  {
+    id: "stripe",
+    label: "Kreditna / debetna kartica",
+    description: "Varno plačilo prek Stripe",
+    icon: "💳",
+    wcId: "stripe",
+    surcharge: 0,
+  },
 ] as const;
 
 export type PaymentMethodId = (typeof PAYMENT_METHODS)[number]["id"];

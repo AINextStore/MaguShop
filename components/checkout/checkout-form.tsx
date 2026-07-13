@@ -3,18 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  PAYMENT_METHODS,
-  type PaymentMethodId,
-  type ShippingMethodId,
-} from "@/config/shipping";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
 import {
   calculateOrderTotals,
   getPaymentSurcharge,
 } from "@/lib/commerce/shipping";
-import type { ShippingRateOption } from "@/lib/woocommerce/types";
+import type {
+  PaymentMethodOption,
+  ShippingRateOption,
+} from "@/lib/woocommerce/types";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
 
@@ -40,9 +38,10 @@ export function CheckoutForm() {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [shippingRates, setShippingRates] = useState<ShippingRateOption[]>([]);
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodOption[]>([]);
   const [shippingRatesLoading, setShippingRatesLoading] = useState(false);
   const [shippingRateId, setShippingRateId] = useState("");
-  const [payment, setPayment] = useState<PaymentMethodId>("cod");
+  const [payment, setPayment] = useState("");
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -55,16 +54,21 @@ export function CheckoutForm() {
 
   const selectedRate = shippingRates.find((rate) => rate.rateId === shippingRateId);
 
+  const selectedPayment = paymentMethods.find((method) => method.id === payment);
+
   const totals = useMemo(() => {
     const base = calculateOrderTotals(cart.subtotal, undefined, payment);
     const shipping = selectedRate?.price ?? base.shipping;
+    const paymentSurcharge =
+      selectedPayment?.surcharge ?? getPaymentSurcharge(payment);
 
     return {
       ...base,
       shipping,
-      total: cart.subtotal + shipping + getPaymentSurcharge(payment),
+      paymentSurcharge,
+      total: cart.subtotal + shipping + paymentSurcharge,
     };
-  }, [cart.subtotal, payment, selectedRate]);
+  }, [cart.subtotal, payment, selectedPayment, selectedRate]);
 
   const loadShippingRates = useCallback(async () => {
     if (
@@ -91,6 +95,7 @@ export function CheckoutForm() {
 
       const data = (await res.json()) as {
         rates?: ShippingRateOption[];
+        paymentMethods?: PaymentMethodOption[];
         error?: string;
       };
 
@@ -99,16 +104,26 @@ export function CheckoutForm() {
       }
 
       const rates = data.rates ?? [];
+      const methods = data.paymentMethods ?? [];
       setShippingRates(rates);
+      setPaymentMethods(methods);
       setShippingRateId((current) => {
         if (current && rates.some((rate) => rate.rateId === current)) {
           return current;
         }
         return rates[0]?.rateId ?? "";
       });
+      setPayment((current) => {
+        if (current && methods.some((method) => method.id === current)) {
+          return current;
+        }
+        return methods[0]?.id ?? "";
+      });
     } catch (error) {
       setShippingRates([]);
+      setPaymentMethods([]);
       setShippingRateId("");
+      setPayment("");
       setErrorMessage(
         error instanceof Error
           ? error.message
@@ -158,6 +173,12 @@ export function CheckoutForm() {
       }
     }
 
+    if (currentStep === 3) {
+      if (!payment) {
+        return "Izberite način plačila.";
+      }
+    }
+
     return null;
   }
 
@@ -186,7 +207,7 @@ export function CheckoutForm() {
     setStatus("loading");
     setErrorMessage("");
 
-    const shippingMethod = selectedRate?.rateId as ShippingMethodId | undefined;
+    const shippingMethod = selectedRate?.rateId;
 
     try {
       const res = await fetch("/api/wc/checkout", {
@@ -443,38 +464,46 @@ export function CheckoutForm() {
                 Način plačila
               </h2>
               <div className="space-y-3">
-                {PAYMENT_METHODS.map((method) => (
-                  <label
-                    key={method.id}
-                    className={cn(
-                      "flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-all",
-                      payment === method.id
-                        ? "border-brand-500 bg-brand-50 shadow-sm"
-                        : "border-brand-100 hover:border-brand-200",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="payment"
-                      value={method.id}
-                      checked={payment === method.id}
-                      onChange={() => setPayment(method.id)}
-                      className="sr-only"
-                    />
-                    <span className="text-2xl" aria-hidden>
-                      {method.icon}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-brand-900">{method.label}</p>
-                      <p className="mt-0.5 text-sm text-brand-500">
-                        {method.description}
-                      </p>
-                    </div>
-                    {payment === method.id && (
-                      <span className="text-brand-600">✓</span>
-                    )}
-                  </label>
-                ))}
+                {paymentMethods.length === 0 ? (
+                  <p className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4 text-sm text-brand-600">
+                    Možnosti plačila niso na voljo. Vrnite se na korak dostave in poskusite znova.
+                  </p>
+                ) : (
+                  paymentMethods.map((method) => (
+                    <label
+                      key={method.id}
+                      className={cn(
+                        "flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-all",
+                        payment === method.id
+                          ? "border-brand-500 bg-brand-50 shadow-sm"
+                          : "border-brand-100 hover:border-brand-200",
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        value={method.id}
+                        checked={payment === method.id}
+                        onChange={() => setPayment(method.id)}
+                        className="sr-only"
+                      />
+                      <span className="text-2xl" aria-hidden>
+                        {method.icon}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-brand-900">{method.label}</p>
+                        {method.description && (
+                          <p className="mt-0.5 text-sm text-brand-500">
+                            {method.description}
+                          </p>
+                        )}
+                      </div>
+                      {payment === method.id && (
+                        <span className="text-brand-600">✓</span>
+                      )}
+                    </label>
+                  ))
+                )}
               </div>
 
               {status === "error" && !errorMessage && (
@@ -490,7 +519,7 @@ export function CheckoutForm() {
                 <Button
                   fullWidth
                   size="lg"
-                  disabled={status === "loading"}
+                  disabled={status === "loading" || !payment}
                   onClick={() => void handleSubmit()}
                 >
                   {status === "loading"

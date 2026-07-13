@@ -7,6 +7,10 @@ import {
 import { calculateShippingCost } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
+  getFallbackPaymentMethods,
+  getPaymentMethodOptions,
+} from "@/lib/woocommerce/payment-gateways";
+import {
   CART_COOKIE,
   fetchStoreShippingRates,
   parseLocalCart,
@@ -71,6 +75,7 @@ export async function POST(request: Request) {
         ),
         currency: "EUR",
       })),
+      paymentMethods: getFallbackPaymentMethods(),
     });
   }
 
@@ -80,11 +85,16 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     }));
 
-    const { rates } = await fetchStoreShippingRates(items, address);
+    const { rates, paymentMethodIds } = await fetchStoreShippingRates(
+      items,
+      address,
+    );
+    const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
     return NextResponse.json({
       source: "woocommerce",
       rates,
+      paymentMethods,
     });
   } catch (error) {
     const message =

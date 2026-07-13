@@ -1,21 +1,17 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import {
-  PAYMENT_METHODS,
-  SHIPPING_METHODS,
-} from "@/config/shipping";
+import { SHIPPING_METHODS } from "@/config/shipping";
 import { calculateOrderTotals } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import type { CheckoutRequest } from "@/lib/woocommerce/types";
 import {
   CART_COOKIE,
   emptyCart,
+  fetchStoreShippingRates,
   parseLocalCart,
   pickShippingRate,
   processStoreCheckout,
   selectStoreShippingRate,
-  syncCartToStore,
-  updateStoreCustomer,
 } from "@/lib/woocommerce/store-api";
 
 function validateCheckout(body: Partial<CheckoutRequest>): string | null {
@@ -45,10 +41,6 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     !SHIPPING_METHODS.some((method) => method.id === body.shippingMethod)
   ) {
     return "Neveljaven način dostave";
-  }
-
-  if (!PAYMENT_METHODS.some((method) => method.id === body.payment)) {
-    return "Neveljaven način plačila";
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? "")) {
@@ -105,18 +97,23 @@ export async function POST(request: Request) {
   }
 
   try {
-    const paymentMethod =
-      PAYMENT_METHODS.find((method) => method.id === checkout.payment)?.wcId ??
-      checkout.payment;
-
     const items = cart.items.map((item) => ({
       id: item.id,
       quantity: item.quantity,
     }));
 
-    let { cart: storeCart, session } = await syncCartToStore(items);
+    let { cart: storeCart, session, paymentMethodIds } =
+      await fetchStoreShippingRates(items, checkout);
 
-    ({ cart: storeCart, session } = await updateStoreCustomer(session, checkout));
+    if (
+      paymentMethodIds.length > 0 &&
+      !paymentMethodIds.includes(checkout.payment)
+    ) {
+      return NextResponse.json(
+        { error: "Izbrani način plačila ni na voljo." },
+        { status: 400 },
+      );
+    }
 
     const shippingRate = pickShippingRate(
       storeCart,
@@ -137,7 +134,11 @@ export async function POST(request: Request) {
       shippingRate.rateId,
     ));
 
-    const { data } = await processStoreCheckout(session, checkout, paymentMethod);
+    const { data } = await processStoreCheckout(
+      session,
+      checkout,
+      checkout.payment,
+    );
     const orderId = data.order_id ? String(data.order_id) : generateOrderNumber();
     const redirectUrl =
       data.payment_result?.redirect_url ??

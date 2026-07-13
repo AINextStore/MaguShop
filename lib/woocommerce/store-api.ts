@@ -277,10 +277,20 @@ export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[]
 export async function fetchStoreShippingRates(
   items: Array<{ id: number; quantity: number }>,
   address: CustomerAddress,
-): Promise<{ rates: ShippingRateOption[]; session: StoreApiSession }> {
+): Promise<{
+  cart: StoreCart;
+  rates: ShippingRateOption[];
+  paymentMethodIds: string[];
+  session: StoreApiSession;
+}> {
   let { cart: storeCart, session } = await syncCartToStore(items);
   ({ cart: storeCart, session } = await updateStoreCustomer(session, address));
-  return { rates: extractShippingRates(storeCart), session };
+  return {
+    cart: storeCart,
+    rates: extractShippingRates(storeCart),
+    paymentMethodIds: storeCart.payment_methods ?? [],
+    session,
+  };
 }
 
 export function pickShippingRate(
