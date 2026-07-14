@@ -1,32 +1,5 @@
-import { siteConfig } from "@/config/site";
-
-const trustItems = [
-  {
-    icon: "⭐",
-    label: "Ocena kupcev",
-    detail: `${siteConfig.stats.rating} / 5`,
-  },
-  {
-    icon: "🚚",
-    label: "Hitra dostava",
-    detail: "1–2 delovna dni",
-  },
-  {
-    icon: "↩️",
-    label: "30 dni za vračilo",
-    detail: "Brez skrbi",
-  },
-  {
-    icon: "🔒",
-    label: "Varno plačilo",
-    detail: "SSL zaščita",
-  },
-  {
-    icon: "🇸🇮",
-    label: "Slovensko podjetje",
-    detail: "Lokalna podpora",
-  },
-];
+import { trustItems } from "@/config/trust";
+import { Icon } from "@/components/ui/icon";
 
 export function TrustStrip() {
   return (
@@ -37,11 +10,8 @@ export function TrustStrip() {
             key={item.label}
             className="flex items-center gap-3 lg:flex-col lg:text-center"
           >
-            <span
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50/80 text-lg ring-1 ring-brand-100/80 lg:mx-auto"
-              aria-hidden
-            >
-              {item.icon}
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50/80 text-brand-600 ring-1 ring-brand-100/80 lg:mx-auto">
+              <Icon name={item.icon} size={18} />
             </span>
             <div className="min-w-0 lg:mt-1">
               <p className="text-sm font-semibold text-brand-900">{item.label}</p>

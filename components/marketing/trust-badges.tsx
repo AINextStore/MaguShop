@@ -1,8 +1,11 @@
-const badges = [
-  { icon: "🔒", label: "Varno plačilo" },
-  { icon: "📦", label: "Hitra dostava" },
-  { icon: "↩️", label: "Enostavno vračilo" },
-  { icon: "💬", label: "Podpora strankam" },
+import type { IconName } from "@/components/ui/icon";
+import { Icon } from "@/components/ui/icon";
+
+const badges: Array<{ icon: IconName; label: string }> = [
+  { icon: "lock", label: "Varno plačilo" },
+  { icon: "truck", label: "Hitra dostava" },
+  { icon: "return", label: "Enostavno vračilo" },
+  { icon: "message", label: "Podpora strankam" },
 ];
 
 export function TrustBadges() {
@@ -14,11 +17,8 @@ export function TrustBadges() {
             key={badge.label}
             className="flex items-center gap-2.5 text-sm text-brand-500"
           >
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-base"
-              aria-hidden
-            >
-              {badge.icon}
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <Icon name={badge.icon} size={18} />
             </span>
             <span className="font-medium">{badge.label}</span>
           </div>

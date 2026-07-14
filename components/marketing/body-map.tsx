@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { BodyMapFigure } from "@/components/marketing/body-map-figure";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Container } from "@/components/ui/container";
 import { bodyParts } from "@/config/body-parts";
@@ -126,14 +127,15 @@ export function BodyMap() {
 }
 
 function BodyIcon({ id }: { id: string }) {
-  const icons: Record<string, string> = {
-    head: "🧠",
-    neck: "🦴",
-    shoulders: "💪",
-    stress: "🧘",
-    back: "🔙",
-    legs: "🦵",
-    general: "✋",
+  const icons: Record<string, IconName> = {
+    head: "activity",
+    neck: "activity",
+    shoulders: "activity",
+    stress: "moon",
+    back: "activity",
+    legs: "activity",
+    general: "target",
   };
-  return <span aria-hidden>{icons[id] ?? "•"}</span>;
+  const name = icons[id] ?? "target";
+  return <Icon name={name} size={20} />;
 }

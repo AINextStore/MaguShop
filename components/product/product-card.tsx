@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Icon, StarRating } from "@/components/ui/icon";
 import { PriceDisplay } from "@/components/product/price-display";
 import { ProductCardCart } from "@/components/product/product-card-cart";
 import type { Product } from "@/lib/woocommerce/types";
+import { productToCartSnapshot } from "@/lib/commerce/cart-snapshot";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
 
@@ -21,7 +23,7 @@ const sizeStyles = {
     body: "px-4 pb-4 pt-4 sm:pt-3.5",
     title: "text-base font-semibold leading-snug tracking-tight sm:text-[0.9375rem]",
     description: "text-sm leading-relaxed sm:text-[0.8125rem]",
-    ratingStars: "text-xs sm:text-[0.7rem]",
+    ratingStars: 12,
     ratingText: "text-xs sm:text-[0.6875rem]",
     badge: "left-2 top-2 text-[9px] px-2 py-0.5",
     benefit: "text-xs px-2.5 py-1 gap-1 sm:text-[0.625rem]",
@@ -35,7 +37,7 @@ const sizeStyles = {
     body: "px-5 pb-5 pt-4",
     title: "text-lg font-semibold leading-snug tracking-tight",
     description: "text-sm leading-relaxed",
-    ratingStars: "text-sm",
+    ratingStars: 14,
     ratingText: "text-xs",
     badge: "left-3 top-3",
     benefit: "text-[0.6875rem] px-2.5 py-1 gap-1.5",
@@ -44,18 +46,14 @@ const sizeStyles = {
   },
 };
 
-const benefitMatchers: Array<{
-  pattern: RegExp;
-  icon: string;
-  label: string;
-}> = [
-  { pattern: /hlajen|hladn|cool|mraz|termo/i, icon: "❄️", label: "Hlajenje" },
-  { pattern: /lajš|boleč|pain|migren|glavobol|olajš/i, icon: "⚡", label: "Hitro olajšanje" },
-  { pattern: /sprost|relax|napet|stres/i, icon: "🧘", label: "Sprostitev" },
-  { pattern: /okrev|recovery|regener/i, icon: "💪", label: "Okrevanje" },
-  { pattern: /narav|natural|brez zdravil/i, icon: "🌿", label: "Naravna rešitev" },
-  { pattern: /sloven/i, icon: "🇸🇮", label: "Slovenska znamka" },
-  { pattern: /udobj|comfort|nošen/i, icon: "✨", label: "Udobna uporaba" },
+const benefitMatchers: Array<{ pattern: RegExp; label: string }> = [
+  { pattern: /hlajen|hladn|cool|mraz|termo/i, label: "Hlajenje" },
+  { pattern: /lajš|boleč|pain|migren|glavobol|olajš/i, label: "Hitro olajšanje" },
+  { pattern: /sprost|relax|napet|stres/i, label: "Sprostitev" },
+  { pattern: /okrev|recovery|regener/i, label: "Okrevanje" },
+  { pattern: /narav|natural|brez zdravil/i, label: "Naravna rešitev" },
+  { pattern: /sloven/i, label: "Slovenska znamka" },
+  { pattern: /udobj|comfort|nošen/i, label: "Udobna uporaba" },
 ];
 
 function stripHtml(html: string): string {
@@ -85,8 +83,8 @@ function getProblemDescription(product: Product, compact: boolean): string | nul
   return null;
 }
 
-function getBenefitBadges(product: Product, max: number) {
-  const badges: Array<{ icon: string; label: string }> = [];
+function getBenefitBadges(product: Product, max: number): string[] {
+  const badges: string[] = [];
   const seen = new Set<string>();
 
   const sources = [
@@ -98,7 +96,7 @@ function getBenefitBadges(product: Product, max: number) {
   for (const source of sources) {
     for (const matcher of benefitMatchers) {
       if (matcher.pattern.test(source) && !seen.has(matcher.label)) {
-        badges.push({ icon: matcher.icon, label: matcher.label });
+        badges.push(matcher.label);
         seen.add(matcher.label);
         if (badges.length >= max) return badges;
       }
@@ -106,10 +104,7 @@ function getBenefitBadges(product: Product, max: number) {
   }
 
   if (badges.length === 0 && product.benefits?.length) {
-    return product.benefits.slice(0, max).map((benefit) => ({
-      icon: "✓",
-      label: truncate(benefit, 22),
-    }));
+    return product.benefits.slice(0, max).map((benefit) => truncate(benefit, 22));
   }
 
   return badges;
@@ -119,7 +114,7 @@ function formatReviewCount(count: number): string {
   return count === 1 ? "1 mnenje" : `${count} mnenj`;
 }
 
-function StarRating({
+function ProductCardRating({
   rating,
   count,
   starSize,
@@ -127,23 +122,12 @@ function StarRating({
 }: {
   rating: number;
   count: number;
-  starSize: string;
+  starSize: number;
   textSize: string;
 }) {
-  const filledStars = Math.min(5, Math.max(0, Math.round(rating)));
-
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className={cn("flex leading-none tracking-tight", starSize)} aria-hidden>
-        {Array.from({ length: 5 }, (_, index) => (
-          <span
-            key={index}
-            className={index < filledStars ? "text-copper-400" : "text-stone-200"}
-          >
-            ★
-          </span>
-        ))}
-      </span>
+      <StarRating rating={rating} size={starSize} />
       <span className={cn("font-semibold text-brand-800", textSize)}>
         {rating.toFixed(1)}
       </span>
@@ -202,8 +186,8 @@ export function ProductCard({
               }
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-4xl opacity-20">
-              📦
+            <div className="flex h-full items-center justify-center text-brand-200">
+              <Icon name="package" size={40} strokeWidth={1.25} />
             </div>
           )}
         </div>
@@ -235,7 +219,7 @@ export function ProductCard({
 
         {product.ratingCount > 0 && (
           <div className="mt-2.5">
-            <StarRating
+            <ProductCardRating
               rating={product.averageRating}
               count={product.ratingCount}
               starSize={s.ratingStars}
@@ -259,16 +243,15 @@ export function ProductCard({
 
         {benefitBadges.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-1.5">
-            {benefitBadges.map((badge) => (
+            {benefitBadges.map((label) => (
               <li
-                key={badge.label}
+                key={label}
                 className={cn(
                   "inline-flex items-center rounded-full bg-brand-50/90 font-medium text-brand-700 ring-1 ring-brand-100/80",
                   s.benefit,
                 )}
               >
-                <span aria-hidden>{badge.icon}</span>
-                <span>{badge.label}</span>
+                {label}
               </li>
             ))}
           </ul>
@@ -286,6 +269,7 @@ export function ProductCard({
           <ProductCardCart
             productId={product.id}
             productName={product.name}
+            snapshot={productToCartSnapshot(product)}
             inStock={product.inStock}
             compact={isCompact}
           />

@@ -2,6 +2,7 @@
 
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
+import type { CartProductSnapshot } from "@/lib/woocommerce/types";
 import { cn } from "@/lib/utils/cn";
 import { useState, type ReactNode } from "react";
 
@@ -9,6 +10,7 @@ interface AddToCartButtonProps {
   productId: number;
   productName: string;
   quantity?: number;
+  snapshot?: CartProductSnapshot;
   disabled?: boolean;
   size?: "sm" | "md" | "lg";
   variant?: ButtonProps["variant"];
@@ -22,6 +24,7 @@ export function AddToCartButton({
   productId,
   productName,
   quantity = 1,
+  snapshot,
   disabled,
   size = "lg",
   variant = "primary",
@@ -30,13 +33,15 @@ export function AddToCartButton({
   label = "Dodaj v košarico",
   addedLabel = "Dodano!",
 }: AddToCartButtonProps) {
-  const { addItem, isLoading } = useCart();
+  const { addItem, addingProductId } = useCart();
   const [added, setAdded] = useState(false);
+  const isAdding = addingProductId === productId;
 
-  async function handleClick() {
-    await addItem(productId, quantity);
+  function handleClick() {
     setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
+    void addItem(productId, quantity, snapshot).finally(() => {
+      setTimeout(() => setAdded(false), 1500);
+    });
   }
 
   return (
@@ -44,8 +49,8 @@ export function AddToCartButton({
       variant={variant}
       size={size}
       fullWidth={fullWidth}
-      disabled={disabled || isLoading}
-      onClick={() => void handleClick()}
+      disabled={disabled || isAdding}
+      onClick={handleClick}
       aria-label={`Dodaj ${productName} v košarico`}
       className={cn(added && "bg-brand-500 shadow-brand-500/30", className)}
     >
@@ -53,7 +58,7 @@ export function AddToCartButton({
         <span className="flex items-center gap-2">
           <CheckIcon /> {addedLabel}
         </span>
-      ) : isLoading ? (
+      ) : isAdding ? (
         <span className="flex items-center gap-1.5">
           <Spinner />
           {size === "sm" ? null : <span>Dodajam...</span>}

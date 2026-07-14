@@ -5,7 +5,6 @@ import { FAQ } from "@/components/marketing/faq";
 import { Hero } from "@/components/marketing/hero";
 import { ProblemCategories } from "@/components/marketing/problem-categories";
 import { Testimonials } from "@/components/marketing/testimonials";
-import { TrustBar } from "@/components/marketing/trust-bar";
 import { WhyMaguShop } from "@/components/marketing/why-magu-shop";
 import { ProductGrid } from "@/components/product/product-grid";
 import { Button } from "@/components/ui/button";
@@ -28,7 +27,6 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <Hero />
-      <TrustBar />
       <ProblemCategories />
 
       <Section className="!py-14 md:!py-20">

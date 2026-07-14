@@ -2,11 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { StarRating } from "@/components/ui/icon";
 import { siteConfig } from "@/config/site";
 
 const HERO_PRODUCT_SLUG = "gel-kapa-za-migreno";
 const HERO_IMAGE =
   "https://magushop.si/wp-content/uploads/2022/12/Gel-kapa-za-migreno__.jpg";
+
+const trustPoints = [
+  "Pošiljanje v 1–2 dneh",
+  "30 dni za vračilo",
+  "Varno plačilo",
+  "Slovensko podjetje",
+];
 
 export function Hero() {
   return (
@@ -46,10 +54,20 @@ export function Hero() {
               </Link>
             </div>
 
-            <p className="mt-6 text-sm text-brand-400">
-              {siteConfig.stats.rating}★ · {siteConfig.stats.customers} kupcev ·
-              Naravne metode brez zdravil
-            </p>
+            <div className="mt-8 border-t border-stone-200/70 pt-6">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <StarRating rating={Number(siteConfig.stats.rating)} size={13} />
+                <span className="font-semibold text-brand-800">
+                  {siteConfig.stats.rating}
+                </span>
+                <span className="text-brand-400">
+                  · {siteConfig.stats.customers} kupcev
+                </span>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-brand-400">
+                {trustPoints.join("  ·  ")}
+              </p>
+            </div>
           </div>
 
           <div className="relative mx-auto w-full max-w-sm sm:max-w-md">

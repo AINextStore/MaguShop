@@ -1,27 +1,29 @@
+import type { IconName } from "@/components/ui/icon";
+import { Icon } from "@/components/ui/icon";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Section } from "@/components/ui/section";
 
-const pillars = [
+const pillars: Array<{ icon: IconName; title: string; description: string }> = [
   {
-    icon: "🎯",
+    icon: "target",
     title: "Rešitve, ne produkti",
     description:
       "Vsak izdelek izberemo za konkretno telesno težavo – migrene, napetost, sklepe ali regeneracijo.",
   },
   {
-    icon: "🌿",
+    icon: "leaf",
     title: "Naravne metode",
     description:
       "Termoterapija in preverjeni pripomočki brez zdravil – varna uporaba doma, kadarkoli jo potrebujete.",
   },
   {
-    icon: "✓",
+    icon: "check",
     title: "Preizkušeno s strani kupcev",
     description:
       "Visoke ocene in resnične izkušnje ljudi, ki so našli olajšanje z našimi rešitvami.",
   },
   {
-    icon: "💬",
+    icon: "message",
     title: "Osebna podpora",
     description:
       "Slovenska ekipa vam pomaga izbrati pravo rešitev – od izbire do dostave.",
@@ -43,11 +45,8 @@ export function WhyMaguShop() {
             key={pillar.title}
             className="rounded-2xl bg-white p-6 ring-1 ring-stone-200/70"
           >
-            <span
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-xl"
-              aria-hidden
-            >
-              {pillar.icon}
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <Icon name={pillar.icon} size={20} />
             </span>
             <h3 className="mt-4 font-display text-base font-bold text-brand-900">
               {pillar.title}

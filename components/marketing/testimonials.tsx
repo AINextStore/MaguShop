@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { fallbackTestimonials } from "@/lib/woocommerce/fallback";
 import { siteConfig } from "@/config/site";
+import { StarRating } from "@/components/ui/icon";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Section } from "@/components/ui/section";
 
@@ -10,10 +11,11 @@ export function Testimonials() {
       <SectionHeader
         label="Zaupanje kupcev"
         title={
-          <>
-            {siteConfig.stats.rating}
-            <span className="text-copper-400"> ★</span> · Resnične izkušnje
-          </>
+          <span className="inline-flex flex-wrap items-center justify-center gap-2">
+            <span>{siteConfig.stats.rating}</span>
+            <StarRating rating={Number(siteConfig.stats.rating)} size={16} />
+            <span>· Resnične izkušnje</span>
+          </span>
         }
         description={`${siteConfig.stats.customers} kupcev je našlo olajšanje. Preberite, kako so rešili svoje vsakodnevne bolečine.`}
       />
@@ -25,9 +27,7 @@ export function Testimonials() {
             className="flex flex-col rounded-2xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="flex gap-0.5 text-sm text-copper-400" aria-hidden>
-                {"★".repeat(t.rating)}
-              </div>
+              <StarRating rating={t.rating} size={13} />
               <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-brand-600">
                 {t.problem}
               </span>

@@ -37,12 +37,6 @@ export function ProblemCategories() {
                 sizes="280px"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-950/55 via-brand-950/5 to-transparent" />
-              <span
-                className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white/95 text-base shadow-sm backdrop-blur-sm"
-                aria-hidden
-              >
-                {category.icon}
-              </span>
             </div>
 
             <div className="flex flex-1 flex-col p-4 sm:p-5">

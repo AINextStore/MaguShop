@@ -1,4 +1,5 @@
 import type { ShippingMethodId } from "@/config/shipping";
+import type { IconName } from "@/components/ui/icon";
 
 export interface WCImage {
   id: number;
@@ -44,6 +45,15 @@ export interface WCProduct {
   categories: Array<{ id: number; name: string; slug: string }>;
   stock_status: "instock" | "outofstock" | "onbackorder";
   meta_data?: Array<{ key: string; value: unknown }>;
+}
+
+export interface CartProductSnapshot {
+  id: number;
+  name: string;
+  slug: string;
+  price: number;
+  regularPrice: number;
+  image: string;
 }
 
 export interface CartItem {
@@ -138,7 +148,7 @@ export interface PaymentMethodOption {
   id: string;
   label: string;
   description: string;
-  icon: string;
+  icon: IconName;
   surcharge: number;
 }
 

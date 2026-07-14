@@ -1,32 +1,37 @@
+import type { IconName } from "@/components/ui/icon";
 import { siteConfig } from "@/config/site";
 
-export const trustItems = [
+export const trustItems: Array<{
+  icon: IconName;
+  label: string;
+  detail: string;
+}> = [
   {
-    icon: "⭐",
+    icon: "star",
     label: "Ocena kupcev",
     detail: `${siteConfig.stats.rating} / 5`,
   },
   {
-    icon: "🚚",
+    icon: "truck",
     label: "Hitra dostava",
     detail: "1–2 delovna dni",
   },
   {
-    icon: "↩️",
+    icon: "return",
     label: "30 dni za vračilo",
     detail: "Brez skrbi",
   },
   {
-    icon: "🔒",
+    icon: "lock",
     label: "Varno plačilo",
     detail: "SSL zaščita",
   },
   {
-    icon: "🇸🇮",
+    icon: "check",
     label: "Slovensko podjetje",
     detail: "Lokalna podpora",
   },
-] as const;
+];
 
 export const socialStats = [
   { value: siteConfig.stats.rating, suffix: "/ 5", label: "Ocena kupcev" },

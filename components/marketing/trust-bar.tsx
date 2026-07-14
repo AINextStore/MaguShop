@@ -1,4 +1,5 @@
 import { socialStats, trustItems } from "@/config/trust";
+import { Icon } from "@/components/ui/icon";
 
 export function TrustBar() {
   return (
@@ -29,7 +30,7 @@ export function TrustBar() {
                 key={item.label}
                 className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-50/80 px-3.5 py-2 text-xs font-medium text-brand-700 ring-1 ring-brand-100/80"
               >
-                <span aria-hidden>{item.icon}</span>
+                <Icon name={item.icon} size={14} className="text-brand-500" />
                 {item.label}
               </span>
             ))}
