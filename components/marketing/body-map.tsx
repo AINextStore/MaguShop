@@ -48,7 +48,7 @@ export function BodyMap() {
         <SectionHeader
           label="Interaktivni vodnik"
           title="Kje vas boli?"
-          description="Kliknite na del telesa in odkrijte kategorije izdelkov, prilagojene vašim potrebam."
+          description="Kliknite na del telesa in poiščite rešitve, prilagojene vaši telesni težavi."
         />
 
         <div className="mt-16 grid min-w-0 items-start gap-10 lg:grid-cols-2 lg:gap-16">

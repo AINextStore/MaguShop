@@ -2,12 +2,14 @@ import Link from "next/link";
 import { BenefitsGrid } from "@/components/marketing/benefits-grid";
 import { BodyMap } from "@/components/marketing/body-map";
 import { CTABanner } from "@/components/marketing/cta-banner";
+import { EducationalContent } from "@/components/marketing/educational-content";
 import { FAQ } from "@/components/marketing/faq";
 import { Hero } from "@/components/marketing/hero";
+import { ProblemCategories } from "@/components/marketing/problem-categories";
 import { ProblemSolution } from "@/components/marketing/problem-solution";
 import { SocialProofBar } from "@/components/marketing/social-proof-bar";
 import { Testimonials } from "@/components/marketing/testimonials";
-import { TrustBadges } from "@/components/marketing/trust-badges";
+import { TrustStrip } from "@/components/marketing/trust-strip";
 import { ProductGrid } from "@/components/product/product-grid";
 import { Section } from "@/components/ui/section";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -28,16 +30,15 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <Hero />
+      <TrustStrip />
       <SocialProofBar />
-      <BodyMap />
-      <ProblemSolution />
-      <BenefitsGrid />
+      <ProblemCategories />
 
       <Section>
         <SectionHeader
-          label="Izdelki"
-          title="Naši izdelki"
-          description="Premium rešitve za lajšanje bolečin – skrbno izbrane za kakovost in učinkovitost."
+          label="Preizkušene rešitve"
+          title="Izdelki, ki rešujejo vaše težave"
+          description="Vsak izdelek je izbran z mislijo na konkretno telesno težavo – ne le kot še en produkt na policah."
         />
         <div className="mt-12">
           <ProductGrid products={products} size="compact" />
@@ -47,13 +48,16 @@ export default async function HomePage() {
             href="/trgovina/"
             className="text-sm font-semibold text-brand-700 transition-colors hover:text-brand-900"
           >
-            Poglej vse izdelke →
+            Poglej vse rešitve →
           </Link>
         </div>
       </Section>
 
       <Testimonials />
-      <TrustBadges />
+      <EducationalContent />
+      <BodyMap />
+      <ProblemSolution />
+      <BenefitsGrid />
       <FAQ />
       <CTABanner />
     </>

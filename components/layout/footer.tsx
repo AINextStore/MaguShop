@@ -2,6 +2,14 @@ import Link from "next/link";
 import { footerNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
+const trustItems = [
+  { icon: "⭐", label: "Ocena kupcev" },
+  { icon: "🚚", label: "Hitra dostava" },
+  { icon: "↩️", label: "30 dni za vračilo" },
+  { icon: "🔒", label: "Varno plačilo" },
+  { icon: "🇸🇮", label: "Slovensko podjetje" },
+];
+
 export function Footer() {
   return (
     <footer className="relative bg-midnight text-white">
@@ -9,6 +17,20 @@ export function Footer() {
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
         aria-hidden
       />
+
+      <div className="border-b border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-4 px-4 py-8 sm:px-6 lg:px-8">
+          {trustItems.map((item) => (
+            <span
+              key={item.label}
+              className="flex items-center gap-2 text-sm text-white/55"
+            >
+              <span aria-hidden>{item.icon}</span>
+              {item.label}
+            </span>
+          ))}
+        </div>
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
@@ -22,7 +44,9 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/55">
-              {siteConfig.description}
+              Specialist za lajšanje vsakodnevnih bolečin. Skrbno izbrani
+              izdelki za migrene, mišice, sklepe in sprostitev – naravno in
+              brez zdravil.
             </p>
             <a
               href={`mailto:${siteConfig.contact.email}`}
@@ -34,7 +58,7 @@ export function Footer() {
 
           <FooterColumn
             className="lg:col-span-2"
-            title="Trgovina"
+            title="Rešitve"
             links={footerNav.shop}
           />
           <FooterColumn

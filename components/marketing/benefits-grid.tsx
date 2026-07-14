@@ -28,9 +28,9 @@ export function BenefitsGrid() {
   return (
     <Section variant="muted">
       <SectionHeader
-        label="Zakaj mi"
-        title="Premium skrb za vaše zdravje"
-        description="Vsak izdelek izberemo z mislijo na kakovost, učinkovitost in vaše dobro počutje."
+        label="Zakaj Magu Shop"
+        title="Razumemo vaš problem – in imamo rešitev"
+        description="Nismo tržnica z naključnimi izdelki. Vsak pripomoček izberemo, ker pomaga pri resničnih telesnih težavah."
       />
       <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {benefits.map((benefit) => (

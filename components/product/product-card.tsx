@@ -49,7 +49,7 @@ const benefitMatchers: Array<{
   icon: string;
   label: string;
 }> = [
-  { pattern: /hlajen|hladn|cool|mraz|termo/i, icon: "❄️", label: "Hladna terapija" },
+  { pattern: /hlajen|hladn|cool|mraz|termo/i, icon: "❄️", label: "Hlajenje" },
   { pattern: /lajš|boleč|pain|migren|glavobol|olajš/i, icon: "⚡", label: "Hitro olajšanje" },
   { pattern: /sprost|relax|napet|stres/i, icon: "🧘", label: "Sprostitev" },
   { pattern: /okrev|recovery|regener/i, icon: "💪", label: "Okrevanje" },
