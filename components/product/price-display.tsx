@@ -6,6 +6,7 @@ interface PriceDisplayProps {
   regularPrice: number;
   onSale?: boolean;
   size?: "sm" | "lg";
+  premium?: boolean;
   className?: string;
 }
 
@@ -14,16 +15,19 @@ export function PriceDisplay({
   regularPrice,
   onSale,
   size = "sm",
+  premium = false,
   className,
 }: PriceDisplayProps) {
   const isLarge = size === "lg";
 
   return (
-    <div className={cn("flex items-baseline gap-2", className)}>
+    <div className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
       <span
         className={cn(
-          "font-semibold text-brand-900",
-          isLarge ? "text-3xl" : "text-lg",
+          "font-display font-bold tracking-tight text-brand-900",
+          premium && !isLarge && "text-xl",
+          !premium && !isLarge && "text-lg font-semibold",
+          isLarge && "text-3xl",
         )}
       >
         {formatPrice(price)}
@@ -31,8 +35,8 @@ export function PriceDisplay({
       {onSale && regularPrice > price && (
         <span
           className={cn(
-            "text-brand-400 line-through",
-            isLarge ? "text-lg" : "text-sm",
+            "font-medium text-brand-400/80 line-through decoration-brand-300/60",
+            isLarge ? "text-lg" : premium ? "text-sm" : "text-sm",
           )}
         >
           {formatPrice(regularPrice)}

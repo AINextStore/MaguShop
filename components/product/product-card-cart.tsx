@@ -27,8 +27,9 @@ export function ProductCardCart({
       size={compact ? "sm" : "md"}
       variant="primary"
       label="Preizkusi zdaj"
-      addedLabel="Dodano"
-      className="!rounded-xl !font-semibold !tracking-wide !shadow-brand-900/10"
+      addedLabel="Dodano v košarico"
+      fullWidth
+      className="!rounded-xl !font-semibold !tracking-wide !shadow-brand-950/15 transition-all duration-300 group-hover:!shadow-brand-950/25"
     />
   );
 }

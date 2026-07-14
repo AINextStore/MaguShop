@@ -62,24 +62,25 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           className="mb-6"
         />
 
-        <header className="relative overflow-hidden rounded-[1.75rem] border border-stone-200/60 bg-gradient-to-br from-white via-surface to-sage-50/50 p-6 md:p-10">
+        <header className="shop-hero relative overflow-hidden rounded-[1.75rem] p-7 md:p-10 lg:p-12">
           <div
-            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-copper-200/20 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sage-200/25 blur-3xl"
             aria-hidden
           />
           <div
-            className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-brand-200/25 blur-3xl"
+            className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-brand-200/20 blur-3xl"
             aria-hidden
           />
           <div className="relative max-w-2xl">
             <p className="section-label text-copper-500">Kategorija</p>
-            <h1 className="section-title mt-2 text-brand-900">{category.name}</h1>
+            <h1 className="section-title mt-2.5 text-brand-900">{category.name}</h1>
             {category.description && (
-              <p className="mt-3 text-base leading-relaxed text-ink-muted md:text-lg">
+              <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
                 {category.description}
               </p>
             )}
-            <p className="mt-4 text-sm font-medium text-brand-600">
+            <div className="divider-gold mt-6 max-w-xs" />
+            <p className="mt-5 text-sm font-semibold text-brand-600">
               {category.count}{" "}
               {category.count === 1 ? "izdelek" : "izdelkov"} v kategoriji
             </p>

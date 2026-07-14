@@ -7,9 +7,9 @@ interface BadgeProps {
 }
 
 const variants = {
-  sale: "bg-gradient-to-r from-copper-600 to-rose-deep text-white shadow-sm shadow-copper-700/20",
-  new: "bg-accent/15 text-brand-800 border border-accent/35",
-  default: "bg-sage-50 text-brand-700 border border-sage-200/80",
+  sale: "bg-gradient-to-r from-copper-600 via-copper-500 to-rose-deep text-white shadow-md shadow-copper-700/25 ring-1 ring-white/20",
+  new: "bg-accent/12 text-brand-800 border border-accent/30 shadow-sm",
+  default: "bg-sage-50/90 text-brand-700 border border-sage-200/70 shadow-sm",
 };
 
 export function Badge({ children, variant = "default", className }: BadgeProps) {
