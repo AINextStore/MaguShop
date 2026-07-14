@@ -29,19 +29,20 @@ export default async function HomePage() {
       <Hero />
       <ProblemCategories />
 
-      <Section variant="cream" className="!py-16 md:!py-24">
+      <Section variant="brand" className="!py-20 md:!py-28">
         <SectionHeader
           label="Preizkušene rešitve"
           title="Izdelki, ki rešujejo vaše težave"
           description="Vsak izdelek je izbran za konkretno telesno težavo – ne le kot še en produkt na policah."
+          dark
         />
-        <div className="divider-gold mx-auto mt-8 max-w-xs opacity-60" />
-        <div className="mt-10 lg:mt-14">
+        <div className="divider-gold mx-auto mt-8 max-w-xs opacity-40" />
+        <div className="mt-12 lg:mt-16">
           <ProductGrid products={products} size="compact" />
         </div>
-        <div className="mt-10 text-center sm:mt-12">
+        <div className="mt-12 text-center sm:mt-14">
           <Link href="/trgovina/">
-            <Button size="lg" variant="outline" className="w-full sm:w-auto">
+            <Button size="lg" variant="warm" className="w-full sm:w-auto">
               Poglej vse rešitve
             </Button>
           </Link>

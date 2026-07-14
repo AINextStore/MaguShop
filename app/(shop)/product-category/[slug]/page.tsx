@@ -51,48 +51,54 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const products = await getProductsByCategory(slug);
 
   return (
-    <div className="premium-page min-h-screen">
-      <Container className="py-10 md:py-16">
-        <Breadcrumbs
-          items={[
-            { label: "Domov", href: "/" },
-            { label: "Trgovina", href: "/trgovina/" },
-            { label: category.name },
-          ]}
-          className="mb-6"
+    <>
+      <section className="premium-page-dark relative overflow-hidden pb-28 pt-12 md:pb-36 md:pt-16">
+        <div
+          className="pointer-events-none absolute -right-32 -top-20 h-80 w-80 rounded-full bg-sage-300/10 blur-3xl"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-copper-400/10 blur-3xl"
+          aria-hidden
         />
 
-        <header className="shop-hero relative overflow-hidden rounded-[1.75rem] p-7 md:p-10 lg:p-12">
-          <div
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sage-200/25 blur-3xl"
-            aria-hidden
+        <Container className="relative">
+          <Breadcrumbs
+            items={[
+              { label: "Domov", href: "/" },
+              { label: "Trgovina", href: "/trgovina/" },
+              { label: category.name },
+            ]}
+            className="mb-8 [&_a]:text-brand-300 [&_span]:text-brand-400"
           />
-          <div
-            className="pointer-events-none absolute -bottom-20 -left-12 h-48 w-48 rounded-full bg-brand-200/20 blur-3xl"
-            aria-hidden
-          />
-          <div className="relative max-w-2xl">
-            <p className="section-label text-copper-500">Kategorija</p>
-            <h1 className="section-title mt-2.5 text-brand-900">{category.name}</h1>
-            {category.description && (
-              <p className="mt-4 text-base leading-relaxed text-ink-muted md:text-lg">
-                {category.description}
-              </p>
-            )}
-            <div className="divider-gold mt-6 max-w-xs" />
-            <p className="mt-5 text-sm font-semibold text-brand-600">
-              {category.count}{" "}
-              {category.count === 1 ? "izdelek" : "izdelkov"} v kategoriji
+
+          <p className="section-label text-copper-300">Kategorija</p>
+          <h1 className="section-title mt-3 max-w-3xl text-white">
+            {category.name}
+          </h1>
+          {category.description && (
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-brand-200/90 md:text-lg">
+              {category.description}
             </p>
-          </div>
-        </header>
+          )}
+          <p className="mt-6 text-sm font-semibold uppercase tracking-[0.14em] text-copper-300">
+            {category.count}{" "}
+            {category.count === 1 ? "izdelek" : "izdelkov"}
+          </p>
+        </Container>
+      </section>
 
-        <CategoryCatalog
-          category={category}
-          products={products}
-          categories={categories}
-        />
-      </Container>
-    </div>
+      <div className="premium-page -mt-20 pb-20 md:-mt-24 md:pb-28">
+        <Container className="relative z-10">
+          <div className="shop-panel rounded-[2rem] p-5 sm:p-7 md:p-9 lg:p-10">
+            <CategoryCatalog
+              category={category}
+              products={products}
+              categories={categories}
+            />
+          </div>
+        </Container>
+      </div>
+    </>
   );
 }

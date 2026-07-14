@@ -35,8 +35,8 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
   const activeFilterCount = countActiveFilters(filters);
 
   return (
-    <div className="mt-10 lg:mt-14">
-      <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-10 xl:gap-12">
+    <div className="mt-8 lg:mt-0">
+      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 xl:gap-10">
         <aside className="hidden lg:block">
           <div className="sticky top-28 space-y-5">
             <ShopCategoryNav categories={categories} />
@@ -101,7 +101,7 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
 
 function ShopCategoryNav({ categories }: { categories: Category[] }) {
   return (
-    <nav className="card-premium rounded-2xl p-5" aria-label="Kategorije">
+    <nav className="catalog-sidebar rounded-2xl p-5" aria-label="Kategorije">
       <p className="section-label mb-4 text-copper-500">Kategorije</p>
       <ul className="space-y-0.5">
         {categories.map((cat) => (
@@ -143,7 +143,7 @@ function ShopFilterBar({
   ];
 
   return (
-    <div className="card-premium rounded-2xl p-5">
+    <div className="catalog-sidebar rounded-2xl p-5">
       <div className="mb-4 flex items-center justify-between">
         <p className="section-label text-copper-500">Filtri</p>
         {activeCount > 0 && (

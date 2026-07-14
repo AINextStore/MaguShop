@@ -24,12 +24,12 @@ export function ProductCardCart({
       productName={productName}
       snapshot={snapshot}
       disabled={!inStock}
-      size={compact ? "sm" : "md"}
-      variant="primary"
-      label="Preizkusi zdaj"
-      addedLabel="Dodano v košarico"
-      fullWidth
-      className="!rounded-xl !font-semibold !tracking-wide !shadow-brand-950/15 transition-all duration-300 group-hover:!shadow-brand-950/25"
+      size={compact ? "sm" : "sm"}
+      variant="warm"
+      label={compact ? "Dodaj" : "V košarico"}
+      addedLabel="✓"
+      fullWidth={false}
+      className="!shrink-0 !rounded-full !px-5 !font-bold !uppercase !tracking-wider !shadow-copper-900/30"
     />
   );
 }
