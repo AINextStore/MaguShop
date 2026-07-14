@@ -5,14 +5,14 @@ import { Section } from "@/components/ui/section";
 
 export function EducationalContent() {
   return (
-    <Section variant="cream">
+    <Section variant="cream" className="!py-14 md:!py-20">
       <SectionHeader
         label="Strokovno znanje"
         title="Razumite svoje telo – in najdite pravo rešitev"
         description="Nasveti in razlage, ki vam pomagajo bolje razumeti bolečine in naravne metode lajšanja."
       />
 
-      <div className="mt-14 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:mt-12">
         {articles.map((article) => (
           <Link
             key={article.slug}
