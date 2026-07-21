@@ -4,7 +4,9 @@ import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { PriceDisplay } from "@/components/product/price-display";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { Badge } from "@/components/ui/badge";
+import { Icon, StarRating } from "@/components/ui/icon";
 import type { Product } from "@/lib/woocommerce/types";
+import { productToCartSnapshot } from "@/lib/commerce/cart-snapshot";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import { useState } from "react";
 
@@ -13,9 +15,9 @@ interface ProductPurchasePanelProps {
 }
 
 const trustItems = [
-  { icon: "🚚", text: "Dostava v 1–2 dneh" },
-  { icon: "↩️", text: "14-dnevni odstop" },
-  { icon: "🔒", text: "Varno plačilo" },
+  { icon: "truck" as const, text: "Dostava v 1–2 dneh" },
+  { icon: "return" as const, text: "14-dnevni odstop" },
+  { icon: "lock" as const, text: "Varno plačilo" },
 ];
 
 export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
@@ -24,6 +26,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const discount = product.onSale
     ? calcDiscountPercent(product.regularPrice, product.price)
     : 0;
+  const snapshot = productToCartSnapshot(product);
 
   return (
     <>
@@ -40,8 +43,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
         {product.ratingCount > 0 && (
           <div className="mt-3 flex items-center gap-2">
-            <span className="flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700">
-              <span className="text-accent-warm">★</span>
+            <span className="flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700">
+              <StarRating rating={product.averageRating} size={14} />
               {product.averageRating.toFixed(1)}
             </span>
             <span className="text-sm text-brand-400">
@@ -72,9 +75,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
                 key={benefit}
                 className="flex items-start gap-2 rounded-xl bg-brand-50/80 px-3 py-2 text-sm text-brand-700"
               >
-                <span className="text-brand-500" aria-hidden>
-                  ✓
-                </span>
+                <Icon name="check" size={16} className="mt-0.5 shrink-0 text-brand-500" />
                 {benefit}
               </li>
             ))}
@@ -87,6 +88,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             productId={product.id}
             productName={product.name}
             quantity={quantity}
+            snapshot={snapshot}
             disabled={!product.inStock}
             className="sm:flex-1"
           />
@@ -104,9 +106,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
               key={item.text}
               className="flex flex-col items-center rounded-xl bg-brand-50/50 px-2 py-3 text-center"
             >
-              <span className="text-lg" aria-hidden>
-                {item.icon}
-              </span>
+              <Icon name={item.icon} size={20} className="text-brand-600" />
               <span className="mt-1 text-[10px] font-medium leading-tight text-brand-500 sm:text-xs">
                 {item.text}
               </span>
@@ -126,6 +126,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             productId={product.id}
             productName={product.name}
             quantity={quantity}
+            snapshot={snapshot}
             disabled={!product.inStock}
             size="md"
             className="flex-1"

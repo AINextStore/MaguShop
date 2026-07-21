@@ -42,6 +42,52 @@ async function wcFetch<T>(
   return res.json() as Promise<T>;
 }
 
+export async function getProductById(id: number): Promise<Product | null> {
+  if (!isWooCommerceConfigured()) {
+    return fallbackProducts.find((p) => p.id === id) ?? null;
+  }
+
+  try {
+    const data = await wcFetch<WCProduct>(`products/${id}`, {
+      next: {
+        revalidate: revalidateTimes.product,
+        tags: [cacheTags.products, `product-id:${id}`],
+      },
+    });
+    if (!isPublishedWCProduct(data)) return null;
+    return applyCanonicalProductSlug(mapWCProduct(data));
+  } catch {
+    return fallbackProducts.find((p) => p.id === id) ?? null;
+  }
+}
+
+export async function getProductsByIds(ids: number[]): Promise<Product[]> {
+  const uniqueIds = [...new Set(ids)];
+  if (uniqueIds.length === 0) return [];
+
+  if (!isWooCommerceConfigured()) {
+    return fallbackProducts.filter((p) => uniqueIds.includes(p.id));
+  }
+
+  try {
+    const data = await wcFetch<WCProduct[]>(
+      `products?include=${uniqueIds.join(",")}&status=publish&per_page=${uniqueIds.length}`,
+      {
+        next: {
+          revalidate: revalidateTimes.shop,
+          tags: [cacheTags.products],
+        },
+      },
+    );
+    return data
+      .filter(isPublishedWCProduct)
+      .map(mapWCProduct)
+      .map(applyCanonicalProductSlug);
+  } catch {
+    return fallbackProducts.filter((p) => uniqueIds.includes(p.id));
+  }
+}
+
 export async function getProducts(): Promise<Product[]> {
   if (!isWooCommerceConfigured()) {
     return fallbackProducts;

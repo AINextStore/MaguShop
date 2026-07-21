@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { Icon } from "@/components/ui/icon";
+import type { IconName } from "@/components/ui/icon";
 import { SectionHeader } from "@/components/ui/section-header";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -13,24 +15,24 @@ export const metadata = buildPageMetadata({
   path: "/o-nas/",
 });
 
-const values = [
+const values: Array<{ icon: IconName; title: string; text: string }> = [
   {
-    icon: "🌿",
+    icon: "leaf",
     title: "Naravne rešitve",
     text: "Verjamemo v metode brez zdravil, ki lajšajo bolečine na varen način.",
   },
   {
-    icon: "✓",
+    icon: "check",
     title: "Preverjena kakovost",
     text: "Vsak izdelek skrbno izberemo in preizkusimo pred objavo v trgovini.",
   },
   {
-    icon: "💬",
+    icon: "message",
     title: "Osebna podpora",
     text: "Naša ekipa vam pomaga pri izbiri prave rešitve za vaše potrebe.",
   },
   {
-    icon: "🚚",
+    icon: "truck",
     title: "Hitra dostava",
     text: "Pošiljamo v 1–2 delovnih dneh po vsej Sloveniji in EU.",
   },
@@ -99,8 +101,8 @@ export default function AboutPage() {
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((v) => (
               <div key={v.title} className="card-premium rounded-2xl p-6">
-                <span className="text-3xl" aria-hidden>
-                  {v.icon}
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <Icon name={v.icon} size={20} />
                 </span>
                 <h3 className="font-display mt-4 font-bold text-brand-900">
                   {v.title}

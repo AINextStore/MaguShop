@@ -175,11 +175,27 @@ h3 {
 }
 
 .premium-page {
+<<<<<<< HEAD
   background-color: var(--background);
   background-image: linear-gradient(
     180deg,
     var(--background) 0%,
     var(--background-subtle) 100%
+=======
+  background-color: #ece8e1;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent) 0, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 20%, color-mix(in srgb, var(--copper-300) 12%, transparent) 0, transparent 50%),
+    linear-gradient(180deg, #f4f1eb 0%, #ece8e1 100%);
+}
+
+.premium-page-dark {
+  background: linear-gradient(
+    165deg,
+    var(--brand-950) 0%,
+    var(--midnight) 35%,
+    var(--brand-900) 100%
+>>>>>>> 6def31d79e9c5cbd3289bc57d1516c4aee37f825
   );
 }
 
@@ -207,6 +223,92 @@ h3 {
   border-radius: var(--radius-card);
   background: var(--background);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* ── Luxury product card ── */
+
+.product-card-luxe {
+  background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--brand-900) 8%, transparent);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset,
+    0 4px 6px color-mix(in srgb, var(--brand-950) 4%, transparent),
+    0 20px 50px color-mix(in srgb, var(--brand-950) 10%, transparent);
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-card-luxe:hover {
+  transform: translateY(-8px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset,
+    0 8px 16px color-mix(in srgb, var(--brand-950) 6%, transparent),
+    0 32px 64px color-mix(in srgb, var(--brand-950) 16%, transparent);
+}
+
+.product-card-media {
+  background:
+    radial-gradient(
+      ellipse 90% 80% at 50% 20%,
+      rgba(255, 255, 255, 0.95) 0%,
+      transparent 65%
+    ),
+    linear-gradient(
+      160deg,
+      #f0ece4 0%,
+      #e4ddd2 45%,
+      color-mix(in srgb, var(--brand-100) 60%, #ddd6cb) 100%
+    );
+}
+
+.product-card-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 50%,
+    color-mix(in srgb, var(--brand-950) 25%, transparent) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.product-card-luxe:hover .product-card-media-overlay {
+  opacity: 1;
+}
+
+.product-card-action-bar {
+  background: linear-gradient(
+    135deg,
+    var(--brand-950) 0%,
+    var(--midnight) 50%,
+    var(--brand-900) 100%
+  );
+  border-top: 1px solid color-mix(in srgb, var(--copper-400) 25%, transparent);
+}
+
+.shop-panel {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand-900) 4%, transparent),
+    0 24px 64px color-mix(in srgb, var(--brand-950) 14%, transparent),
+    0 4px 12px color-mix(in srgb, var(--brand-950) 6%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.catalog-sidebar {
+  border: 1px solid color-mix(in srgb, var(--brand-900) 6%, transparent);
+  background: #fff;
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--brand-950) 6%, transparent);
+}
+
+.catalog-toolbar {
+  border: 1px solid color-mix(in srgb, var(--brand-900) 6%, transparent);
+  background: linear-gradient(180deg, #fff 0%, #faf8f5 100%);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--brand-950) 4%, transparent);
 }
 
 .section-label {
@@ -361,6 +463,21 @@ h3 {
   }
 }
 
+@keyframes product-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.product-grid-item {
+  animation: product-fade-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-fade-in {
   animation: fade-in 0.5s ease-out both;
 }
@@ -371,6 +488,15 @@ h3 {
 
 .body-zone-pulse {
   animation: pulse-ring 2s infinite;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 .top-bar-premium {

@@ -58,7 +58,7 @@ export async function PATCH(request: NextRequest) {
     )
     .filter((i) => i.quantity > 0);
 
-  const cart = await buildLocalCart(items);
+  const cart = await buildLocalCart(items, current.items);
   const response = NextResponse.json(cart);
   response.cookies.set(CART_COOKIE, JSON.stringify(cart), COOKIE_OPTIONS);
   return response;
@@ -73,7 +73,7 @@ export async function DELETE(request: NextRequest) {
     .filter((i) => i.key !== body.key)
     .map((i) => ({ id: i.id, quantity: i.quantity }));
 
-  const cart = await buildLocalCart(items);
+  const cart = await buildLocalCart(items, current.items);
   const response = NextResponse.json(cart);
   response.cookies.set(CART_COOKIE, JSON.stringify(cart), COOKIE_OPTIONS);
   return response;
