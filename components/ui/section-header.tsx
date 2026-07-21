@@ -28,7 +28,7 @@ export function SectionHeader({
         <p
           className={cn(
             "section-label",
-            dark ? "text-copper-300" : "text-copper-500",
+            dark ? "text-white/70" : "text-[var(--color-accent)]",
           )}
         >
           {label}
@@ -38,7 +38,7 @@ export function SectionHeader({
         className={cn(
           "section-title",
           label && "mt-3",
-          dark ? "text-white" : "text-brand-900",
+          dark ? "text-white" : "text-[var(--color-text-primary)]",
         )}
       >
         {title}
@@ -47,7 +47,7 @@ export function SectionHeader({
         <p
           className={cn(
             "mt-4 text-base leading-relaxed",
-            dark ? "text-brand-200" : "text-ink-muted",
+            dark ? "text-white/70" : "text-[var(--color-text-secondary)]",
           )}
         >
           {description}

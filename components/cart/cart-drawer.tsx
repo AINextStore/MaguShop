@@ -101,9 +101,9 @@ export function CartDrawer() {
                   </span>{" "}
                   do brezplačne dostave
                 </p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-[var(--radius-pill)] bg-[var(--color-background-subtle)]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-brand-500 to-accent transition-all duration-500"
+                    className="h-full rounded-[var(--radius-pill)] bg-[var(--color-accent)] transition-all duration-500"
                     style={{ width: `${shippingProgress}%` }}
                   />
                 </div>
