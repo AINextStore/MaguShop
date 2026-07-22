@@ -1,5 +1,3 @@
-import type { IconName } from "@/components/ui/icon";
-
 export const FREE_SHIPPING_THRESHOLD = 50;
 export const STANDARD_SHIPPING_COST = 2;
 export const COD_SURCHARGE = 1.99;
@@ -9,13 +7,13 @@ export const SHIPPING_METHODS = [
     id: "posta",
     label: "Pošta Slovenije",
     description: "Dostava naslednji delovni dan (naročilo do 14:00)",
-    icon: "mail" as IconName,
+    icon: "📮",
   },
   {
     id: "gls",
     label: "GLS",
     description: "Dostava naslednji delovni dan (naročilo do 14:00)",
-    icon: "package" as IconName,
+    icon: "📦",
   },
 ] as const;
 
@@ -26,7 +24,7 @@ export const PAYMENT_METHODS = [
     id: "cod",
     label: "Plačilo po povzetju",
     description: `Doplačilo ${COD_SURCHARGE.toFixed(2).replace(".", ",")} € ob prevzemu`,
-    icon: "banknote" as IconName,
+    icon: "💵",
     wcId: "cod",
     surcharge: COD_SURCHARGE,
   },
@@ -34,7 +32,7 @@ export const PAYMENT_METHODS = [
     id: "paypal",
     label: "PayPal",
     description: "Varno plačilo prek PayPal",
-    icon: "credit-card" as IconName,
+    icon: "🅿️",
     wcId: "paypal",
     surcharge: 0,
   },
@@ -42,7 +40,7 @@ export const PAYMENT_METHODS = [
     id: "stripe",
     label: "Kreditna / debetna kartica",
     description: "Varno plačilo prek Stripe",
-    icon: "credit-card" as IconName,
+    icon: "💳",
     wcId: "stripe",
     surcharge: 0,
   },

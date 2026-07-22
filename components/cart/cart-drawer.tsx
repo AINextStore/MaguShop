@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Icon } from "@/components/ui/icon";
 import { useEffect } from "react";
 import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { Button } from "@/components/ui/button";
@@ -149,8 +148,8 @@ export function CartDrawer() {
                         sizes="80px"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-brand-300">
-                        <Icon name="package" size={24} />
+                      <div className="flex h-full items-center justify-center text-2xl">
+                        📦
                       </div>
                     )}
                   </div>

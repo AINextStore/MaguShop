@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { useCart } from "@/hooks/use-cart";
 import {
   calculateOrderTotals,
@@ -283,11 +282,7 @@ export function CheckoutForm() {
                   s.id < step && "cursor-pointer hover:bg-brand-600",
                 )}
               >
-                {step > s.id ? (
-                  <Icon name="check" size={16} strokeWidth={2.5} />
-                ) : (
-                  s.id
-                )}
+                {step > s.id ? "✓" : s.id}
               </button>
               <span
                 className={cn(
@@ -425,8 +420,8 @@ export function CheckoutForm() {
                           onChange={() => setShippingRateId(rate.rateId)}
                           className="sr-only"
                         />
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                          <Icon name="package" size={20} />
+                        <span className="text-2xl" aria-hidden>
+                          📦
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-brand-900">{rate.name}</p>
@@ -492,8 +487,8 @@ export function CheckoutForm() {
                         onChange={() => setPayment(method.id)}
                         className="sr-only"
                       />
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                        <Icon name={method.icon} size={20} />
+                      <span className="text-2xl" aria-hidden>
+                        {method.icon}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-brand-900">{method.label}</p>
@@ -504,7 +499,7 @@ export function CheckoutForm() {
                         )}
                       </div>
                       {payment === method.id && (
-                        <Icon name="check" size={18} className="text-brand-600" />
+                        <span className="text-brand-600">✓</span>
                       )}
                     </label>
                   ))

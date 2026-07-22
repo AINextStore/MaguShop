@@ -1,13 +1,12 @@
 import type {
   Cart,
   CartItem,
-  CartProductSnapshot,
   ShippingRateOption,
   StoreCart,
   StoreCheckoutResponse,
 } from "./types";
 import { isWooCommerceConfigured } from "./client";
-import { getProductsByIds } from "./products";
+import { getProducts } from "./products";
 
 const CART_COOKIE = "magushop_cart";
 
@@ -364,32 +363,12 @@ export async function processStoreCheckout(
 
 export async function buildLocalCart(
   items: Array<{ id: number; quantity: number }>,
-  existingItems: CartItem[] = [],
 ): Promise<Cart> {
-  const existingById = new Map(existingItems.map((item) => [item.id, item]));
-  const missingIds = items
-    .map((item) => item.id)
-    .filter((id) => !existingById.has(id));
-
-  const fetchedProducts = missingIds.length
-    ? await getProductsByIds(missingIds)
-    : [];
-  const productById = new Map(fetchedProducts.map((product) => [product.id, product]));
-
+  const products = await getProducts();
   const cartItems: CartItem[] = [];
 
   for (const item of items) {
-    const cached = existingById.get(item.id);
-    if (cached) {
-      cartItems.push({
-        ...cached,
-        quantity: item.quantity,
-        lineTotal: cached.price * item.quantity,
-      });
-      continue;
-    }
-
-    const product = productById.get(item.id);
+    const product = products.find((p) => p.id === item.id);
     if (!product) continue;
 
     cartItems.push({
@@ -405,64 +384,16 @@ export async function buildLocalCart(
     });
   }
 
-  return recalculateCartFromItems(cartItems);
-}
-
-function recalculateCartFromItems(
-  items: CartItem[],
-  shippingTotal = 0,
-): Cart {
-  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  const subtotal = cartItems.reduce((sum, i) => sum + i.lineTotal, 0);
 
   return {
-    items,
-    itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
+    items: cartItems,
+    itemCount: cartItems.reduce((sum, i) => sum + i.quantity, 0),
     subtotal,
-    shippingTotal,
-    total: subtotal + shippingTotal,
+    shippingTotal: 0,
+    total: subtotal,
     currency: "EUR",
   };
-}
-
-export function cartItemFromSnapshot(
-  snapshot: CartProductSnapshot,
-  quantity: number,
-): CartItem {
-  return {
-    key: `local-${snapshot.id}`,
-    id: snapshot.id,
-    quantity,
-    name: snapshot.name,
-    slug: snapshot.slug,
-    price: snapshot.price,
-    regularPrice: snapshot.regularPrice,
-    image: snapshot.image,
-    lineTotal: snapshot.price * quantity,
-  };
-}
-
-export function optimisticAddToCart(
-  current: Cart,
-  snapshot: CartProductSnapshot,
-  quantity: number,
-): Cart {
-  const existing = current.items.find((item) => item.id === snapshot.id);
-
-  if (existing) {
-    const items = current.items.map((item) =>
-      item.id === snapshot.id
-        ? {
-            ...item,
-            quantity: item.quantity + quantity,
-            lineTotal: item.price * (item.quantity + quantity),
-          }
-        : item,
-    );
-    return recalculateCartFromItems(items, current.shippingTotal);
-  }
-
-  const items = [...current.items, cartItemFromSnapshot(snapshot, quantity)];
-  return recalculateCartFromItems(items, current.shippingTotal);
 }
 
 export async function addToLocalCart(
@@ -470,27 +401,19 @@ export async function addToLocalCart(
   productId: number,
   quantity: number,
 ): Promise<Cart> {
-  const existing = current.items.find((item) => item.id === productId);
+  const existing = current.items.find((i) => i.id === productId);
+  const items = existing
+    ? current.items.map((i) =>
+        i.id === productId
+          ? { id: i.id, quantity: i.quantity + quantity }
+          : { id: i.id, quantity: i.quantity },
+      )
+    : [
+        ...current.items.map((i) => ({ id: i.id, quantity: i.quantity })),
+        { id: productId, quantity },
+      ];
 
-  if (existing) {
-    const items = current.items.map((item) =>
-      item.id === productId
-        ? {
-            ...item,
-            quantity: item.quantity + quantity,
-            lineTotal: item.price * (item.quantity + quantity),
-          }
-        : item,
-    );
-    return recalculateCartFromItems(items, current.shippingTotal);
-  }
-
-  const items = [
-    ...current.items.map((item) => ({ id: item.id, quantity: item.quantity })),
-    { id: productId, quantity },
-  ];
-
-  return buildLocalCart(items, current.items);
+  return buildLocalCart(items);
 }
 
 export { CART_COOKIE };

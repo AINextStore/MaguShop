@@ -35,8 +35,8 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
   const activeFilterCount = countActiveFilters(filters);
 
   return (
-    <div className="mt-8 lg:mt-0">
-      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 xl:gap-10">
+    <div className="mt-10 lg:mt-14">
+      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
         <aside className="hidden lg:block">
           <div className="sticky top-28 space-y-5">
             <ShopCategoryNav categories={categories} />
@@ -50,40 +50,30 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
         </aside>
 
         <div>
-          <div className="catalog-toolbar mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3.5 sm:px-5">
+          <div className="card-premium mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3.5 sm:px-5">
             <p className="text-sm text-ink-muted">
-              <span className="font-display text-base font-bold text-brand-900">
-                {filtered.length}
-              </span>
-              <span className="ml-1">
-                {filtered.length === 1 ? " izdelek" : " izdelkov"}
-              </span>
+              <span className="font-semibold text-brand-900">{filtered.length}</span>
+              {filtered.length === 1 ? " izdelek" : " izdelkov"}
             </p>
-            <div className="flex items-center gap-2">
-              <label htmlFor="shop-sort" className="text-xs font-medium uppercase tracking-wider text-brand-500">
-                Razvrsti
-              </label>
-              <select
-                id="shop-sort"
-                value={filters.sort}
-                onChange={(e) =>
-                  setFilters((p) => ({
-                    ...p,
-                    sort: e.target.value as ProductSort,
-                  }))
-                }
-                className="rounded-xl border border-stone-200/80 bg-white px-3.5 py-2 text-sm font-medium text-brand-800 shadow-sm outline-none transition-colors focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
-              >
-                {sortOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              value={filters.sort}
+              onChange={(e) =>
+                setFilters((p) => ({
+                  ...p,
+                  sort: e.target.value as ProductSort,
+                }))
+              }
+              className="rounded-xl border border-stone-200/80 bg-white px-3 py-2 text-sm font-medium text-brand-800 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+            >
+              {sortOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="mb-7 lg:hidden">
+          <div className="mb-6 lg:hidden">
             <ShopFilterBar
               filters={filters}
               onChange={(patch) => setFilters((p) => ({ ...p, ...patch }))}
@@ -101,19 +91,17 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
 
 function ShopCategoryNav({ categories }: { categories: Category[] }) {
   return (
-    <nav className="catalog-sidebar rounded-2xl p-5" aria-label="Kategorije">
-      <p className="section-label mb-4 text-copper-500">Kategorije</p>
+    <nav className="card-premium rounded-2xl p-4" aria-label="Kategorije">
+      <p className="section-label mb-3 text-copper-500">Kategorije</p>
       <ul className="space-y-0.5">
         {categories.map((cat) => (
           <li key={cat.slug}>
             <Link
               href={`/product-category/${cat.slug}/`}
-              className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-ink-muted transition-all duration-200 hover:bg-sage-50/90 hover:text-brand-800"
+              className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-sage-50/80 hover:text-brand-800"
             >
-              <span className="transition-transform duration-200 group-hover:translate-x-0.5">
-                {cat.name}
-              </span>
-              <span className="rounded-full bg-stone-100/90 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-brand-500 transition-colors group-hover:bg-brand-100/80 group-hover:text-brand-700">
+              <span>{cat.name}</span>
+              <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-brand-500">
                 {cat.count}
               </span>
             </Link>
@@ -143,16 +131,16 @@ function ShopFilterBar({
   ];
 
   return (
-    <div className="catalog-sidebar rounded-2xl p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="card-premium rounded-2xl p-4">
+      <div className="mb-3 flex items-center justify-between">
         <p className="section-label text-copper-500">Filtri</p>
         {activeCount > 0 && (
           <button
             type="button"
             onClick={onReset}
-            className="text-xs font-semibold text-brand-600 transition-colors hover:text-brand-800"
+            className="text-xs font-semibold text-brand-600 hover:text-brand-800"
           >
-            Počisti ({activeCount})
+            Počisti
           </button>
         )}
       </div>
@@ -163,32 +151,32 @@ function ShopFilterBar({
             type="button"
             onClick={() => onChange({ priceRange: r.value })}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200",
+              "rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
               filters.priceRange === r.value
-                ? "bg-brand-700 text-white shadow-sm shadow-brand-900/15"
-                : "bg-stone-100/80 text-brand-600 hover:bg-sage-100 hover:text-brand-800",
+                ? "bg-brand-700 text-white"
+                : "bg-stone-100/80 text-brand-600 hover:bg-sage-100",
             )}
           >
             {r.label}
           </button>
         ))}
       </div>
-      <div className="mt-4 flex flex-col gap-2.5 border-t border-stone-200/60 pt-4">
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-brand-700">
+      <div className="mt-3 flex flex-wrap gap-3">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-700">
           <input
             type="checkbox"
             checked={filters.saleOnly}
             onChange={(e) => onChange({ saleOnly: e.target.checked })}
-            className="h-4 w-4 rounded border-stone-300 text-brand-700 focus:ring-brand-300"
+            className="h-4 w-4 rounded border-stone-300 text-brand-700"
           />
           V akciji
         </label>
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-brand-700">
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-700">
           <input
             type="checkbox"
             checked={filters.inStockOnly}
             onChange={(e) => onChange({ inStockOnly: e.target.checked })}
-            className="h-4 w-4 rounded border-stone-300 text-brand-700 focus:ring-brand-300"
+            className="h-4 w-4 rounded border-stone-300 text-brand-700"
           />
           Na zalogi
         </label>

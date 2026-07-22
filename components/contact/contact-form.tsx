@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils/cn";
 
 const subjects = [
@@ -45,8 +44,8 @@ export function ContactForm() {
   if (status === "success") {
     return (
       <div className="card-premium animate-scale-in rounded-3xl p-10 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
-          <Icon name="check" size={28} strokeWidth={2.5} />
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-100 text-3xl">
+          ✓
         </div>
         <h3 className="font-display mt-4 text-xl font-bold text-brand-900">
           Sporočilo poslano!

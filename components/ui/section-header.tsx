@@ -1,9 +1,8 @@
 import { cn } from "@/lib/utils/cn";
-import type { ReactNode } from "react";
 
 interface SectionHeaderProps {
   label?: string;
-  title: ReactNode;
+  title: string;
   description?: string;
   align?: "left" | "center";
   className?: string;

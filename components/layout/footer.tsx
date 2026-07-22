@@ -10,8 +10,8 @@ export function Footer() {
         aria-hidden
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+      <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 font-display text-sm font-bold text-white ring-1 ring-white/15">
@@ -21,13 +21,12 @@ export function Footer() {
                 {siteConfig.name}
               </span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
-              Specialist za lajšanje vsakodnevnih bolečin. Skrbno izbrani
-              izdelki za migrene, mišice, sklepe in sprostitev.
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/55">
+              {siteConfig.description}
             </p>
             <a
               href={`mailto:${siteConfig.contact.email}`}
-              className="mt-4 inline-block text-sm font-medium text-white/80 transition-colors hover:text-white"
+              className="mt-5 inline-block text-sm font-medium text-white/80 transition-colors hover:text-white"
             >
               {siteConfig.contact.email}
             </a>
@@ -35,7 +34,7 @@ export function Footer() {
 
           <FooterColumn
             className="lg:col-span-2"
-            title="Rešitve"
+            title="Trgovina"
             links={footerNav.shop}
           />
           <FooterColumn
@@ -52,7 +51,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-sm text-white/45 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-white/45 sm:flex-row sm:px-6 lg:px-8">
           <p>
             © {new Date().getFullYear()} {siteConfig.company.name}. Vse pravice
             pridržane.
@@ -75,8 +74,8 @@ function FooterColumn({
 }) {
   return (
     <div className={className}>
-      <h3 className="section-label mb-3 text-white/40">{title}</h3>
-      <ul className="space-y-2 text-sm">
+      <h3 className="section-label mb-4 text-white/40">{title}</h3>
+      <ul className="space-y-2.5 text-sm">
         {links.map((link) => (
           <li key={link.href}>
             <Link

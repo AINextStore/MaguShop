@@ -1,5 +1,4 @@
 import { COD_SURCHARGE, PAYMENT_METHODS } from "@/config/shipping";
-import type { IconName } from "@/components/ui/icon";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import type { PaymentMethodOption } from "@/lib/woocommerce/types";
 
@@ -10,13 +9,13 @@ interface WCPaymentGateway {
   enabled: boolean;
 }
 
-const PAYMENT_ICONS: Record<string, IconName> = {
-  stripe: "credit-card",
-  cod: "banknote",
-  paypal: "credit-card",
-  bacs: "banknote",
-  cheque: "banknote",
-  woocommerce_payments: "credit-card",
+const PAYMENT_ICONS: Record<string, string> = {
+  stripe: "💳",
+  cod: "💵",
+  paypal: "🅿️",
+  bacs: "🏦",
+  cheque: "📝",
+  woocommerce_payments: "💳",
 };
 
 const PAYMENT_SURCHARGES: Record<string, number> = {
@@ -44,11 +43,11 @@ async function wcFetch<T>(endpoint: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-function getPaymentIcon(id: string): IconName {
+function getPaymentIcon(id: string): string {
   if (PAYMENT_ICONS[id]) return PAYMENT_ICONS[id];
-  if (id.includes("stripe")) return "credit-card";
-  if (id.includes("paypal")) return "credit-card";
-  return "credit-card";
+  if (id.includes("stripe")) return "💳";
+  if (id.includes("paypal")) return "🅿️";
+  return "💳";
 }
 
 function getPaymentSurcharge(id: string): number {

@@ -1,8 +1,8 @@
 export const siteConfig = {
   name: "Magu Shop",
-  tagline: "Rešitve za lajšanje vsakodnevnih bolečin",
+  tagline: "Naravno lajšanje bolečin",
   description:
-    "Preizkušeni izdelki za migrene, mišične bolečine, sklepe in sprostitev – naravne rešitve, ki pomagajo vašemu telesu.",
+    "Premium izdelki za lajšanje bolečin – migrene, bolečine v vratu in sklepih. Naravne rešitve brez zdravil.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://magushop.si",
   locale: "sl-SI",
   currency: "EUR",

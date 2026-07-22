@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { Icon } from "@/components/ui/icon";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
@@ -24,8 +23,8 @@ export default async function OrderSuccessPage({
     <div className="premium-page min-h-screen">
       <Container className="py-16 md:py-24">
         <div className="card-premium mx-auto max-w-xl rounded-3xl p-10 text-center md:p-12">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
-            <Icon name="check" size={28} strokeWidth={2.5} />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-3xl">
+            ✓
           </div>
           <h1 className="mt-6 font-display text-3xl font-bold text-brand-900">
             Hvala za naročilo!

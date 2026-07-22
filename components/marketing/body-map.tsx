@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { BodyMapFigure } from "@/components/marketing/body-map-figure";
-import { Icon, type IconName } from "@/components/ui/icon";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Container } from "@/components/ui/container";
 import { bodyParts } from "@/config/body-parts";
@@ -49,7 +48,7 @@ export function BodyMap() {
         <SectionHeader
           label="Interaktivni vodnik"
           title="Kje vas boli?"
-          description="Kliknite na del telesa in poiščite rešitve, prilagojene vaši telesni težavi."
+          description="Kliknite na del telesa in odkrijte kategorije izdelkov, prilagojene vašim potrebam."
         />
 
         <div className="mt-16 grid min-w-0 items-start gap-10 lg:grid-cols-2 lg:gap-16">
@@ -127,15 +126,14 @@ export function BodyMap() {
 }
 
 function BodyIcon({ id }: { id: string }) {
-  const icons: Record<string, IconName> = {
-    head: "activity",
-    neck: "activity",
-    shoulders: "activity",
-    stress: "moon",
-    back: "activity",
-    legs: "activity",
-    general: "target",
+  const icons: Record<string, string> = {
+    head: "🧠",
+    neck: "🦴",
+    shoulders: "💪",
+    stress: "🧘",
+    back: "🔙",
+    legs: "🦵",
+    general: "✋",
   };
-  const name = icons[id] ?? "target";
-  return <Icon name={name} size={20} />;
+  return <span aria-hidden>{icons[id] ?? "•"}</span>;
 }

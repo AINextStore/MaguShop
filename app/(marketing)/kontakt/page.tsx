@@ -1,7 +1,5 @@
 import { ContactForm } from "@/components/contact/contact-form";
 import { Container } from "@/components/ui/container";
-import { Icon } from "@/components/ui/icon";
-import type { IconName } from "@/components/ui/icon";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
@@ -12,25 +10,20 @@ export const metadata = buildPageMetadata({
   path: "/kontakt/",
 });
 
-const contactInfo: Array<{
-  icon: IconName;
-  label: string;
-  value: string;
-  href?: string;
-}> = [
+const contactInfo = [
   {
-    icon: "mail",
+    icon: "✉️",
     label: "E-pošta",
     value: siteConfig.contact.email,
     href: `mailto:${siteConfig.contact.email}`,
   },
   {
-    icon: "map-pin",
+    icon: "📍",
     label: "Naslov",
     value: siteConfig.company.address,
   },
   {
-    icon: "clock",
+    icon: "🕐",
     label: "Odzivni čas",
     value: "Običajno v 24 urah (delovni dni)",
   },
@@ -59,8 +52,8 @@ export default function ContactPage() {
           <aside className="space-y-4 lg:col-span-2">
             {contactInfo.map((item) => (
               <div key={item.label} className="card-premium rounded-2xl p-5">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                  <Icon name={item.icon} size={20} />
+                <span className="text-2xl" aria-hidden>
+                  {item.icon}
                 </span>
                 <p className="section-label mt-4 text-brand-400">
                   {item.label}

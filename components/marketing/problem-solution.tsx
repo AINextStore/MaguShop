@@ -37,7 +37,7 @@ export function ProblemSolution() {
       <SectionHeader
         label="Naš pristop"
         title="Od bolečine do olajšanja"
-        description="Ne prodajamo le izdelkov – pomagamo vam najti rešitev. Vsak pripomoček je izbran za konkretno telesno težavo."
+        description="Razumemo vaše izzive. Naši izdelki so zasnovani za konkretne težave z naravnimi, preverjenimi metodami."
       />
 
       <div className="mt-16 grid gap-8 lg:grid-cols-2 lg:gap-12">
