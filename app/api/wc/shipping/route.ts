@@ -7,6 +7,7 @@ import {
 import { calculateShippingCost } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
+  getEnabledStorePaymentMethods,
   getFallbackPaymentMethods,
   getPaymentMethodOptions,
 } from "@/lib/woocommerce/payment-gateways";
@@ -15,6 +16,7 @@ import {
   fetchStoreShippingRates,
   parseLocalCart,
   pickShippingRate,
+  resolvePaymentMethodIds,
   selectStoreShippingRate,
 } from "@/lib/woocommerce/store-api";
 
@@ -92,8 +94,6 @@ export async function POST(request: Request) {
     let { cart: storeCart, rates, paymentMethodIds, session } =
       await fetchStoreShippingRates(items, address);
 
-    // Select shipping rate first so payment gateways match WooCommerce rules
-    // (e.g. COD only for certain shipping methods).
     const preferredRateId = body.shippingRateId?.trim() || rates[0]?.rateId;
     if (preferredRateId) {
       const picked = pickShippingRate(storeCart, undefined, preferredRateId);
@@ -103,12 +103,27 @@ export async function POST(request: Request) {
           picked.packageId,
           picked.rateId,
         ));
-        paymentMethodIds = storeCart.payment_methods ?? [];
-        // Rates can stay the same; keep extracted list from before select.
       }
     }
 
-    const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
+    const resolved = await resolvePaymentMethodIds(
+      session,
+      storeCart,
+      paymentMethodIds,
+    );
+    paymentMethodIds = resolved.paymentMethodIds;
+    session = resolved.session;
+    if (resolved.cart) {
+      storeCart = resolved.cart;
+    }
+
+    let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
+
+    // Last resort: show enabled WooCommerce gateways so checkout UI is usable.
+    // Final availability is still enforced by Store API on order submit.
+    if (paymentMethods.length === 0) {
+      paymentMethods = await getEnabledStorePaymentMethods();
+    }
 
     return NextResponse.json({
       source: "woocommerce",

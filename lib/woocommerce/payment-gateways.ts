@@ -111,4 +111,33 @@ export async function getPaymentMethodOptions(
   });
 }
 
+export async function getEnabledStorePaymentMethods(): Promise<
+  PaymentMethodOption[]
+> {
+  if (!isWooCommerceConfigured()) {
+    return getFallbackPaymentMethods();
+  }
+
+  try {
+    const gateways = await wcFetch<WCPaymentGateway[]>("payment_gateways");
+    return gateways
+      .filter((gateway) => gateway.enabled)
+      .map((gateway) => {
+        const configured = PAYMENT_METHODS.find((m) => m.wcId === gateway.id);
+        return {
+          id: gateway.id,
+          label: configured?.label ?? gateway.title,
+          description:
+            configured?.description ||
+            gateway.description?.replace(/<[^>]+>/g, "").trim() ||
+            "",
+          icon: logoKeyForGateway(gateway.id),
+          surcharge: getPaymentSurcharge(gateway.id),
+        };
+      });
+  } catch {
+    return getFallbackPaymentMethods();
+  }
+}
+
 export { getPaymentSurcharge as getGatewaySurcharge };

@@ -255,6 +255,72 @@ export async function selectStoreShippingRate(
   return { cart: data, session: nextSession };
 }
 
+/**
+ * Resolve available payment gateway IDs for the current Store API session.
+ * Some Store API responses omit `payment_methods` after shipping selection —
+ * never treat a missing field as "no gateways".
+ */
+export async function resolvePaymentMethodIds(
+  session: StoreApiSession,
+  cart?: StoreCart,
+  previousIds: string[] = [],
+): Promise<{ paymentMethodIds: string[]; session: StoreApiSession; cart: StoreCart | null }> {
+  if (cart?.payment_methods && cart.payment_methods.length > 0) {
+    return {
+      paymentMethodIds: cart.payment_methods,
+      session,
+      cart,
+    };
+  }
+
+  if (previousIds.length > 0) {
+    // Keep previously known methods if the latest cart payload omitted them.
+    // Still try to refresh from Store API below for accuracy.
+  }
+
+  try {
+    const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+      "cart",
+      {},
+      session,
+    );
+    if (data.payment_methods && data.payment_methods.length > 0) {
+      return {
+        paymentMethodIds: data.payment_methods,
+        session: nextSession,
+        cart: data,
+      };
+    }
+    session = nextSession;
+    cart = data;
+  } catch {
+    // Continue to checkout endpoint.
+  }
+
+  try {
+    const { data, session: nextSession } = await storeApiFetch<{
+      payment_methods?: string[];
+    }>("checkout", {}, session);
+
+    if (data.payment_methods && data.payment_methods.length > 0) {
+      return {
+        paymentMethodIds: data.payment_methods,
+        session: nextSession,
+        cart: cart ?? null,
+      };
+    }
+    session = nextSession;
+  } catch {
+    // Continue to previous/fallback.
+  }
+
+  if (previousIds.length > 0) {
+    return { paymentMethodIds: previousIds, session, cart: cart ?? null };
+  }
+
+  return { paymentMethodIds: [], session, cart: cart ?? null };
+}
+
 export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[] {
   const rates: ShippingRateOption[] = [];
 

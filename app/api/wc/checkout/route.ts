@@ -11,6 +11,7 @@ import {
   parseLocalCart,
   pickShippingRate,
   processStoreCheckout,
+  resolvePaymentMethodIds,
   selectStoreShippingRate,
 } from "@/lib/woocommerce/store-api";
 
@@ -126,20 +127,18 @@ export async function POST(request: Request) {
       shippingRate.rateId,
     ));
 
-    // Payment availability often depends on the selected shipping method.
-    paymentMethodIds = storeCart.payment_methods ?? paymentMethodIds;
+    ({ paymentMethodIds, session } = await resolvePaymentMethodIds(
+      session,
+      storeCart,
+      paymentMethodIds,
+    ));
 
-    if (paymentMethodIds.length === 0) {
-      return NextResponse.json(
-        {
-          error:
-            "Za izbrani način dostave trenutno ni na voljo noben način plačila.",
-        },
-        { status: 400 },
-      );
-    }
-
-    if (!paymentMethodIds.includes(checkout.payment)) {
+    // If Store API still doesn't expose methods, allow the chosen gateway
+    // through and let WooCommerce reject it with a clear error if invalid.
+    if (
+      paymentMethodIds.length > 0 &&
+      !paymentMethodIds.includes(checkout.payment)
+    ) {
       return NextResponse.json(
         {
           error:
