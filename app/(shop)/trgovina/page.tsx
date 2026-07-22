@@ -19,20 +19,20 @@ export default async function ShopPage() {
   ]);
 
   return (
-    <div className="premium-page min-h-screen">
-      <Container className="py-10 md:py-16">
-        <header className="relative overflow-hidden rounded-[1.75rem] border border-stone-200/60 bg-gradient-to-br from-white via-surface to-copper-50/30 p-6 md:p-10">
-          <div className="relative max-w-2xl">
-            <p className="section-label text-copper-500">Katalog</p>
-            <h1 className="section-title mt-2 text-brand-900">Trgovina</h1>
-            <p className="mt-3 text-base leading-relaxed text-ink-muted md:text-lg">
-              Vsi naši izdelki za naravno lajšanje bolečin – skrbno izbrani za
-              kakovost in učinkovitost.
-            </p>
-          </div>
+    <div className="min-h-screen bg-[var(--color-background)]">
+      <Container className="py-12 md:py-16">
+        <header className="max-w-2xl">
+          <p className="section-label text-[var(--color-accent)]">Katalog</p>
+          <h1 className="section-title mt-3">Trgovina</h1>
+          <p className="mt-4 text-base leading-[1.6] text-[var(--color-text-secondary)] md:text-lg">
+            Vsi naši izdelki za naravno lajšanje bolečin – skrbno izbrani za
+            kakovost in učinkovitost.
+          </p>
         </header>
 
-        <ShopCatalog products={products} categories={categories} />
+        <div className="mt-12 md:mt-16">
+          <ShopCatalog products={products} categories={categories} />
+        </div>
       </Container>
     </div>
   );

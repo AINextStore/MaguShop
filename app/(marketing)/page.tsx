@@ -33,7 +33,7 @@ export default async function HomePage() {
       <ProblemSolution />
       <BenefitsGrid />
 
-      <Section>
+      <Section variant="muted">
         <SectionHeader
           label="Izdelki"
           title="Naši izdelki"
@@ -45,7 +45,7 @@ export default async function HomePage() {
         <div className="mt-10 text-center">
           <Link
             href="/trgovina/"
-            className="text-sm font-semibold text-brand-700 transition-colors hover:text-brand-900"
+            className="text-sm font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
           >
             Poglej vse izdelke →
           </Link>

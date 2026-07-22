@@ -76,7 +76,7 @@ export function CategoryCatalog({
         {/* Main */}
         <div>
           {/* Toolbar */}
-          <div className="card-premium mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3.5 sm:px-5">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white px-5 py-3.5">
             <p className="text-sm text-ink-muted">
               <span className="font-semibold text-brand-900">{filtered.length}</span>
               {filtered.length === 1 ? " izdelek" : " izdelkov"}
@@ -151,7 +151,7 @@ function CategoryNav({
   activeSlug: string;
 }) {
   return (
-    <nav className="card-premium rounded-2xl p-4" aria-label="Kategorije">
+    <nav className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-5" aria-label="Kategorije">
       <p className="section-label mb-3 text-copper-500">Kategorije</p>
       <ul className="space-y-0.5">
         <li>
@@ -208,7 +208,7 @@ function FilterPanel({
   activeCount: number;
 }) {
   return (
-    <div className="card-premium rounded-2xl p-4">
+    <div className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-5">
       <div className="mb-4 flex items-center justify-between">
         <p className="section-label text-copper-500">Filtri</p>
         {activeCount > 0 && (

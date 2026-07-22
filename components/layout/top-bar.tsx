@@ -27,13 +27,11 @@ export function TopBar() {
   }, []);
 
   return (
-    <div className="top-bar-premium relative overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-copper-300/60 to-transparent" />
-
-      <div className="mx-auto flex h-11 max-w-7xl items-center gap-5 px-4 sm:px-6 lg:px-8">
+    <div className="bg-[var(--color-text-primary)]">
+      <div className="mx-auto flex h-10 max-w-7xl items-center gap-5 px-4 sm:px-6 lg:px-8">
         <a
           href={`mailto:${siteConfig.contact.email}`}
-          className="group flex shrink-0 items-center gap-2 text-white/75 transition-colors hover:text-white"
+          className="group flex shrink-0 items-center gap-2 text-white/70 transition-colors hover:text-white"
         >
           <MailIcon />
           <span className="hidden text-[11px] font-medium tracking-wide sm:inline">
@@ -44,22 +42,20 @@ export function TopBar() {
         <div className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden />
 
         <div
-          className="relative h-11 min-w-0 flex-1 overflow-hidden"
+          className="relative h-10 min-w-0 flex-1 overflow-hidden"
           aria-live="polite"
         >
           <div
             className={cn(
-              "absolute inset-0 flex items-center justify-center gap-2.5 transition-all duration-500 ease-out",
+              "absolute inset-0 flex items-center justify-center transition-all duration-500 ease-out",
               visible
                 ? "translate-y-0 opacity-100"
                 : "translate-y-2 opacity-0",
             )}
           >
-            <span className="h-1 w-1 shrink-0 rounded-full bg-accent shadow-[0_0_8px_color-mix(in_srgb,var(--accent)_60%,transparent)]" />
-            <p className="truncate text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90 sm:text-xs">
+            <p className="truncate text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-white/90">
               {shopFeatures[active].label}
             </p>
-            <span className="h-1 w-1 shrink-0 rounded-full bg-accent shadow-[0_0_8px_color-mix(in_srgb,var(--accent)_60%,transparent)]" />
           </div>
         </div>
       </div>
@@ -69,7 +65,7 @@ export function TopBar() {
 
 function MailIcon() {
   return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0 text-copper-200" aria-hidden>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden>
       <path
         d="M4 6h16v12H4V6Zm0 0 8 6 8-6"
         stroke="currentColor"

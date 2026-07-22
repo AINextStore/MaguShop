@@ -11,9 +11,9 @@ interface ProductGridProps {
 
 const layout = {
   compact:
-    "grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:gap-6",
+    "grid grid-cols-2 gap-[14px] md:grid-cols-3 lg:grid-cols-4",
   default:
-    "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8",
+    "grid grid-cols-1 gap-[14px] sm:grid-cols-2 lg:grid-cols-3",
 };
 
 export function ProductGrid({
@@ -24,8 +24,8 @@ export function ProductGrid({
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="card-premium rounded-2xl px-6 py-16 text-center">
-        <p className="text-ink-muted">{emptyMessage}</p>
+      <div className="card rounded-[18px] px-6 py-16 text-center">
+        <p className="text-[var(--color-text-secondary)]">{emptyMessage}</p>
       </div>
     );
   }

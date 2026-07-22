@@ -22,7 +22,7 @@ export function PriceDisplay({
     <div className={cn("flex items-baseline gap-2", className)}>
       <span
         className={cn(
-          "font-semibold text-brand-900",
+          "font-bold tracking-[-0.01em] text-[var(--color-accent)]",
           isLarge ? "text-3xl" : "text-lg",
         )}
       >
@@ -31,7 +31,7 @@ export function PriceDisplay({
       {onSale && regularPrice > price && (
         <span
           className={cn(
-            "text-brand-400 line-through",
+            "font-medium text-[var(--color-text-secondary)] line-through",
             isLarge ? "text-lg" : "text-sm",
           )}
         >

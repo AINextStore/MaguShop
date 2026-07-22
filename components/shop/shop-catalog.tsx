@@ -35,10 +35,10 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
   const activeFilterCount = countActiveFilters(filters);
 
   return (
-    <div className="mt-10 lg:mt-14">
-      <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10">
+    <div>
+      <div className="lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
         <aside className="hidden lg:block">
-          <div className="sticky top-28 space-y-5">
+          <div className="sticky top-24 space-y-4">
             <ShopCategoryNav categories={categories} />
             <ShopFilterBar
               filters={filters}
@@ -50,9 +50,11 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
         </aside>
 
         <div>
-          <div className="card-premium mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-4 py-3.5 sm:px-5">
-            <p className="text-sm text-ink-muted">
-              <span className="font-semibold text-brand-900">{filtered.length}</span>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white px-5 py-3.5">
+            <p className="text-sm text-[var(--color-text-secondary)]">
+              <span className="font-semibold text-[var(--color-text-primary)]">
+                {filtered.length}
+              </span>
               {filtered.length === 1 ? " izdelek" : " izdelkov"}
             </p>
             <select
@@ -63,7 +65,7 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
                   sort: e.target.value as ProductSort,
                 }))
               }
-              className="rounded-xl border border-stone-200/80 bg-white px-3 py-2 text-sm font-medium text-brand-800 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+              className="rounded-xl border border-[var(--color-border)] bg-white px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)]"
             >
               {sortOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -91,17 +93,20 @@ export function ShopCatalog({ products, categories }: ShopCatalogProps) {
 
 function ShopCategoryNav({ categories }: { categories: Category[] }) {
   return (
-    <nav className="card-premium rounded-2xl p-4" aria-label="Kategorije">
-      <p className="section-label mb-3 text-copper-500">Kategorije</p>
+    <nav
+      className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-5"
+      aria-label="Kategorije"
+    >
+      <p className="section-label mb-3 text-[var(--color-accent)]">Kategorije</p>
       <ul className="space-y-0.5">
         {categories.map((cat) => (
           <li key={cat.slug}>
             <Link
               href={`/product-category/${cat.slug}/`}
-              className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-sage-50/80 hover:text-brand-800"
+              className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-background-subtle)] hover:text-[var(--color-text-primary)]"
             >
               <span>{cat.name}</span>
-              <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-brand-500">
+              <span className="rounded-[20px] bg-[var(--color-background-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)]">
                 {cat.count}
               </span>
             </Link>
@@ -131,14 +136,14 @@ function ShopFilterBar({
   ];
 
   return (
-    <div className="card-premium rounded-2xl p-4">
+    <div className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-5">
       <div className="mb-3 flex items-center justify-between">
-        <p className="section-label text-copper-500">Filtri</p>
+        <p className="section-label text-[var(--color-accent)]">Filtri</p>
         {activeCount > 0 && (
           <button
             type="button"
             onClick={onReset}
-            className="text-xs font-semibold text-brand-600 hover:text-brand-800"
+            className="text-xs font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
           >
             Počisti
           </button>
@@ -151,32 +156,32 @@ function ShopFilterBar({
             type="button"
             onClick={() => onChange({ priceRange: r.value })}
             className={cn(
-              "rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors",
+              "rounded-[20px] px-3 py-1.5 text-[11px] font-semibold transition-colors",
               filters.priceRange === r.value
-                ? "bg-brand-700 text-white"
-                : "bg-stone-100/80 text-brand-600 hover:bg-sage-100",
+                ? "bg-[var(--color-accent)] text-white"
+                : "bg-[var(--color-background-subtle)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]",
             )}
           >
             {r.label}
           </button>
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-700">
+      <div className="mt-4 flex flex-col gap-2.5 border-t border-[var(--color-border)] pt-4">
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--color-text-primary)]">
           <input
             type="checkbox"
             checked={filters.saleOnly}
             onChange={(e) => onChange({ saleOnly: e.target.checked })}
-            className="h-4 w-4 rounded border-stone-300 text-brand-700"
+            className="h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-accent)]"
           />
           V akciji
         </label>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-700">
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--color-text-primary)]">
           <input
             type="checkbox"
             checked={filters.inStockOnly}
             onChange={(e) => onChange({ inStockOnly: e.target.checked })}
-            className="h-4 w-4 rounded border-stone-300 text-brand-700"
+            className="h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-accent)]"
           />
           Na zalogi
         </label>
