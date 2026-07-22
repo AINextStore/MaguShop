@@ -12,6 +12,12 @@ export const metadata = buildPageMetadata({
 
 const contactInfo = [
   {
+    icon: "📞",
+    label: "Telefon",
+    value: siteConfig.contact.phone,
+    href: siteConfig.contact.phoneHref,
+  },
+  {
     icon: "✉️",
     label: "E-pošta",
     value: siteConfig.contact.email,

@@ -9,6 +9,8 @@ export const siteConfig = {
   currencySymbol: "€",
   contact: {
     email: "info@magushop.si",
+    phone: "041 681 023",
+    phoneHref: "tel:+38641681023",
   },
   company: {
     name: "Spletna trgovina MAGU SHOP, Grega Jerič s.p.",

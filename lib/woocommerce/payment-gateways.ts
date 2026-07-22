@@ -9,18 +9,19 @@ interface WCPaymentGateway {
   enabled: boolean;
 }
 
-const PAYMENT_ICONS: Record<string, string> = {
-  stripe: "💳",
-  cod: "💵",
-  paypal: "🅿️",
-  bacs: "🏦",
-  cheque: "📝",
-  woocommerce_payments: "💳",
-};
-
 const PAYMENT_SURCHARGES: Record<string, number> = {
   cod: COD_SURCHARGE,
 };
+
+function logoKeyForGateway(id: string): string {
+  if (id.includes("paypal")) return "paypal";
+  if (id === "cod") return "cod";
+  if (id === "bacs") return "bacs";
+  if (id.includes("stripe") || id.includes("card") || id.includes("woocommerce_payments")) {
+    return "card";
+  }
+  return id;
+}
 
 async function wcFetch<T>(endpoint: string): Promise<T> {
   const baseUrl = process.env.WC_STORE_URL?.replace(/\/$/, "");
@@ -43,13 +44,6 @@ async function wcFetch<T>(endpoint: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-function getPaymentIcon(id: string): string {
-  if (PAYMENT_ICONS[id]) return PAYMENT_ICONS[id];
-  if (id.includes("stripe")) return "💳";
-  if (id.includes("paypal")) return "🅿️";
-  return "💳";
-}
-
 function getPaymentSurcharge(id: string): number {
   return PAYMENT_SURCHARGES[id] ?? 0;
 }
@@ -59,7 +53,7 @@ export function getFallbackPaymentMethods(): PaymentMethodOption[] {
     id: method.wcId,
     label: method.label,
     description: method.description,
-    icon: method.icon,
+    icon: method.logo,
     surcharge: method.surcharge,
   }));
 }
@@ -77,13 +71,19 @@ export async function getPaymentMethodOptions(
 
     const matched = gateways
       .filter((gateway) => gateway.enabled && available.has(gateway.id))
-      .map((gateway) => ({
-        id: gateway.id,
-        label: gateway.title,
-        description: gateway.description?.replace(/<[^>]+>/g, "").trim() || "",
-        icon: getPaymentIcon(gateway.id),
-        surcharge: getPaymentSurcharge(gateway.id),
-      }));
+      .map((gateway) => {
+        const configured = PAYMENT_METHODS.find((m) => m.wcId === gateway.id);
+        return {
+          id: gateway.id,
+          label: configured?.label ?? gateway.title,
+          description:
+            configured?.description ||
+            gateway.description?.replace(/<[^>]+>/g, "").trim() ||
+            "",
+          icon: logoKeyForGateway(gateway.id),
+          surcharge: getPaymentSurcharge(gateway.id),
+        };
+      });
 
     if (matched.length > 0) {
       return matched;
@@ -92,13 +92,18 @@ export async function getPaymentMethodOptions(
     // Fall through to ID-based fallback below.
   }
 
-  return availableIds.map((id) => ({
-    id,
-    label: id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-    description: "",
-    icon: getPaymentIcon(id),
-    surcharge: getPaymentSurcharge(id),
-  }));
+  return availableIds.map((id) => {
+    const configured = PAYMENT_METHODS.find((m) => m.wcId === id);
+    return {
+      id,
+      label:
+        configured?.label ??
+        id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+      description: configured?.description ?? "",
+      icon: logoKeyForGateway(id),
+      surcharge: getPaymentSurcharge(id),
+    };
+  });
 }
 
 export { getPaymentSurcharge as getGatewaySurcharge };

@@ -46,6 +46,18 @@ function validateAddress(body: Partial<ShippingRequest>): string | null {
   return null;
 }
 
+function fixedShippingRates(subtotal: number) {
+  return SHIPPING_METHODS.map((method) => ({
+    rateId: method.id,
+    packageId: 0,
+    name: method.label,
+    description: method.description,
+    price: calculateShippingCost(subtotal, method.id as ShippingMethodId),
+    currency: "EUR",
+    logo: method.logo,
+  }));
+}
+
 export async function POST(request: Request) {
   const body = (await request.json()) as Partial<ShippingRequest>;
   const validationError = validateAddress(body);
@@ -61,20 +73,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Košarica je prazna" }, { status: 400 });
   }
 
+  const rates = fixedShippingRates(cart.subtotal);
+
   if (!isWooCommerceConfigured()) {
     return NextResponse.json({
       source: "local",
-      rates: SHIPPING_METHODS.map((method) => ({
-        rateId: method.id,
-        packageId: 0,
-        name: method.label,
-        description: method.description,
-        price: calculateShippingCost(
-          cart.subtotal,
-          method.id as ShippingMethodId,
-        ),
-        currency: "EUR",
-      })),
+      rates,
       paymentMethods: getFallbackPaymentMethods(),
     });
   }
@@ -85,20 +89,24 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     }));
 
-    const { rates, paymentMethodIds } = await fetchStoreShippingRates(
-      items,
-      address,
-    );
+    // Still sync address/cart with WooCommerce for payment methods,
+    // but always return fixed shipping options (no live rate calculation UI).
+    const { paymentMethodIds } = await fetchStoreShippingRates(items, address);
     const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
     return NextResponse.json({
-      source: "woocommerce",
+      source: "fixed",
       rates,
-      paymentMethods,
+      paymentMethods:
+        paymentMethods.length > 0
+          ? paymentMethods
+          : getFallbackPaymentMethods(),
     });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Shipping rates failed";
-    return NextResponse.json({ error: message }, { status: 502 });
+  } catch {
+    return NextResponse.json({
+      source: "fixed-fallback",
+      rates,
+      paymentMethods: getFallbackPaymentMethods(),
+    });
   }
 }

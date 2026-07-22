@@ -24,12 +24,20 @@ export function Footer() {
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/55">
               {siteConfig.description}
             </p>
-            <a
-              href={`mailto:${siteConfig.contact.email}`}
-              className="mt-5 inline-block text-sm font-medium text-white/80 transition-colors hover:text-white"
-            >
-              {siteConfig.contact.email}
-            </a>
+            <div className="mt-5 flex flex-col gap-2">
+              <a
+                href={siteConfig.contact.phoneHref}
+                className="inline-block text-sm font-medium text-white/80 transition-colors hover:text-white"
+              >
+                {siteConfig.contact.phone}
+              </a>
+              <a
+                href={`mailto:${siteConfig.contact.email}`}
+                className="inline-block text-sm font-medium text-white/80 transition-colors hover:text-white"
+              >
+                {siteConfig.contact.email}
+              </a>
+            </div>
           </div>
 
           <FooterColumn

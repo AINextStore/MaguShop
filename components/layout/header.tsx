@@ -75,10 +75,10 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative px-4 py-2 text-sm font-semibold tracking-tight transition-colors",
+                    "relative px-4 py-2 text-sm font-semibold tracking-[0.06em] transition-colors",
                     active
                       ? "text-[var(--color-text-primary)]"
-                      : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]",
+                      : "text-[var(--color-text-primary)]/80 hover:text-[var(--color-text-primary)]",
                   )}
                   aria-current={active ? "page" : undefined}
                 >
