@@ -73,69 +73,82 @@ export function CheckoutForm() {
     };
   }, [cart.subtotal, payment, selectedPayment, selectedRate]);
 
-  const loadShippingAndPayment = useCallback(async () => {
-    if (
-      !formData.firstName.trim() ||
-      !formData.lastName.trim() ||
-      !formData.email.trim() ||
-      !formData.phone.trim() ||
-      !formData.address.trim() ||
-      !formData.postcode.trim() ||
-      !formData.city.trim()
-    ) {
-      return;
-    }
-
-    setShippingLoading(true);
-    setErrorMessage("");
-
-    try {
-      const res = await fetch("/api/wc/shipping", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = (await res.json()) as {
-        rates?: ShippingRateOption[];
-        paymentMethods?: PaymentMethodOption[];
-        error?: string;
-      };
-
-      if (!res.ok) {
-        throw new Error(data.error ?? "Napaka pri pridobivanju možnosti dostave");
+  const loadShippingAndPayment = useCallback(
+    async (preferredShippingRateId?: string) => {
+      if (
+        !formData.firstName.trim() ||
+        !formData.lastName.trim() ||
+        !formData.email.trim() ||
+        !formData.phone.trim() ||
+        !formData.address.trim() ||
+        !formData.postcode.trim() ||
+        !formData.city.trim()
+      ) {
+        return;
       }
 
-      const rates = data.rates ?? [];
-      const methods = data.paymentMethods ?? [];
-      setShippingRates(rates);
-      setPaymentMethods(methods);
-      setShippingRateId((current) => {
-        if (current && rates.some((rate) => rate.rateId === current)) {
-          return current;
+      setShippingLoading(true);
+      setErrorMessage("");
+
+      try {
+        const res = await fetch("/api/wc/shipping", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...formData,
+            shippingRateId: preferredShippingRateId || undefined,
+          }),
+        });
+
+        const data = (await res.json()) as {
+          rates?: ShippingRateOption[];
+          paymentMethods?: PaymentMethodOption[];
+          selectedShippingRateId?: string | null;
+          error?: string;
+        };
+
+        if (!res.ok) {
+          throw new Error(
+            data.error ?? "Napaka pri pridobivanju možnosti dostave",
+          );
         }
-        return rates[0]?.rateId ?? "";
-      });
-      setPayment((current) => {
-        if (current && methods.some((method) => method.id === current)) {
-          return current;
-        }
-        return methods[0]?.id ?? "";
-      });
-    } catch (error) {
-      setShippingRates([]);
-      setPaymentMethods([]);
-      setShippingRateId("");
-      setPayment("");
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Možnosti dostave trenutno niso na voljo.",
-      );
-    } finally {
-      setShippingLoading(false);
-    }
-  }, [formData]);
+
+        const rates = data.rates ?? [];
+        const methods = data.paymentMethods ?? [];
+        setShippingRates(rates);
+        setPaymentMethods(methods);
+
+        const nextRateId =
+          (preferredShippingRateId &&
+            rates.some((rate) => rate.rateId === preferredShippingRateId) &&
+            preferredShippingRateId) ||
+          data.selectedShippingRateId ||
+          rates[0]?.rateId ||
+          "";
+
+        setShippingRateId(nextRateId);
+        setPayment((current) => {
+          if (current && methods.some((method) => method.id === current)) {
+            return current;
+          }
+          return methods[0]?.id ?? "";
+        });
+      } catch (error) {
+        setShippingRates([]);
+        setPaymentMethods([]);
+        setShippingRateId("");
+        setPayment("");
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Možnosti dostave trenutno niso na voljo.",
+        );
+      } finally {
+        setShippingLoading(false);
+      }
+    },
+    [formData],
+  );
 
   useEffect(() => {
     if (step !== 2) return;
@@ -146,6 +159,18 @@ export function CheckoutForm() {
 
     return () => window.clearTimeout(timer);
   }, [step, loadShippingAndPayment]);
+
+  useEffect(() => {
+    if (step !== 3 || !shippingRateId) return;
+    void loadShippingAndPayment(shippingRateId);
+    // Only refresh payments when entering payment step with a chosen shipping rate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  function selectShippingRate(rateId: string) {
+    setShippingRateId(rateId);
+    void loadShippingAndPayment(rateId);
+  }
 
   function updateField(name: keyof FormData, value: string) {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -388,7 +413,7 @@ export function CheckoutForm() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => void loadShippingAndPayment()}
+                    onClick={() => void loadShippingAndPayment(shippingRateId || undefined)}
                     disabled={shippingLoading}
                     className="text-xs font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-50"
                   >
@@ -421,7 +446,7 @@ export function CheckoutForm() {
                           name="shipping"
                           value={rate.rateId}
                           checked={shippingRateId === rate.rateId}
-                          onChange={() => setShippingRateId(rate.rateId)}
+                          onChange={() => selectShippingRate(rate.rateId)}
                           className="sr-only"
                         />
                         <ShippingLogo id={rate.rateId} name={rate.name} />
@@ -470,7 +495,9 @@ export function CheckoutForm() {
               <div className="space-y-3">
                 {paymentMethods.length === 0 ? (
                   <p className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-background-subtle)] p-4 text-sm text-[var(--color-text-secondary)]">
-                    Možnosti plačila niso na voljo. Vrnite se na korak dostave in poskusite znova.
+                    Za izbrani način dostave ni na voljo noben način plačila.
+                    Vrnite se nazaj in izberite drugo dostavo, ali preverite
+                    nastavitve plačil v WooCommerce.
                   </p>
                 ) : (
                   paymentMethods.map((method) => (

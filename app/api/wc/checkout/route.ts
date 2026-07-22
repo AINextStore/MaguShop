@@ -107,16 +107,6 @@ export async function POST(request: Request) {
     let { cart: storeCart, session, paymentMethodIds } =
       await fetchStoreShippingRates(items, checkout);
 
-    if (
-      paymentMethodIds.length > 0 &&
-      !paymentMethodIds.includes(checkout.payment)
-    ) {
-      return NextResponse.json(
-        { error: "Izbrani način plačila ni na voljo." },
-        { status: 400 },
-      );
-    }
-
     const shippingRate = pickShippingRate(
       storeCart,
       checkout.shippingMethod,
@@ -135,6 +125,32 @@ export async function POST(request: Request) {
       shippingRate.packageId,
       shippingRate.rateId,
     ));
+
+    // Payment availability often depends on the selected shipping method.
+    paymentMethodIds = storeCart.payment_methods ?? paymentMethodIds;
+
+    if (paymentMethodIds.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Za izbrani način dostave trenutno ni na voljo noben način plačila.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!paymentMethodIds.includes(checkout.payment)) {
+      return NextResponse.json(
+        {
+          error:
+            checkout.payment === "cod"
+              ? "Plačilo po povzetju ni na voljo za izbrani način dostave. Izberite drug način plačila."
+              : "Izbrani način plačila ni na voljo za to naročilo. Izberite drug način plačila.",
+          availablePaymentMethods: paymentMethodIds,
+        },
+        { status: 400 },
+      );
+    }
 
     const { data } = await processStoreCheckout(
       session,

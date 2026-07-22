@@ -61,8 +61,13 @@ export function getFallbackPaymentMethods(): PaymentMethodOption[] {
 export async function getPaymentMethodOptions(
   availableIds: string[],
 ): Promise<PaymentMethodOption[]> {
-  if (!isWooCommerceConfigured() || availableIds.length === 0) {
+  // Never invent gateways — only expose what WooCommerce says is available.
+  if (!isWooCommerceConfigured()) {
     return getFallbackPaymentMethods();
+  }
+
+  if (availableIds.length === 0) {
+    return [];
   }
 
   try {
@@ -89,7 +94,7 @@ export async function getPaymentMethodOptions(
       return matched;
     }
   } catch {
-    // Fall through to ID-based fallback below.
+    // Fall through to ID-based list from Store API cart.
   }
 
   return availableIds.map((id) => {

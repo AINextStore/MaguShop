@@ -14,6 +14,8 @@ import {
   CART_COOKIE,
   fetchStoreShippingRates,
   parseLocalCart,
+  pickShippingRate,
+  selectStoreShippingRate,
 } from "@/lib/woocommerce/store-api";
 
 type ShippingRequest = {
@@ -24,6 +26,7 @@ type ShippingRequest = {
   address: string;
   postcode: string;
   city: string;
+  shippingRateId?: string;
 };
 
 function validateAddress(body: Partial<ShippingRequest>): string | null {
@@ -86,19 +89,32 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     }));
 
-    const { rates, paymentMethodIds } = await fetchStoreShippingRates(
-      items,
-      address,
-    );
+    let { cart: storeCart, rates, paymentMethodIds, session } =
+      await fetchStoreShippingRates(items, address);
+
+    // Select shipping rate first so payment gateways match WooCommerce rules
+    // (e.g. COD only for certain shipping methods).
+    const preferredRateId = body.shippingRateId?.trim() || rates[0]?.rateId;
+    if (preferredRateId) {
+      const picked = pickShippingRate(storeCart, undefined, preferredRateId);
+      if (picked) {
+        ({ cart: storeCart, session } = await selectStoreShippingRate(
+          session,
+          picked.packageId,
+          picked.rateId,
+        ));
+        paymentMethodIds = storeCart.payment_methods ?? [];
+        // Rates can stay the same; keep extracted list from before select.
+      }
+    }
+
     const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
     return NextResponse.json({
       source: "woocommerce",
       rates,
-      paymentMethods:
-        paymentMethods.length > 0
-          ? paymentMethods
-          : getFallbackPaymentMethods(),
+      paymentMethods,
+      selectedShippingRateId: preferredRateId ?? null,
     });
   } catch (error) {
     const message =
