@@ -36,7 +36,9 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     return "Izberite način dostave";
   }
 
+  // Only validate against local method IDs when no WooCommerce rate ID is provided.
   if (
+    !body.shippingRateId &&
     body.shippingMethod &&
     !SHIPPING_METHODS.some((method) => method.id === body.shippingMethod)
   ) {

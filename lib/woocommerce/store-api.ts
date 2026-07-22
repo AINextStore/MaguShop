@@ -353,6 +353,12 @@ export async function processStoreCheckout(
           shipping_address: wcAddress,
           payment_method: paymentMethod,
           payment_data: [],
+          // MailPoet Store API extension requires a boolean (not missing/string).
+          extensions: {
+            mailpoet: {
+              optin: false,
+            },
+          },
         }),
       },
       session,

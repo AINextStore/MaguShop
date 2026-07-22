@@ -46,7 +46,7 @@ function validateAddress(body: Partial<ShippingRequest>): string | null {
   return null;
 }
 
-function fixedShippingRates(subtotal: number) {
+function fallbackRates(subtotal: number) {
   return SHIPPING_METHODS.map((method) => ({
     rateId: method.id,
     packageId: 0,
@@ -54,7 +54,6 @@ function fixedShippingRates(subtotal: number) {
     description: method.description,
     price: calculateShippingCost(subtotal, method.id as ShippingMethodId),
     currency: "EUR",
-    logo: method.logo,
   }));
 }
 
@@ -73,12 +72,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Košarica je prazna" }, { status: 400 });
   }
 
-  const rates = fixedShippingRates(cart.subtotal);
-
   if (!isWooCommerceConfigured()) {
     return NextResponse.json({
       source: "local",
-      rates,
+      rates: fallbackRates(cart.subtotal),
       paymentMethods: getFallbackPaymentMethods(),
     });
   }
@@ -89,24 +86,23 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     }));
 
-    // Still sync address/cart with WooCommerce for payment methods,
-    // but always return fixed shipping options (no live rate calculation UI).
-    const { paymentMethodIds } = await fetchStoreShippingRates(items, address);
+    const { rates, paymentMethodIds } = await fetchStoreShippingRates(
+      items,
+      address,
+    );
     const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
     return NextResponse.json({
-      source: "fixed",
+      source: "woocommerce",
       rates,
       paymentMethods:
         paymentMethods.length > 0
           ? paymentMethods
           : getFallbackPaymentMethods(),
     });
-  } catch {
-    return NextResponse.json({
-      source: "fixed-fallback",
-      rates,
-      paymentMethods: getFallbackPaymentMethods(),
-    });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Shipping rates failed";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

@@ -25,13 +25,28 @@ export function PaymentLogo({
 
 export function ShippingLogo({
   id,
+  name,
   className,
 }: {
-  id: string;
+  id?: string;
+  name?: string;
   className?: string;
 }) {
-  if (id === "gls") return <GlsLogo className={className} />;
-  return <PostaLogo className={className} />;
+  const key = `${id ?? ""} ${name ?? ""}`.toLowerCase();
+
+  if (key.includes("gls")) return <GlsLogo className={className} />;
+  if (
+    key.includes("pošt") ||
+    key.includes("post") ||
+    key.includes("posta") ||
+    key.includes("slovenij")
+  ) {
+    return <PostaLogo className={className} />;
+  }
+  if (key.includes("dhl")) return <GenericShippingLogo label="DHL" className={className} />;
+  if (key.includes("ups")) return <GenericShippingLogo label="UPS" className={className} />;
+
+  return <GenericShippingLogo className={className} />;
 }
 
 function LogoShell({
@@ -142,6 +157,38 @@ function GlsLogo({ className }: LogoProps) {
           GLS
         </text>
       </svg>
+    </LogoShell>
+  );
+}
+
+function GenericShippingLogo({
+  label,
+  className,
+}: LogoProps & { label?: string }) {
+  return (
+    <LogoShell className={className}>
+      {label ? (
+        <span className="px-1 text-[10px] font-bold tracking-wide text-[var(--color-text-primary)]">
+          {label}
+        </span>
+      ) : (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M3 7h11v8H3V7z"
+            stroke="#3D6B5C"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M14 10h4l3 3v2h-7v-5z"
+            stroke="#3D6B5C"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <circle cx="7" cy="17" r="1.75" stroke="#3D6B5C" strokeWidth="1.5" />
+          <circle cx="18" cy="17" r="1.75" stroke="#3D6B5C" strokeWidth="1.5" />
+        </svg>
+      )}
     </LogoShell>
   );
 }
