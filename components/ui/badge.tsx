@@ -7,17 +7,16 @@ interface BadgeProps {
 }
 
 const variants = {
-  sale: "bg-[var(--color-warning)] text-white",
-  new: "bg-[var(--color-accent)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/25",
-  default:
-    "bg-[var(--color-background-subtle)] text-[var(--color-text-secondary)] border border-[var(--color-border)]",
+  sale: "bg-gradient-to-r from-copper-600 to-rose-deep text-white shadow-sm shadow-copper-700/20",
+  new: "bg-accent/15 text-brand-800 border border-accent/35",
+  default: "bg-sage-50 text-brand-700 border border-sage-200/80",
 };
 
 export function Badge({ children, variant = "default", className }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-[var(--radius-pill)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em]",
+        "inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider",
         variants[variant],
         className,
       )}

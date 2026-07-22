@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fira_Sans } from "next/font/google";
+import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { Footer } from "@/components/layout/footer";
@@ -9,10 +9,16 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { organizationJsonLd } from "@/lib/seo/schema";
 import "./globals.css";
 
-const firaSans = Fira_Sans({
-  variable: "--font-fira-sans",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta",
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const outfit = Outfit({
+  variable: "--font-outfit",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = buildPageMetadata({
@@ -31,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="sl"
-      className={`${firaSans.variable} h-full scroll-smooth overflow-x-hidden`}
+      className={`${plusJakarta.variable} ${outfit.variable} h-full scroll-smooth overflow-x-hidden`}
     >
       <head>
         <script
