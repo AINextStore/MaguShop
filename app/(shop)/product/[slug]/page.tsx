@@ -14,6 +14,7 @@ import {
   getProducts,
 } from "@/lib/woocommerce/products";
 import { ProductGrid } from "@/components/product/product-grid";
+import { RecentlyViewed } from "@/components/product/recently-viewed";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -129,6 +130,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
           </section>
         )}
+
+        <RecentlyViewed
+          current={{
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            price: product.price,
+            image: product.images[0]?.src ?? "",
+          }}
+        />
       </Container>
     </div>
   );

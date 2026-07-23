@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BenefitsGrid } from "@/components/marketing/benefits-grid";
-import { BodyMap } from "@/components/marketing/body-map";
+import { SolutionFinder } from "@/components/marketing/solution-finder";
 import { BrandStory } from "@/components/marketing/brand-story";
 import { CTABanner } from "@/components/marketing/cta-banner";
 import { FAQ } from "@/components/marketing/faq";
@@ -30,7 +30,7 @@ export default async function HomePage() {
       />
       <Hero />
       <SocialProofBar />
-      <BodyMap />
+      <SolutionFinder />
       <ProblemSolution />
       <BrandStory />
 

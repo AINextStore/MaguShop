@@ -1,6 +1,7 @@
 "use client";
 
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
+import { DispatchCountdown } from "@/components/product/dispatch-countdown";
 import { PriceDisplay } from "@/components/product/price-display";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { Badge } from "@/components/ui/badge";
@@ -60,13 +61,16 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             size="lg"
           />
           {product.inStock && (
-            <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[var(--color-accent)]">
-              <span className="relative flex h-2 w-2" aria-hidden>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-accent)] opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-accent)]" />
-              </span>
-              Na zalogi – pošljemo v 1–2 delovnih dneh
-            </p>
+            <>
+              <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[var(--color-accent)]">
+                <span className="relative flex h-2 w-2" aria-hidden>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-accent)] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-accent)]" />
+                </span>
+                Na zalogi – pošljemo v 1–2 delovnih dneh
+              </p>
+              <DispatchCountdown />
+            </>
           )}
         </div>
 
