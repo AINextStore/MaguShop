@@ -4,6 +4,7 @@ import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { PriceDisplay } from "@/components/product/price-display";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { Badge } from "@/components/ui/badge";
+import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
 import type { Product } from "@/lib/woocommerce/types";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import { useState } from "react";
@@ -12,10 +13,10 @@ interface ProductPurchasePanelProps {
   product: Product;
 }
 
-const trustItems = [
-  { icon: "🚚", text: "Dostava v 1–2 dneh" },
-  { icon: "↩️", text: "14-dnevni odstop" },
-  { icon: "🔒", text: "Varno plačilo" },
+const trustItems: Array<{ icon: InlineIconName; text: string }> = [
+  { icon: "truck", text: "Dostava v 1–2 dneh" },
+  { icon: "return", text: "14-dnevni odstop" },
+  { icon: "lock", text: "Varno plačilo" },
 ];
 
 export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
@@ -27,41 +28,50 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
   return (
     <>
-      <div className="card-premium rounded-3xl p-6 md:p-8">
+      <div className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-8">
         {discount > 0 && (
           <Badge variant="sale" className="mb-4">
             Prihranite {discount}%
           </Badge>
         )}
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-brand-900 md:text-4xl">
+        <h1 className="text-3xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)] md:text-4xl">
           {product.name}
         </h1>
 
         {product.ratingCount > 0 && (
           <div className="mt-3 flex items-center gap-2">
-            <span className="flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700">
-              <span className="text-accent-warm">★</span>
+            <span className="flex items-center gap-1 rounded-[20px] bg-[var(--color-accent)]/10 px-3 py-1 text-sm font-semibold text-[var(--color-accent)]">
+              <InlineIcon name="star" size={13} filled />
               {product.averageRating.toFixed(1)}
             </span>
-            <span className="text-sm text-brand-400">
+            <span className="text-sm text-[var(--color-text-secondary)]">
               ({product.ratingCount}{" "}
               {product.ratingCount === 1 ? "mnenje" : "mnenj"})
             </span>
           </div>
         )}
 
-        <div className="mt-6 border-y border-brand-100 py-5">
+        <div className="mt-6 border-y border-[var(--color-border)] py-5">
           <PriceDisplay
             price={product.price}
             regularPrice={product.regularPrice}
             onSale={product.onSale}
             size="lg"
           />
+          {product.inStock && (
+            <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[var(--color-accent)]">
+              <span className="relative flex h-2 w-2" aria-hidden>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-accent)] opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-accent)]" />
+              </span>
+              Na zalogi – pošljemo v 1–2 delovnih dneh
+            </p>
+          )}
         </div>
 
         <div
-          className="mt-5 text-brand-600 leading-relaxed"
+          className="mt-5 leading-[1.7] text-[var(--color-text-secondary)]"
           dangerouslySetInnerHTML={{ __html: product.shortDescription }}
         />
 
@@ -70,11 +80,14 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             {product.benefits.map((benefit) => (
               <li
                 key={benefit}
-                className="flex items-start gap-2 rounded-xl bg-brand-50/80 px-3 py-2 text-sm text-brand-700"
+                className="flex items-start gap-2 rounded-xl bg-[var(--color-background-subtle)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
               >
-                <span className="text-brand-500" aria-hidden>
-                  ✓
-                </span>
+                <InlineIcon
+                  name="check"
+                  size={15}
+                  strokeWidth={2.25}
+                  className="mt-0.5 text-[var(--color-accent)]"
+                />
                 {benefit}
               </li>
             ))}
@@ -93,7 +106,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         </div>
 
         {!product.inStock && (
-          <p className="mt-3 text-center text-sm text-red-600">
+          <p className="mt-3 text-center text-sm text-[var(--color-warning)]">
             Izdelek trenutno ni na zalogi.
           </p>
         )}
@@ -102,23 +115,38 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           {trustItems.map((item) => (
             <div
               key={item.text}
-              className="flex flex-col items-center rounded-xl bg-brand-50/50 px-2 py-3 text-center"
+              className="flex flex-col items-center rounded-xl bg-[var(--color-background-subtle)] px-2 py-3 text-center"
             >
-              <span className="text-lg" aria-hidden>
-                {item.icon}
-              </span>
-              <span className="mt-1 text-[10px] font-medium leading-tight text-brand-500 sm:text-xs">
+              <InlineIcon
+                name={item.icon}
+                size={18}
+                className="text-[var(--color-accent)]"
+              />
+              <span className="mt-1.5 text-[10px] font-medium leading-tight text-[var(--color-text-secondary)] sm:text-xs">
                 {item.text}
               </span>
             </div>
           ))}
         </div>
+
+        <div className="mt-4 flex items-start gap-3 rounded-[16px] border-[0.5px] border-[var(--color-accent)]/25 bg-[var(--color-accent)]/5 p-4">
+          <InlineIcon
+            name="shield"
+            size={20}
+            className="mt-0.5 text-[var(--color-accent)]"
+          />
+          <p className="text-sm leading-[1.6] text-[var(--color-text-primary)]">
+            <strong className="font-semibold">14-dnevna garancija zadovoljstva.</strong>{" "}
+            Če izdelek ne izpolni pričakovanj, ga vrnete in dobite denar nazaj
+            – brez vprašanj.
+          </p>
+        </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-brand-100 bg-white/95 p-4 backdrop-blur-lg lg:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--color-border)] bg-white/95 p-4 backdrop-blur-lg lg:hidden">
         <div className="flex items-center gap-3">
           <div className="shrink-0">
-            <p className="font-display text-lg font-bold text-brand-900">
+            <p className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
               {product.price.toFixed(2)} €
             </p>
           </div>

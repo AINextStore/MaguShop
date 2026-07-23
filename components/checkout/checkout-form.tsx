@@ -632,9 +632,45 @@ export function CheckoutForm() {
               <dd>{formatPrice(totals.total)}</dd>
             </div>
           </dl>
+
+          <ul className="mt-6 space-y-2.5 rounded-[16px] bg-[var(--color-background-subtle)] p-4 text-xs text-[var(--color-text-secondary)]">
+            <li className="flex items-center gap-2">
+              <TrustCheck />
+              Šifrirano in varno oddajanje naročila
+            </li>
+            <li className="flex items-center gap-2">
+              <TrustCheck />
+              14-dnevna garancija vračila denarja
+            </li>
+            <li className="flex items-center gap-2">
+              <TrustCheck />
+              Pošljemo v 1–2 delovnih dneh
+            </li>
+          </ul>
         </div>
       </div>
     </div>
+  );
+}
+
+function TrustCheck() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="shrink-0 text-[var(--color-accent)]"
+      aria-hidden
+    >
+      <path
+        d="M5 13l4 4L19 7"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

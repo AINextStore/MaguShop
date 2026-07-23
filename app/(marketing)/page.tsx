@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BenefitsGrid } from "@/components/marketing/benefits-grid";
 import { BodyMap } from "@/components/marketing/body-map";
+import { BrandStory } from "@/components/marketing/brand-story";
 import { CTABanner } from "@/components/marketing/cta-banner";
 import { FAQ } from "@/components/marketing/faq";
 import { Hero } from "@/components/marketing/hero";
@@ -31,13 +32,13 @@ export default async function HomePage() {
       <SocialProofBar />
       <BodyMap />
       <ProblemSolution />
-      <BenefitsGrid />
+      <BrandStory />
 
       <Section variant="muted">
         <SectionHeader
           label="Izdelki"
-          title="Naši izdelki"
-          description="Premium rešitve za lajšanje bolečin – skrbno izbrane za kakovost in učinkovitost."
+          title="Izbrano z razlogom"
+          description="Vsak izdelek v naši trgovini je prestal test vsakdana – najprej pri nas, nato pri tisočih kupcev."
         />
         <div className="mt-12">
           <ProductGrid products={products} size="compact" />
@@ -52,6 +53,7 @@ export default async function HomePage() {
         </div>
       </Section>
 
+      <BenefitsGrid />
       <Testimonials />
       <TrustBadges />
       <FAQ />

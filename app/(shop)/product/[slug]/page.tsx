@@ -92,7 +92,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <Breadcrumbs items={breadcrumbs} className="mb-8" />
 
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="card-premium overflow-hidden rounded-3xl p-2">
+          <div className="overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-2 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
             <ProductGallery images={product.images} productName={product.name} />
           </div>
 
@@ -100,8 +100,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         {product.description && (
-          <div className="card-premium mt-16 rounded-3xl p-6 md:p-10">
-            <h2 className="font-display text-2xl font-bold text-brand-900">
+          <div className="mt-16 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-10">
+            <h2 className="text-2xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
               Podrobnosti izdelka
             </h2>
             <div
@@ -114,12 +114,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {related.length > 0 && (
           <section className="mt-16">
             <div className="flex items-end justify-between">
-              <h2 className="font-display text-2xl font-bold text-brand-900">
+              <h2 className="text-2xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
                 Morda vam bo všeč tudi
               </h2>
               <Link
                 href="/trgovina/"
-                className="text-sm font-medium text-brand-600 hover:text-brand-800"
+                className="text-sm font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
               >
                 Vsi izdelki →
               </Link>

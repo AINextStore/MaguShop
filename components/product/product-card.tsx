@@ -98,12 +98,23 @@ export function ProductCard({
           </h3>
         </Link>
 
-        {product.ratingCount > 0 && (
-          <p className="mt-2 text-xs font-medium text-[var(--color-text-secondary)]">
-            ★ {product.averageRating.toFixed(1)}
-            <span className="ml-1 font-normal">({product.ratingCount})</span>
-          </p>
-        )}
+        <div className="mt-2 flex items-center gap-3 text-xs font-medium text-[var(--color-text-secondary)]">
+          {product.ratingCount > 0 && (
+            <span>
+              ★ {product.averageRating.toFixed(1)}
+              <span className="ml-1 font-normal">({product.ratingCount})</span>
+            </span>
+          )}
+          {product.inStock && (
+            <span className="flex items-center gap-1.5 text-[var(--color-accent)]">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]"
+                aria-hidden
+              />
+              Na zalogi
+            </span>
+          )}
+        </div>
 
         <div className="mt-auto flex flex-col gap-3 pt-4">
           <PriceDisplay

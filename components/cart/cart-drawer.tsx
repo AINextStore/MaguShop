@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { Button } from "@/components/ui/button";
+import { InlineIcon } from "@/components/ui/inline-icons";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
@@ -39,7 +40,7 @@ export function CartDrawer() {
     <>
       <div
         className={cn(
-          "fixed inset-0 z-[60] bg-brand-900/40 backdrop-blur-sm transition-opacity duration-300",
+          "fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm transition-opacity duration-300",
           isCartOpen ? "opacity-100" : "pointer-events-none invisible opacity-0",
         )}
         onClick={closeCart}
@@ -48,7 +49,7 @@ export function CartDrawer() {
 
       <aside
         className={cn(
-          "fixed right-0 top-0 z-[70] flex h-full w-[min(100vw,420px)] flex-col bg-white/98 shadow-2xl backdrop-blur-xl transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "fixed right-0 top-0 z-[70] flex h-full w-[min(100vw,420px)] flex-col bg-white shadow-2xl transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]",
           isCartOpen ? "visible translate-x-0" : "invisible translate-x-full",
         )}
         aria-label="Košarica"
@@ -58,52 +59,51 @@ export function CartDrawer() {
         inert={!isCartOpen ? true : undefined}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-brand-100 px-6 py-5">
+        <div className="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-5">
           <div>
-            <h2 className="font-display text-xl font-bold tracking-tight text-brand-900">
+            <h2 className="text-xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
               Vaša košarica
             </h2>
-            <p className="text-sm text-brand-500">
-              {cart.itemCount}{" "}
-              {cart.itemCount === 1 ? "izdelek" : "izdelkov"}
+            <p className="text-sm text-[var(--color-text-secondary)]">
+              {cart.itemCount} {cart.itemCount === 1 ? "izdelek" : "izdelkov"}
             </p>
           </div>
           <button
             type="button"
             onClick={closeCart}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors hover:bg-brand-100"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-background-subtle)] text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border)]"
             aria-label="Zapri košarico"
           >
             <CloseIcon />
           </button>
         </div>
 
-        {/* Free shipping bar */}
+        {/* Free shipping progress */}
         {cart.items.length > 0 && (
-          <div className="border-b border-brand-50 bg-brand-50/50 px-6 py-4">
+          <div className="border-b border-[var(--color-border)] bg-[var(--color-background-subtle)] px-6 py-4">
             {justAdded && (
-              <div className="mb-3 flex items-center gap-2 rounded-xl bg-brand-700 px-3 py-2 text-sm font-medium text-white animate-scale-in">
-                <CheckIcon />
+              <div className="mb-3 flex items-center gap-2 rounded-xl bg-[var(--color-accent)] px-3 py-2 text-sm font-medium text-white animate-scale-in">
+                <InlineIcon name="check" size={16} strokeWidth={2.5} />
                 Izdelek dodan v košarico
               </div>
             )}
             {hasFreeShipping ? (
-              <p className="flex items-center gap-2 text-sm font-medium text-brand-700">
-                <CheckIcon />
+              <p className="flex items-center gap-2 text-sm font-semibold text-[var(--color-accent)]">
+                <InlineIcon name="check" size={16} strokeWidth={2.5} />
                 Brezplačna dostava omogočena!
               </p>
             ) : (
               <>
-                <p className="text-sm text-brand-600">
+                <p className="text-sm text-[var(--color-text-secondary)]">
                   Še{" "}
-                  <span className="font-semibold text-brand-800">
+                  <span className="font-bold text-[var(--color-text-primary)]">
                     {formatPrice(remaining)}
                   </span>{" "}
                   do brezplačne dostave
                 </p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-100">
+                <div className="mt-2 h-2 overflow-hidden rounded-[20px] bg-[var(--color-border)]">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-brand-500 to-accent transition-all duration-500"
+                    className="h-full rounded-[20px] bg-[var(--color-accent)] transition-all duration-500"
                     style={{ width: `${shippingProgress}%` }}
                   />
                 </div>
@@ -116,13 +116,13 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {cart.items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-brand-50 text-3xl">
-                🛒
+              <div className="flex h-20 w-20 items-center justify-center rounded-[18px] bg-[var(--color-background-subtle)] text-[var(--color-text-secondary)]">
+                <InlineIcon name="package" size={32} />
               </div>
-              <p className="mt-4 font-display text-lg font-semibold text-brand-900">
+              <p className="mt-4 text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
                 Košarica je prazna
               </p>
-              <p className="mt-2 text-sm text-brand-500">
+              <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
                 Dodajte izdelek in začnite z nakupovanjem
               </p>
               <Link href="/trgovina/" onClick={closeCart}>
@@ -136,9 +136,9 @@ export function CartDrawer() {
               {cart.items.map((item) => (
                 <li
                   key={item.key}
-                  className="flex gap-4 rounded-2xl border border-brand-100/80 bg-brand-50/40 p-3 transition-colors hover:bg-brand-50/70"
+                  className="flex gap-4 rounded-[16px] border-[0.5px] border-[var(--color-border)] bg-white p-3 transition-colors hover:bg-[var(--color-background-subtle)]"
                 >
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--color-background-subtle)]">
                     {item.image ? (
                       <Image
                         src={item.image}
@@ -148,8 +148,8 @@ export function CartDrawer() {
                         sizes="80px"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-2xl">
-                        📦
+                      <div className="flex h-full items-center justify-center text-[var(--color-text-secondary)]">
+                        <InlineIcon name="package" size={24} />
                       </div>
                     )}
                   </div>
@@ -157,23 +157,20 @@ export function CartDrawer() {
                     <Link
                       href={`/product/${item.slug}/`}
                       onClick={closeCart}
-                      className="truncate font-medium text-brand-900 hover:text-brand-600"
+                      className="truncate text-sm font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-accent)]"
                     >
                       {item.name}
                     </Link>
-                    <p className="mt-0.5 text-sm font-semibold text-brand-700">
+                    <p className="mt-0.5 text-sm font-bold text-[var(--color-accent)]">
                       {formatPrice(item.price)}
                     </p>
                     <div className="mt-auto flex items-center justify-between pt-2">
-                      <div className="flex items-center rounded-lg border border-brand-200 bg-white">
+                      <div className="flex items-center rounded-lg border border-[var(--color-border)] bg-white">
                         <button
                           type="button"
-                          className="flex h-8 w-8 items-center justify-center text-brand-600 hover:bg-brand-50"
+                          className="flex h-8 w-8 items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-background-subtle)]"
                           onClick={() =>
-                            updateItem(
-                              item.key,
-                              Math.max(1, item.quantity - 1),
-                            )
+                            updateItem(item.key, Math.max(1, item.quantity - 1))
                           }
                           aria-label="Zmanjšaj"
                         >
@@ -184,10 +181,8 @@ export function CartDrawer() {
                         </span>
                         <button
                           type="button"
-                          className="flex h-8 w-8 items-center justify-center text-brand-600 hover:bg-brand-50"
-                          onClick={() =>
-                            updateItem(item.key, item.quantity + 1)
-                          }
+                          className="flex h-8 w-8 items-center justify-center text-[var(--color-text-secondary)] hover:bg-[var(--color-background-subtle)]"
+                          onClick={() => updateItem(item.key, item.quantity + 1)}
                           aria-label="Povečaj"
                         >
                           +
@@ -195,7 +190,7 @@ export function CartDrawer() {
                       </div>
                       <button
                         type="button"
-                        className="text-xs font-medium text-brand-400 hover:text-red-500"
+                        className="text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-warning)]"
                         onClick={() => removeItem(item.key)}
                       >
                         Odstrani
@@ -210,23 +205,25 @@ export function CartDrawer() {
 
         {/* Footer */}
         {cart.items.length > 0 && (
-          <div className="border-t border-brand-100 bg-white p-6">
+          <div className="border-t border-[var(--color-border)] bg-white p-6">
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-brand-500">
+              <div className="flex justify-between text-[var(--color-text-secondary)]">
                 <span>Vmesna vsota</span>
                 <span>{formatPrice(cart.subtotal)}</span>
               </div>
-              <div className="flex justify-between text-brand-500">
+              <div className="flex justify-between text-[var(--color-text-secondary)]">
                 <span>Dostava</span>
                 <span>
                   {hasFreeShipping ? (
-                    <span className="font-medium text-brand-600">Brezplačno</span>
+                    <span className="font-semibold text-[var(--color-accent)]">
+                      Brezplačno
+                    </span>
                   ) : (
                     "Izračunano na blagajni"
                   )}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-brand-100 pt-3 font-display text-lg font-bold text-brand-900">
+              <div className="flex justify-between border-t border-[var(--color-border)] pt-3 text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
                 <span>Skupaj</span>
                 <span>{formatPrice(cart.total)}</span>
               </div>
@@ -240,10 +237,25 @@ export function CartDrawer() {
             <button
               type="button"
               onClick={closeCart}
-              className="mt-3 w-full text-center text-sm font-medium text-brand-500 hover:text-brand-700"
+              className="mt-3 w-full text-center text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             >
               Nadaljuj z nakupovanjem
             </button>
+
+            <div className="mt-4 flex items-center justify-center gap-5 border-t border-[var(--color-border)] pt-4 text-[11px] font-medium text-[var(--color-text-secondary)]">
+              <span className="flex items-center gap-1.5">
+                <InlineIcon name="lock" size={13} />
+                Varno plačilo
+              </span>
+              <span className="flex items-center gap-1.5">
+                <InlineIcon name="return" size={13} />
+                14-dnevno vračilo
+              </span>
+              <span className="flex items-center gap-1.5">
+                <InlineIcon name="truck" size={13} />
+                1–2 dni
+              </span>
+            </div>
           </div>
         )}
       </aside>
@@ -254,15 +266,12 @@ export function CartDrawer() {
 function CloseIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden>
-      <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M6 6l12 12M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

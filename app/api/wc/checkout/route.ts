@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 
   const totals = calculateOrderTotals(
     cart.subtotal,
-    checkout.shippingMethod,
+    checkout.shippingMethod ?? checkout.shippingRateId,
     checkout.payment,
   );
 
