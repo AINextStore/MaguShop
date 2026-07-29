@@ -6,12 +6,15 @@ import { PriceDisplay } from "@/components/product/price-display";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { Badge } from "@/components/ui/badge";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
+import type { MaguProductStoryContent } from "@/config/magu-story";
 import type { Product } from "@/lib/woocommerce/types";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import { useState } from "react";
 
 interface ProductPurchasePanelProps {
   product: Product;
+  /** MAGU line story – upgrades hero title, subtitle and social proof */
+  maguStory?: MaguProductStoryContent | null;
 }
 
 const trustItems: Array<{ icon: InlineIconName; text: string }> = [
@@ -20,25 +23,43 @@ const trustItems: Array<{ icon: InlineIconName; text: string }> = [
   { icon: "lock", text: "Varno plačilo" },
 ];
 
-export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
+export function ProductPurchasePanel({
+  product,
+  maguStory,
+}: ProductPurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
 
   const discount = product.onSale
     ? calcDiscountPercent(product.regularPrice, product.price)
     : 0;
 
+  const title = maguStory?.displayName ?? product.name;
+  const subtitle = maguStory?.subtitle;
+
   return (
     <>
       <div className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-8">
-        {discount > 0 && (
-          <Badge variant="sale" className="mb-4">
-            Prihranite {discount}%
-          </Badge>
-        )}
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {discount > 0 && (
+            <Badge variant="sale">Prihranite {discount}%</Badge>
+          )}
+          {maguStory && (
+            <span className="inline-flex items-center gap-1.5 rounded-[20px] bg-[var(--color-accent)]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-accent)]">
+              <InlineIcon name="heart" size={12} />
+              {maguStory.socialProofLabel}
+            </span>
+          )}
+        </div>
 
         <h1 className="text-3xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)] md:text-4xl">
-          {product.name}
+          {title}
         </h1>
+
+        {subtitle ? (
+          <p className="mt-3 text-base leading-[1.7] text-[var(--color-text-secondary)]">
+            {subtitle}
+          </p>
+        ) : null}
 
         {product.ratingCount > 0 && (
           <div className="mt-3 flex items-center gap-2">
@@ -74,12 +95,14 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           )}
         </div>
 
-        <div
-          className="mt-5 leading-[1.7] text-[var(--color-text-secondary)]"
-          dangerouslySetInnerHTML={{ __html: product.shortDescription }}
-        />
+        {!maguStory && (
+          <div
+            className="mt-5 leading-[1.7] text-[var(--color-text-secondary)]"
+            dangerouslySetInnerHTML={{ __html: product.shortDescription }}
+          />
+        )}
 
-        {product.benefits && product.benefits.length > 0 && (
+        {!maguStory && product.benefits && product.benefits.length > 0 && (
           <ul className="mt-6 grid gap-2 sm:grid-cols-2">
             {product.benefits.map((benefit) => (
               <li
@@ -102,7 +125,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           <QuantitySelector value={quantity} onChange={setQuantity} />
           <AddToCartButton
             productId={product.id}
-            productName={product.name}
+            productName={title}
             quantity={quantity}
             disabled={!product.inStock}
             className="sm:flex-1"
@@ -140,7 +163,9 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
             className="mt-0.5 text-[var(--color-accent)]"
           />
           <p className="text-sm leading-[1.6] text-[var(--color-text-primary)]">
-            <strong className="font-semibold">14-dnevna garancija zadovoljstva.</strong>{" "}
+            <strong className="font-semibold">
+              14-dnevna garancija zadovoljstva.
+            </strong>{" "}
             Če izdelek ne izpolni pričakovanj, ga vrnete in dobite denar nazaj
             – brez vprašanj.
           </p>
@@ -156,7 +181,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           </div>
           <AddToCartButton
             productId={product.id}
-            productName={product.name}
+            productName={title}
             quantity={quantity}
             disabled={!product.inStock}
             size="md"

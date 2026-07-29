@@ -2,9 +2,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { MaguProductStory } from "@/components/product/magu-product-story";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
+import { ProductGrid } from "@/components/product/product-grid";
+import { RecentlyViewed } from "@/components/product/recently-viewed";
 import { Container } from "@/components/ui/container";
+import { getMaguStory } from "@/config/magu-story";
 import { siteConfig } from "@/config/site";
 import { buildProductMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/schema";
@@ -13,8 +17,6 @@ import {
   getProductSlugs,
   getProducts,
 } from "@/lib/woocommerce/products";
-import { ProductGrid } from "@/components/product/product-grid";
-import { RecentlyViewed } from "@/components/product/recently-viewed";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -34,9 +36,11 @@ export async function generateMetadata({
   const product = await getProductBySlug(slug);
   if (!product) return {};
 
+  const maguStory = getMaguStory(slug);
+
   return buildProductMetadata(
-    product.name,
-    product.shortDescription,
+    maguStory?.displayName ?? product.name,
+    maguStory?.subtitle ?? product.shortDescription,
     product.slug,
     product.images[0]?.src,
   );
@@ -50,6 +54,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const maguStory = getMaguStory(slug);
   const allProducts = await getProducts();
   const related = allProducts.filter((p) => p.id !== product.id);
 
@@ -64,7 +69,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           },
         ]
       : []),
-    { label: product.name },
+    { label: maguStory?.displayName ?? product.name },
   ];
 
   const breadcrumbSchema = breadcrumbJsonLd(
@@ -92,24 +97,33 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
         <Breadcrumbs items={breadcrumbs} className="mb-8" />
 
+        {/* 1. HERO */}
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-2 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-            <ProductGallery images={product.images} productName={product.name} />
-          </div>
-
-          <ProductPurchasePanel product={product} />
-        </div>
-
-        {product.description && (
-          <div className="mt-16 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-10">
-            <h2 className="text-2xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-              Podrobnosti izdelka
-            </h2>
-            <div
-              className="prose-product mt-6 max-w-3xl"
-              dangerouslySetInnerHTML={{ __html: product.description }}
+            <ProductGallery
+              images={product.images}
+              productName={maguStory?.displayName ?? product.name}
             />
           </div>
+
+          <ProductPurchasePanel product={product} maguStory={maguStory} />
+        </div>
+
+        {/* 2–10. MAGU story sections (or plain WC description) */}
+        {maguStory ? (
+          <MaguProductStory story={maguStory} productPrice={product.price} />
+        ) : (
+          product.description && (
+            <div className="mt-16 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-10">
+              <h2 className="text-2xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
+                Podrobnosti izdelka
+              </h2>
+              <div
+                className="prose-product mt-6 max-w-3xl"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+              />
+            </div>
+          )
         )}
 
         {related.length > 0 && (
@@ -126,7 +140,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </Link>
             </div>
             <div className="mt-8">
-              <ProductGrid products={related} size="compact" className="sm:grid-cols-2" />
+              <ProductGrid
+                products={related}
+                size="compact"
+                className="sm:grid-cols-2"
+              />
             </div>
           </section>
         )}
@@ -134,7 +152,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <RecentlyViewed
           current={{
             id: product.id,
-            name: product.name,
+            name: maguStory?.displayName ?? product.name,
             slug: product.slug,
             price: product.price,
             image: product.images[0]?.src ?? "",
