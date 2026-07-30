@@ -1,12 +1,14 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { SHIPPING_METHODS } from "@/config/shipping";
-import { calculateOrderTotals } from "@/lib/commerce/shipping";
+import { PAYMENT_METHODS } from "@/config/shipping";
+import { calculateOrderTotals, getPaymentSurcharge } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
+import { createRestOrder } from "@/lib/woocommerce/rest-orders";
 import type { CheckoutRequest } from "@/lib/woocommerce/types";
 import {
   CART_COOKIE,
   emptyCart,
+  extractShippingRates,
   fetchStoreShippingRates,
   parseLocalCart,
   pickShippingRate,
@@ -24,24 +26,13 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     "postcode",
     "city",
     "payment",
+    "shippingRateId",
   ] as const;
 
   for (const field of required) {
     if (!body[field]?.trim()) {
       return `Manjka obvezen podatek: ${field}`;
     }
-  }
-
-  if (!body.shippingRateId && !body.shippingMethod) {
-    return "Izberite način dostave";
-  }
-
-  if (
-    !body.shippingRateId &&
-    body.shippingMethod &&
-    !SHIPPING_METHODS.some((method) => method.id === body.shippingMethod)
-  ) {
-    return "Neveljaven način dostave";
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? "")) {
@@ -81,6 +72,13 @@ function buildStripePaymentData(checkout: CheckoutRequest) {
   ];
 }
 
+function paymentTitle(paymentId: string) {
+  return (
+    PAYMENT_METHODS.find((m) => m.wcId === paymentId)?.label ??
+    paymentId.replace(/_/g, " ")
+  );
+}
+
 export async function POST(request: Request) {
   const body = (await request.json()) as Partial<CheckoutRequest>;
   const validationError = validateCheckout(body);
@@ -96,14 +94,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Košarica je prazna" }, { status: 400 });
   }
 
-  const shippingKey = checkout.shippingMethod ?? checkout.shippingRateId;
-  const totals = calculateOrderTotals(
-    cart.subtotal,
-    shippingKey,
-    checkout.payment,
-  );
-
   if (!isWooCommerceConfigured()) {
+    const totals = calculateOrderTotals(
+      cart.subtotal,
+      checkout.shippingRateId,
+      checkout.payment,
+    );
     const orderId = generateOrderNumber();
     const response = NextResponse.json({
       orderId,
@@ -132,31 +128,49 @@ export async function POST(request: Request) {
       checkout,
     );
 
-    // Map local ids (posta/gls) or real WC rate ids to a package rate.
     const shippingRate = pickShippingRate(
       storeCart,
-      checkout.shippingMethod ?? checkout.shippingRateId,
-      checkout.shippingRateId &&
-        !SHIPPING_METHODS.some((m) => m.id === checkout.shippingRateId)
-        ? checkout.shippingRateId
-        : undefined,
+      undefined,
+      checkout.shippingRateId,
     );
 
     if (!shippingRate) {
+      const available = extractShippingRates(storeCart)
+        .map((r) => r.name)
+        .join(", ");
       return NextResponse.json(
         {
-          error:
-            "Izbrani način dostave ni na voljo. Preverite nastavitve dostave v WooCommerce.",
+          error: available
+            ? `Izbrani način dostave ni na voljo. Na voljo: ${available}`
+            : "Ni možnosti dostave. Preverite cone dostave v WooCommerce.",
         },
         { status: 400 },
       );
     }
+
+    const rates = extractShippingRates(storeCart);
+    const selectedRateMeta = rates.find((r) => r.rateId === shippingRate.rateId);
 
     ({ cart: storeCart, session } = await selectStoreShippingRate(
       session,
       shippingRate.packageId,
       shippingRate.rateId,
     ));
+
+    const shippingPrice =
+      selectedRateMeta?.price ??
+      (storeCart.totals.total_shipping
+        ? parseInt(storeCart.totals.total_shipping, 10) / 100
+        : 0);
+
+    const paymentSurcharge = getPaymentSurcharge(checkout.payment);
+    const totals = {
+      subtotal: cart.subtotal,
+      shipping: shippingPrice,
+      paymentSurcharge,
+      total: cart.subtotal + shippingPrice + paymentSurcharge,
+      hasFreeShipping: shippingPrice <= 0,
+    };
 
     const isStripe =
       checkout.payment === "stripe" ||
@@ -165,48 +179,80 @@ export async function POST(request: Request) {
 
     const paymentData = isStripe ? buildStripePaymentData(checkout) : [];
 
-    const { data } = await processStoreCheckout(
-      session,
-      checkout,
-      checkout.payment,
-      paymentData,
-    );
-    const orderId = data.order_id
-      ? String(data.order_id)
-      : generateOrderNumber();
-    const redirectUrl =
-      data.payment_result?.redirect_url ??
-      `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`;
+    try {
+      const { data } = await processStoreCheckout(
+        session,
+        checkout,
+        checkout.payment,
+        paymentData,
+      );
+      const orderId = data.order_id
+        ? String(data.order_id)
+        : generateOrderNumber();
+      const redirectUrl =
+        data.payment_result?.redirect_url ??
+        `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`;
 
-    const response = NextResponse.json({
-      orderId,
-      redirectUrl,
-      totals,
-    });
-    response.cookies.set(CART_COOKIE, JSON.stringify(emptyCart()), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 0,
-    });
-    return response;
+      const response = NextResponse.json({
+        orderId,
+        redirectUrl,
+        totals,
+      });
+      response.cookies.set(CART_COOKIE, JSON.stringify(emptyCart()), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+      });
+      return response;
+    } catch (storeError) {
+      const message =
+        storeError instanceof Error ? storeError.message : "Checkout failed";
+
+      // COD is enabled in admin but Store API often blocks it by shipping rules.
+      // Fall back to REST order creation so customers can still pay on delivery.
+      const isCod = checkout.payment === "cod";
+      const paymentBlocked =
+        /payment_method|payment gateway|način plačila|not available/i.test(
+          message,
+        );
+
+      if (isCod && paymentBlocked) {
+        const order = await createRestOrder({
+          cart,
+          checkout,
+          shipping: {
+            rateId: shippingRate.rateId,
+            name: selectedRateMeta?.name ?? "Dostava",
+            price: shippingPrice,
+          },
+          paymentMethod: "cod",
+          paymentTitle: paymentTitle("cod"),
+        });
+
+        const orderId = String(order.id);
+        const response = NextResponse.json({
+          orderId,
+          redirectUrl: `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`,
+          totals,
+          via: "rest-cod-fallback",
+        });
+        response.cookies.set(CART_COOKIE, JSON.stringify(emptyCart()), {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: 0,
+        });
+        return response;
+      }
+
+      throw storeError;
+    }
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Checkout failed";
-
-    if (/payment_method|payment gateway|način plačila/i.test(message)) {
-      return NextResponse.json(
-        {
-          error:
-            checkout.payment === "cod"
-              ? "Plačilo po povzetju trenutno ni na voljo. Izberite kartico ali drug način plačila."
-              : message,
-        },
-        { status: 400 },
-      );
-    }
-
     return NextResponse.json({ error: message }, { status: 502 });
   }
 }

@@ -82,20 +82,23 @@ export function CheckoutForm() {
     };
   }, [cart.subtotal, payment, selectedPayment, selectedRate]);
 
-  // Load all shipping + payment options immediately (no address calculation).
+  // Load real WooCommerce shipping + payment options immediately.
   useEffect(() => {
     let cancelled = false;
 
-    async function loadOptions() {
+    async function loadOptions(shippingRateIdNext?: string) {
       setOptionsLoading(true);
       try {
-        const res = await fetch("/api/wc/checkout-options/", {
-          cache: "no-store",
-        });
+        const url = shippingRateIdNext
+          ? `/api/wc/checkout-options/?shippingRateId=${encodeURIComponent(shippingRateIdNext)}`
+          : "/api/wc/checkout-options/";
+        const res = await fetch(url, { cache: "no-store" });
         const data = (await res.json()) as {
           rates?: ShippingRateOption[];
           paymentMethods?: PaymentMethodOption[];
+          selectedShippingRateId?: string | null;
           error?: string;
+          warning?: string;
         };
         if (!res.ok) {
           throw new Error(data.error ?? "Možnosti naročila niso na voljo.");
@@ -106,13 +109,25 @@ export function CheckoutForm() {
         const methods = data.paymentMethods ?? [];
         setShippingRates(rates);
         setPaymentMethods(methods);
-        setShippingRateId((current) => current || rates[0]?.rateId || "");
+
+        const nextRate =
+          (shippingRateIdNext &&
+            rates.some((r) => r.rateId === shippingRateIdNext) &&
+            shippingRateIdNext) ||
+          data.selectedShippingRateId ||
+          rates[0]?.rateId ||
+          "";
+        setShippingRateId(nextRate);
+
         setPayment((current) => {
           if (current && methods.some((m) => m.id === current)) return current;
-          // Prefer COD if enabled, otherwise first method.
           const cod = methods.find((m) => m.id === "cod");
           return cod?.id ?? methods[0]?.id ?? "";
         });
+
+        if (data.warning) {
+          setErrorMessage(data.warning);
+        }
       } catch (error) {
         if (!cancelled) {
           setErrorMessage(
@@ -131,6 +146,47 @@ export function CheckoutForm() {
       cancelled = true;
     };
   }, [cart.subtotal]);
+
+  async function selectShipping(rateId: string) {
+    setShippingRateId(rateId);
+    setOptionsLoading(true);
+    setErrorMessage("");
+    try {
+      const res = await fetch("/api/wc/checkout-options/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...formData,
+          shippingRateId: rateId,
+        }),
+      });
+      const data = (await res.json()) as {
+        rates?: ShippingRateOption[];
+        paymentMethods?: PaymentMethodOption[];
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(data.error ?? "Napaka pri posodobitvi dostave.");
+      }
+      if (data.rates?.length) setShippingRates(data.rates);
+      if (data.paymentMethods) {
+        setPaymentMethods(data.paymentMethods);
+        setPayment((current) => {
+          if (current && data.paymentMethods!.some((m) => m.id === current)) {
+            return current;
+          }
+          const cod = data.paymentMethods!.find((m) => m.id === "cod");
+          return cod?.id ?? data.paymentMethods![0]?.id ?? "";
+        });
+      }
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Napaka pri posodobitvi dostave.",
+      );
+    } finally {
+      setOptionsLoading(false);
+    }
+  }
 
   function updateField(name: keyof FormData, value: string) {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -191,7 +247,7 @@ export function CheckoutForm() {
         paymentMethods={paymentMethods}
         optionsLoading={optionsLoading}
         shippingRateId={shippingRateId}
-        setShippingRateId={setShippingRateId}
+        selectShipping={selectShipping}
         payment={payment}
         setPayment={setPayment}
         selectedRate={selectedRate}
@@ -216,7 +272,7 @@ function CheckoutFormInner({
   paymentMethods,
   optionsLoading,
   shippingRateId,
-  setShippingRateId,
+  selectShipping,
   payment,
   setPayment,
   selectedRate,
@@ -236,7 +292,7 @@ function CheckoutFormInner({
   paymentMethods: PaymentMethodOption[];
   optionsLoading: boolean;
   shippingRateId: string;
-  setShippingRateId: (id: string) => void;
+  selectShipping: (id: string) => void;
   payment: string;
   setPayment: (id: string) => void;
   selectedRate?: ShippingRateOption;
@@ -289,7 +345,6 @@ function CheckoutFormInner({
         body: JSON.stringify({
           ...formData,
           shippingRateId,
-          shippingMethod: shippingRateId,
           payment,
           stripePaymentMethodId,
         }),
@@ -407,7 +462,7 @@ function CheckoutFormInner({
                     name="shipping"
                     value={rate.rateId}
                     checked={shippingRateId === rate.rateId}
-                    onChange={() => setShippingRateId(rate.rateId)}
+                    onChange={() => selectShipping(rate.rateId)}
                     className="sr-only"
                   />
                   <ShippingLogo id={rate.rateId} name={rate.name} />
