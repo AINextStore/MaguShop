@@ -129,11 +129,30 @@ async function storeApiFetch<T>(
 
   if (!res.ok) {
     const errorBody = await res.text().catch(() => "");
-    throw new Error(formatStoreApiError(res.status, errorBody));
+    throw new StoreApiError(res.status, errorBody);
   }
 
   const data = (await res.json()) as T;
   return { data, session: nextSession };
+}
+
+export class StoreApiError extends Error {
+  status: number;
+  code: string;
+  rawBody: string;
+
+  constructor(status: number, errorBody: string) {
+    super(formatStoreApiError(status, errorBody));
+    this.name = "StoreApiError";
+    this.status = status;
+    this.rawBody = errorBody;
+    try {
+      const parsed = JSON.parse(errorBody) as { code?: string };
+      this.code = parsed.code ?? "";
+    } catch {
+      this.code = "";
+    }
+  }
 }
 
 /** Turn raw Store API error bodies into readable Slovenian messages. */
@@ -160,18 +179,7 @@ export function formatStoreApiError(status: number, errorBody: string): string {
     if (code.includes("shipping")) {
       return "Težava z dostavo. Posodobite način dostave in poskusite znova.";
     }
-    if (code === "rest_invalid_param") {
-      const params = parsed.data?.params
-        ? Object.values(parsed.data.params).join(" ")
-        : "";
-      if (/mailpoet/i.test(params) || /mailpoet/i.test(message)) {
-        return "Napaka pri oddaji (MailPoet). Poskusite znova čez trenutek.";
-      }
-      return message || "Nekateri podatki naročila niso veljavni.";
-    }
-
     if (message) {
-      // Prefer WC message when it's already human-readable (often Slovenian).
       return message;
     }
   } catch {
@@ -475,6 +483,7 @@ export async function processStoreCheckout(
   session: StoreApiSession,
   address: CustomerAddress,
   paymentMethod: string,
+  paymentData: Array<{ key: string; value: string }> = [],
 ): Promise<{ data: StoreCheckoutResponse; session: StoreApiSession }> {
   const wcAddress = toWcAddress(address);
 
@@ -482,49 +491,51 @@ export async function processStoreCheckout(
     billing_address: wcAddress,
     shipping_address: wcAddress,
     payment_method: paymentMethod,
-    payment_data: [] as unknown[],
+    payment_data: paymentData,
     customer_note: "",
     create_account: false,
   };
 
-  // MailPoet (and similar) often require extensions.mailpoet.optin as boolean.
-  const withMailPoet = {
-    ...baseBody,
-    extensions: {
-      mailpoet: {
-        optin: false,
-      },
-    },
-  };
+  // MailPoet / other plugins disagree on extensions shape — try several payloads.
+  const attempts: Array<Record<string, unknown>> = [
+    { ...baseBody, extensions: { mailpoet: { optin: false } } },
+    { ...baseBody, extensions: {} },
+    baseBody,
+    { ...baseBody, extensions: { mailpoet: { optin: true } } },
+  ];
 
-  try {
-    const { data, session: nextSession } =
-      await storeApiFetch<StoreCheckoutResponse>(
-        "checkout",
-        {
-          method: "POST",
-          body: JSON.stringify(withMailPoet),
-        },
-        session,
-      );
-    return { data, session: nextSession };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-    // Retry without extensions if a plugin rejects the extensions payload.
-    if (/extensions|mailpoet|rest_invalid_param/i.test(message)) {
+  let lastError: unknown;
+
+  for (const body of attempts) {
+    try {
       const { data, session: nextSession } =
         await storeApiFetch<StoreCheckoutResponse>(
           "checkout",
           {
             method: "POST",
-            body: JSON.stringify(baseBody),
+            body: JSON.stringify(body),
           },
           session,
         );
       return { data, session: nextSession };
+    } catch (error) {
+      lastError = error;
+      const raw =
+        error instanceof StoreApiError
+          ? error.rawBody
+          : error instanceof Error
+            ? error.message
+            : "";
+      // Only continue retries for extension / MailPoet validation issues.
+      if (!/mailpoet|extensions|rest_invalid_param/i.test(raw)) {
+        throw error;
+      }
     }
-    throw error;
   }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("Checkout failed");
 }
 
 export async function buildLocalCart(

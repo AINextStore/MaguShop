@@ -119,14 +119,16 @@ export async function POST(request: Request) {
 
     let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
-    // Last resort for UI: enabled gateways from WC admin.
-    // Never include COD here — it is frequently restricted by shipping method,
-    // and showing it causes "payment gateway is not available" on submit.
+    // Always merge in enabled gateways (including COD) so the UI matches WC admin.
     if (paymentMethods.length === 0) {
+      paymentMethods = await getEnabledStorePaymentMethods();
+    } else {
       const enabled = await getEnabledStorePaymentMethods();
-      paymentMethods = enabled.filter((method) => method.id !== "cod");
-      if (paymentMethods.length === 0) {
-        paymentMethods = enabled;
+      const seen = new Set(paymentMethods.map((m) => m.id));
+      for (const method of enabled) {
+        if (!seen.has(method.id)) {
+          paymentMethods.push(method);
+        }
       }
     }
 

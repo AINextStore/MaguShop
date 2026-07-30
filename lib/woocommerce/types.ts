@@ -153,6 +153,8 @@ export interface CheckoutRequest {
   shippingMethod?: ShippingMethodId;
   shippingRateId?: string;
   payment: string;
+  /** Stripe PaymentMethod id from Elements (pm_…) */
+  stripePaymentMethodId?: string;
 }
 
 export interface Product {

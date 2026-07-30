@@ -23,7 +23,7 @@ export default function CheckoutPage() {
             Blagajna
           </h1>
           <p className="mt-2 text-[var(--color-text-secondary)]">
-            Dokončajte naročilo v 3 preprostih korakih
+            Vse na eni strani – kontakt, dostava in plačilo
           </p>
         </header>
         <CheckoutForm />

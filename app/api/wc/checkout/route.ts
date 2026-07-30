@@ -11,7 +11,6 @@ import {
   parseLocalCart,
   pickShippingRate,
   processStoreCheckout,
-  resolvePaymentMethodIds,
   selectStoreShippingRate,
 } from "@/lib/woocommerce/store-api";
 
@@ -37,7 +36,6 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     return "Izberite način dostave";
   }
 
-  // Only validate against local method IDs when no WooCommerce rate ID is provided.
   if (
     !body.shippingRateId &&
     body.shippingMethod &&
@@ -50,6 +48,15 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     return "Neveljaven e-poštni naslov";
   }
 
+  const isStripe =
+    body.payment === "stripe" ||
+    body.payment?.includes("stripe") ||
+    body.payment === "woocommerce_payments";
+
+  if (isStripe && !body.stripePaymentMethodId?.trim()) {
+    return "Vnesite podatke kartice za plačilo.";
+  }
+
   return null;
 }
 
@@ -58,6 +65,20 @@ function generateOrderNumber(): string {
   const date = now.toISOString().slice(0, 10).replace(/-/g, "");
   const suffix = Math.floor(Math.random() * 9000 + 1000);
   return `MS-${date}-${suffix}`;
+}
+
+function buildStripePaymentData(checkout: CheckoutRequest) {
+  const pm = checkout.stripePaymentMethodId ?? "";
+  return [
+    { key: "wc-stripe-payment-method", value: pm },
+    { key: "stripe_source", value: pm },
+    { key: "paymentMethod", value: pm },
+    { key: "wc-stripe-is-deferred-intent", value: "true" },
+    { key: "billing_email", value: checkout.email },
+    { key: "billing_first_name", value: checkout.firstName },
+    { key: "billing_last_name", value: checkout.lastName },
+    { key: "billing_phone", value: checkout.phone },
+  ];
 }
 
 export async function POST(request: Request) {
@@ -75,9 +96,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Košarica je prazna" }, { status: 400 });
   }
 
+  const shippingKey = checkout.shippingMethod ?? checkout.shippingRateId;
   const totals = calculateOrderTotals(
     cart.subtotal,
-    checkout.shippingMethod ?? checkout.shippingRateId,
+    shippingKey,
     checkout.payment,
   );
 
@@ -105,18 +127,27 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     }));
 
-    let { cart: storeCart, session, paymentMethodIds } =
-      await fetchStoreShippingRates(items, checkout);
+    let { cart: storeCart, session } = await fetchStoreShippingRates(
+      items,
+      checkout,
+    );
 
+    // Map local ids (posta/gls) or real WC rate ids to a package rate.
     const shippingRate = pickShippingRate(
       storeCart,
-      checkout.shippingMethod,
-      checkout.shippingRateId,
+      checkout.shippingMethod ?? checkout.shippingRateId,
+      checkout.shippingRateId &&
+        !SHIPPING_METHODS.some((m) => m.id === checkout.shippingRateId)
+        ? checkout.shippingRateId
+        : undefined,
     );
 
     if (!shippingRate) {
       return NextResponse.json(
-        { error: "Izbrani način dostave ni na voljo. Posodobite možnosti dostave." },
+        {
+          error:
+            "Izbrani način dostave ni na voljo. Preverite nastavitve dostave v WooCommerce.",
+        },
         { status: 400 },
       );
     }
@@ -127,36 +158,22 @@ export async function POST(request: Request) {
       shippingRate.rateId,
     ));
 
-    ({ paymentMethodIds, session } = await resolvePaymentMethodIds(
-      session,
-      storeCart,
-      paymentMethodIds,
-    ));
+    const isStripe =
+      checkout.payment === "stripe" ||
+      checkout.payment.includes("stripe") ||
+      checkout.payment === "woocommerce_payments";
 
-    // If Store API still doesn't expose methods, allow the chosen gateway
-    // through and let WooCommerce reject it with a clear error if invalid.
-    if (
-      paymentMethodIds.length > 0 &&
-      !paymentMethodIds.includes(checkout.payment)
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            checkout.payment === "cod"
-              ? "Plačilo po povzetju ni na voljo za izbrani način dostave. Izberite drug način plačila."
-              : "Izbrani način plačila ni na voljo za to naročilo. Izberite drug način plačila.",
-          availablePaymentMethods: paymentMethodIds,
-        },
-        { status: 400 },
-      );
-    }
+    const paymentData = isStripe ? buildStripePaymentData(checkout) : [];
 
     const { data } = await processStoreCheckout(
       session,
       checkout,
       checkout.payment,
+      paymentData,
     );
-    const orderId = data.order_id ? String(data.order_id) : generateOrderNumber();
+    const orderId = data.order_id
+      ? String(data.order_id)
+      : generateOrderNumber();
     const redirectUrl =
       data.payment_result?.redirect_url ??
       `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`;
@@ -178,13 +195,12 @@ export async function POST(request: Request) {
     const message =
       error instanceof Error ? error.message : "Checkout failed";
 
-    // Surface a clearer next step when the gateway was rejected.
-    if (/način plačila ni na voljo|payment_method|payment gateway/i.test(message)) {
+    if (/payment_method|payment gateway|način plačila/i.test(message)) {
       return NextResponse.json(
         {
           error:
             checkout.payment === "cod"
-              ? "Plačilo po povzetju ni na voljo za izbrani način dostave. Vrnite se na korak Dostava ali izberite drugo plačilo."
+              ? "Plačilo po povzetju trenutno ni na voljo. Izberite kartico ali drug način plačila."
               : message,
         },
         { status: 400 },
