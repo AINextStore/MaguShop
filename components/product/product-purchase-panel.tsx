@@ -129,6 +129,14 @@ export function ProductPurchasePanel({
             quantity={quantity}
             disabled={!product.inStock}
             className="sm:flex-1"
+            product={{
+              id: product.id,
+              name: title,
+              slug: product.slug,
+              price: product.price,
+              regularPrice: product.regularPrice,
+              image: product.images[0]?.src ?? "",
+            }}
           />
         </div>
 
@@ -186,6 +194,14 @@ export function ProductPurchasePanel({
             disabled={!product.inStock}
             size="md"
             className="flex-1"
+            product={{
+              id: product.id,
+              name: title,
+              slug: product.slug,
+              price: product.price,
+              regularPrice: product.regularPrice,
+              image: product.images[0]?.src ?? "",
+            }}
           />
         </div>
       </div>

@@ -2,10 +2,12 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   addToLocalCart,
-  buildLocalCart,
   CART_COOKIE,
   emptyCart,
   parseLocalCart,
+  removeLocalCartItem,
+  updateLocalCartItem,
+  type CartProductSnapshot,
 } from "@/lib/woocommerce/store-api";
 
 const COOKIE_OPTIONS = {
@@ -16,18 +18,9 @@ const COOKIE_OPTIONS = {
   maxAge: 60 * 60 * 24 * 30,
 };
 
-async function getLocalCart(): Promise<ReturnType<typeof parseLocalCart>> {
-  const cookieStore = await cookies();
-  const local = cookieStore.get(CART_COOKIE)?.value;
-  if (local) {
-    const parsed = parseLocalCart(local);
-    if (parsed.items.length > 0) return parsed;
-  }
-  return emptyCart();
-}
-
 export async function GET() {
-  const cart = await getLocalCart();
+  const cookieStore = await cookies();
+  const cart = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
   return NextResponse.json(cart);
 }
 
@@ -35,10 +28,16 @@ export async function POST(request: NextRequest) {
   const body = (await request.json()) as {
     productId: number;
     quantity: number;
+    product?: CartProductSnapshot;
   };
   const cookieStore = await cookies();
   const current = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
-  const cart = await addToLocalCart(current, body.productId, body.quantity ?? 1);
+  const cart = await addToLocalCart(
+    current,
+    body.productId,
+    body.quantity ?? 1,
+    body.product,
+  );
 
   const response = NextResponse.json(cart);
   response.cookies.set(CART_COOKIE, JSON.stringify(cart), COOKIE_OPTIONS);
@@ -49,16 +48,8 @@ export async function PATCH(request: NextRequest) {
   const body = (await request.json()) as { key: string; quantity: number };
   const cookieStore = await cookies();
   const current = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
+  const cart = updateLocalCartItem(current, body.key, body.quantity);
 
-  const items = current.items
-    .map((i) =>
-      i.key === body.key
-        ? { id: i.id, quantity: body.quantity }
-        : { id: i.id, quantity: i.quantity },
-    )
-    .filter((i) => i.quantity > 0);
-
-  const cart = await buildLocalCart(items);
   const response = NextResponse.json(cart);
   response.cookies.set(CART_COOKIE, JSON.stringify(cart), COOKIE_OPTIONS);
   return response;
@@ -68,12 +59,8 @@ export async function DELETE(request: NextRequest) {
   const body = (await request.json()) as { key: string };
   const cookieStore = await cookies();
   const current = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
+  const cart = removeLocalCartItem(current, body.key);
 
-  const items = current.items
-    .filter((i) => i.key !== body.key)
-    .map((i) => ({ id: i.id, quantity: i.quantity }));
-
-  const cart = await buildLocalCart(items);
   const response = NextResponse.json(cart);
   response.cookies.set(CART_COOKIE, JSON.stringify(cart), COOKIE_OPTIONS);
   return response;

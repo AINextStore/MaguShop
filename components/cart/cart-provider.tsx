@@ -6,11 +6,18 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type { Cart } from "@/lib/woocommerce/types";
-import { emptyCart } from "@/lib/woocommerce/store-api";
+import {
+  addToLocalCartFast,
+  emptyCart,
+  removeLocalCartItem,
+  updateLocalCartItem,
+  type CartProductSnapshot,
+} from "@/lib/commerce/local-cart";
 
 interface CartContextValue {
   cart: Cart;
@@ -20,7 +27,11 @@ interface CartContextValue {
   openCart: () => void;
   closeCart: () => void;
   refreshCart: () => Promise<void>;
-  addItem: (productId: number, quantity?: number) => Promise<void>;
+  addItem: (
+    productId: number,
+    quantity?: number,
+    product?: CartProductSnapshot,
+  ) => Promise<void>;
   updateItem: (key: string, quantity: number) => Promise<void>;
   removeItem: (key: string) => Promise<void>;
 }
@@ -32,6 +43,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const cartRef = useRef(cart);
+  const syncQueue = useRef(Promise.resolve());
+
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
 
   const refreshCart = useCallback(async () => {
     try {
@@ -60,50 +77,94 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
   }, [isCartOpen]);
 
-  const mutateCart = useCallback(
-    async (method: string, body?: object) => {
-      setIsLoading(true);
-      try {
-        const res = await fetch("/api/wc/cart/", {
-          method,
-          headers: { "Content-Type": "application/json" },
-          body: body ? JSON.stringify(body) : undefined,
-        });
-        if (res.ok) {
-          const data = (await res.json()) as Cart;
-          setCart(data);
-          return data;
+  /** Queue background syncs so rapid clicks stay ordered. */
+  const enqueueSync = useCallback((task: () => Promise<void>) => {
+    syncQueue.current = syncQueue.current
+      .then(task)
+      .catch(() => {
+        // Ignore — UI already optimistic; next successful sync corrects.
+      });
+    return syncQueue.current;
+  }, []);
+
+  const syncMutation = useCallback(
+    (method: string, body?: object) =>
+      enqueueSync(async () => {
+        setIsLoading(true);
+        try {
+          const res = await fetch("/api/wc/cart/", {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          if (res.ok) {
+            const data = (await res.json()) as Cart;
+            setCart(data);
+          } else {
+            await refreshCart();
+          }
+        } catch {
+          await refreshCart();
+        } finally {
+          setIsLoading(false);
         }
-      } finally {
-        setIsLoading(false);
-      }
-      return null;
-    },
-    [],
+      }),
+    [enqueueSync, refreshCart],
   );
 
   const addItem = useCallback(
-    async (productId: number, quantity = 1) => {
-      await mutateCart("POST", { productId, quantity });
+    async (
+      productId: number,
+      quantity = 1,
+      product?: CartProductSnapshot,
+    ) => {
+      // Instant UI — open drawer + badge before any network wait.
       setJustAdded(true);
       setIsCartOpen(true);
-      setTimeout(() => setJustAdded(false), 2000);
+      window.setTimeout(() => setJustAdded(false), 1800);
+
+      const snapshot =
+        product ??
+        (() => {
+          const existing = cartRef.current.items.find((i) => i.id === productId);
+          if (!existing) return undefined;
+          return {
+            id: existing.id,
+            name: existing.name,
+            slug: existing.slug,
+            price: existing.price,
+            regularPrice: existing.regularPrice,
+            image: existing.image,
+          } satisfies CartProductSnapshot;
+        })();
+
+      if (snapshot) {
+        setCart(addToLocalCartFast(cartRef.current, snapshot, quantity));
+      }
+
+      void syncMutation("POST", {
+        productId,
+        quantity,
+        product: snapshot,
+      });
     },
-    [mutateCart],
+    [syncMutation],
   );
 
   const updateItem = useCallback(
     async (key: string, quantity: number) => {
-      await mutateCart("PATCH", { key, quantity });
+      setCart(updateLocalCartItem(cartRef.current, key, quantity));
+      void syncMutation("PATCH", { key, quantity });
     },
-    [mutateCart],
+    [syncMutation],
   );
 
   const removeItem = useCallback(
     async (key: string) => {
-      await mutateCart("DELETE", { key });
+      setCart(removeLocalCartItem(cartRef.current, key));
+      void syncMutation("DELETE", { key });
     },
-    [mutateCart],
+    [syncMutation],
   );
 
   const value = useMemo(

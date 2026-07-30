@@ -1,12 +1,14 @@
 "use client";
 
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
+import type { CartProductSnapshot } from "@/lib/commerce/local-cart";
 
 interface ProductCardCartProps {
   productId: number;
   productName: string;
   inStock: boolean;
   compact?: boolean;
+  product?: CartProductSnapshot;
 }
 
 export function ProductCardCart({
@@ -14,11 +16,13 @@ export function ProductCardCart({
   productName,
   inStock,
   compact = false,
+  product,
 }: ProductCardCartProps) {
   return (
     <AddToCartButton
       productId={productId}
       productName={productName}
+      product={product}
       disabled={!inStock}
       size={compact ? "sm" : "md"}
       variant="primary"

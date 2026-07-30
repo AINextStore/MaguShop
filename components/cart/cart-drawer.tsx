@@ -18,7 +18,6 @@ export function CartDrawer() {
     closeCart,
     updateItem,
     removeItem,
-    isLoading,
   } = useCart();
 
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - cart.subtotal);
@@ -230,8 +229,8 @@ export function CartDrawer() {
             </div>
 
             <Link href="/checkout/" onClick={closeCart} className="mt-5 block">
-              <Button fullWidth size="lg" disabled={isLoading}>
-                {isLoading ? "Posodabljam..." : "Na blagajno →"}
+              <Button fullWidth size="lg">
+                Na blagajno →
               </Button>
             </Link>
             <button

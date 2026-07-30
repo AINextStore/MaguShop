@@ -129,6 +129,14 @@ export function ProductCard({
             productName={product.name}
             inStock={product.inStock}
             compact={isCompact}
+            product={{
+              id: product.id,
+              name: product.name,
+              slug: product.slug,
+              price: product.price,
+              regularPrice: product.regularPrice,
+              image: image?.src ?? "",
+            }}
           />
         </div>
       </div>

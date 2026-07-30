@@ -7,8 +7,23 @@ import type {
 } from "./types";
 import { isWooCommerceConfigured } from "./client";
 import { getProducts } from "./products";
+import {
+  addToLocalCartFast,
+  emptyCart as emptyLocalCart,
+  recalculateCart,
+  removeLocalCartItem,
+  updateLocalCartItem,
+  type CartProductSnapshot,
+} from "@/lib/commerce/local-cart";
 
 const CART_COOKIE = "magushop_cart";
+
+export type { CartProductSnapshot };
+export {
+  addToLocalCartFast,
+  removeLocalCartItem,
+  updateLocalCartItem,
+};
 
 export interface StoreApiSession {
   cartToken?: string;
@@ -35,14 +50,7 @@ function normalizeCart(cart: Cart): Cart {
 }
 
 export function emptyCart(): Cart {
-  return {
-    items: [],
-    itemCount: 0,
-    subtotal: 0,
-    shippingTotal: 0,
-    total: 0,
-    currency: "EUR",
-  };
+  return emptyLocalCart();
 }
 
 export function mapStoreCart(storeCart: StoreCart): Cart {
@@ -542,34 +550,32 @@ export async function buildLocalCart(
     });
   }
 
-  const subtotal = cartItems.reduce((sum, i) => sum + i.lineTotal, 0);
-
-  return {
-    items: cartItems,
-    itemCount: cartItems.reduce((sum, i) => sum + i.quantity, 0),
-    subtotal,
-    shippingTotal: 0,
-    total: subtotal,
-    currency: "EUR",
-  };
+  return recalculateCart(cartItems);
 }
 
 export async function addToLocalCart(
   current: Cart,
   productId: number,
   quantity: number,
+  snapshot?: CartProductSnapshot,
 ): Promise<Cart> {
+  if (snapshot && snapshot.id === productId) {
+    return addToLocalCartFast(current, snapshot, quantity);
+  }
+
   const existing = current.items.find((i) => i.id === productId);
-  const items = existing
-    ? current.items.map((i) =>
-        i.id === productId
-          ? { id: i.id, quantity: i.quantity + quantity }
-          : { id: i.id, quantity: i.quantity },
-      )
-    : [
-        ...current.items.map((i) => ({ id: i.id, quantity: i.quantity })),
-        { id: productId, quantity },
-      ];
+  if (existing) {
+    return updateLocalCartItem(
+      current,
+      existing.key,
+      existing.quantity + quantity,
+    );
+  }
+
+  const items = [
+    ...current.items.map((i) => ({ id: i.id, quantity: i.quantity })),
+    { id: productId, quantity },
+  ];
 
   return buildLocalCart(items);
 }
