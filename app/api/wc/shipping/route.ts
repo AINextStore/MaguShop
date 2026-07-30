@@ -119,10 +119,15 @@ export async function POST(request: Request) {
 
     let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
-    // Last resort: show enabled WooCommerce gateways so checkout UI is usable.
-    // Final availability is still enforced by Store API on order submit.
+    // Last resort for UI: enabled gateways from WC admin.
+    // Never include COD here — it is frequently restricted by shipping method,
+    // and showing it causes "payment gateway is not available" on submit.
     if (paymentMethods.length === 0) {
-      paymentMethods = await getEnabledStorePaymentMethods();
+      const enabled = await getEnabledStorePaymentMethods();
+      paymentMethods = enabled.filter((method) => method.id !== "cod");
+      if (paymentMethods.length === 0) {
+        paymentMethods = enabled;
+      }
     }
 
     return NextResponse.json({

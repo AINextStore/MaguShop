@@ -121,11 +121,59 @@ async function storeApiFetch<T>(
 
   if (!res.ok) {
     const errorBody = await res.text().catch(() => "");
-    throw new Error(`Store API error: ${res.status} ${errorBody}`);
+    throw new Error(formatStoreApiError(res.status, errorBody));
   }
 
   const data = (await res.json()) as T;
   return { data, session: nextSession };
+}
+
+/** Turn raw Store API error bodies into readable Slovenian messages. */
+export function formatStoreApiError(status: number, errorBody: string): string {
+  try {
+    const parsed = JSON.parse(errorBody) as {
+      code?: string;
+      message?: string;
+      data?: { params?: Record<string, string> };
+    };
+
+    const code = parsed.code ?? "";
+    const message = (parsed.message ?? "").trim();
+
+    if (code === "woocommerce_rest_cart_empty") {
+      return "Košarica je prazna. Dodajte izdelek in poskusite znova.";
+    }
+    if (code === "woocommerce_rest_checkout_payment_method_disabled") {
+      return "Izbrani način plačila ni na voljo za to dostavo. Izberite drug način plačila.";
+    }
+    if (code === "woocommerce_rest_invalid_address") {
+      return "Naslov za dostavo ni veljaven. Preverite poštno številko in mesto.";
+    }
+    if (code.includes("shipping")) {
+      return "Težava z dostavo. Posodobite način dostave in poskusite znova.";
+    }
+    if (code === "rest_invalid_param") {
+      const params = parsed.data?.params
+        ? Object.values(parsed.data.params).join(" ")
+        : "";
+      if (/mailpoet/i.test(params) || /mailpoet/i.test(message)) {
+        return "Napaka pri oddaji (MailPoet). Poskusite znova čez trenutek.";
+      }
+      return message || "Nekateri podatki naročila niso veljavni.";
+    }
+
+    if (message) {
+      // Prefer WC message when it's already human-readable (often Slovenian).
+      return message;
+    }
+  } catch {
+    // Fall through.
+  }
+
+  if (errorBody) {
+    return `Store API error: ${status} ${errorBody}`;
+  }
+  return `Store API error: ${status}`;
 }
 
 export async function bootstrapStoreSession(): Promise<StoreApiSession> {
@@ -208,12 +256,15 @@ function toWcAddress(address: CustomerAddress) {
   return {
     first_name: address.firstName,
     last_name: address.lastName,
+    company: "",
+    address_1: address.address,
+    address_2: "",
+    city: address.city,
+    state: "",
+    postcode: address.postcode,
+    country: "SI",
     email: address.email,
     phone: address.phone,
-    address_1: address.address,
-    postcode: address.postcode,
-    city: address.city,
-    country: "SI",
   };
 }
 
@@ -258,24 +309,24 @@ export async function selectStoreShippingRate(
 /**
  * Resolve available payment gateway IDs for the current Store API session.
  * Some Store API responses omit `payment_methods` after shipping selection —
- * never treat a missing field as "no gateways".
+ * never treat a missing field as "no gateways". An explicit empty array means
+ * none are available for the selected shipping method.
  */
 export async function resolvePaymentMethodIds(
   session: StoreApiSession,
   cart?: StoreCart,
   previousIds: string[] = [],
-): Promise<{ paymentMethodIds: string[]; session: StoreApiSession; cart: StoreCart | null }> {
+): Promise<{
+  paymentMethodIds: string[];
+  session: StoreApiSession;
+  cart: StoreCart | null;
+}> {
   if (cart?.payment_methods && cart.payment_methods.length > 0) {
     return {
       paymentMethodIds: cart.payment_methods,
       session,
       cart,
     };
-  }
-
-  if (previousIds.length > 0) {
-    // Keep previously known methods if the latest cart payload omitted them.
-    // Still try to refresh from Store API below for accuracy.
   }
 
   try {
@@ -314,11 +365,20 @@ export async function resolvePaymentMethodIds(
     // Continue to previous/fallback.
   }
 
-  if (previousIds.length > 0) {
+  // Only reuse earlier IDs when WC omitted the field entirely (undefined),
+  // not when it returned an explicit empty list after shipping selection.
+  if (
+    previousIds.length > 0 &&
+    cart?.payment_methods === undefined
+  ) {
     return { paymentMethodIds: previousIds, session, cart: cart ?? null };
   }
 
-  return { paymentMethodIds: [], session, cart: cart ?? null };
+  return {
+    paymentMethodIds: cart?.payment_methods ?? [],
+    session,
+    cart: cart ?? null,
+  };
 }
 
 export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[] {
@@ -371,7 +431,8 @@ export function pickShippingRate(
         return { packageId: pkg.package_id, rateId: rate.rate_id };
       }
     }
-    return { packageId: 0, rateId: shippingRateId };
+    // Rate disappeared after cart rebuild — do not guess package_id.
+    return null;
   }
 
   const packages = storeCart.shipping_rates ?? [];
@@ -409,28 +470,53 @@ export async function processStoreCheckout(
 ): Promise<{ data: StoreCheckoutResponse; session: StoreApiSession }> {
   const wcAddress = toWcAddress(address);
 
-  const { data, session: nextSession } =
-    await storeApiFetch<StoreCheckoutResponse>(
-      "checkout",
-      {
-        method: "POST",
-        body: JSON.stringify({
-          billing_address: wcAddress,
-          shipping_address: wcAddress,
-          payment_method: paymentMethod,
-          payment_data: [],
-          // MailPoet Store API extension requires a boolean (not missing/string).
-          extensions: {
-            mailpoet: {
-              optin: false,
-            },
-          },
-        }),
-      },
-      session,
-    );
+  const baseBody = {
+    billing_address: wcAddress,
+    shipping_address: wcAddress,
+    payment_method: paymentMethod,
+    payment_data: [] as unknown[],
+    customer_note: "",
+    create_account: false,
+  };
 
-  return { data, session: nextSession };
+  // MailPoet (and similar) often require extensions.mailpoet.optin as boolean.
+  const withMailPoet = {
+    ...baseBody,
+    extensions: {
+      mailpoet: {
+        optin: false,
+      },
+    },
+  };
+
+  try {
+    const { data, session: nextSession } =
+      await storeApiFetch<StoreCheckoutResponse>(
+        "checkout",
+        {
+          method: "POST",
+          body: JSON.stringify(withMailPoet),
+        },
+        session,
+      );
+    return { data, session: nextSession };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    // Retry without extensions if a plugin rejects the extensions payload.
+    if (/extensions|mailpoet|rest_invalid_param/i.test(message)) {
+      const { data, session: nextSession } =
+        await storeApiFetch<StoreCheckoutResponse>(
+          "checkout",
+          {
+            method: "POST",
+            body: JSON.stringify(baseBody),
+          },
+          session,
+        );
+      return { data, session: nextSession };
+    }
+    throw error;
+  }
 }
 
 export async function buildLocalCart(

@@ -91,7 +91,7 @@ export function CheckoutForm() {
       setErrorMessage("");
 
       try {
-        const res = await fetch("/api/wc/shipping", {
+        const res = await fetch("/api/wc/shipping/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -236,7 +236,7 @@ export function CheckoutForm() {
     setErrorMessage("");
 
     try {
-      const res = await fetch("/api/wc/checkout", {
+      const res = await fetch("/api/wc/checkout/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -253,7 +253,9 @@ export function CheckoutForm() {
       };
 
       if (!res.ok) {
-        throw new Error(data.error ?? "Checkout failed");
+        throw new Error(
+          data.error ?? data.message ?? "Napaka pri oddaji naročila.",
+        );
       }
 
       await refreshCart();

@@ -35,7 +35,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const refreshCart = useCallback(async () => {
     try {
-      const res = await fetch("/api/wc/cart", { cache: "no-store" });
+      const res = await fetch("/api/wc/cart/", { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as Cart;
         setCart(data);
@@ -64,7 +64,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     async (method: string, body?: object) => {
       setIsLoading(true);
       try {
-        const res = await fetch("/api/wc/cart", {
+        const res = await fetch("/api/wc/cart/", {
           method,
           headers: { "Content-Type": "application/json" },
           body: body ? JSON.stringify(body) : undefined,

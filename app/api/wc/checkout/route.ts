@@ -177,6 +177,20 @@ export async function POST(request: Request) {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Checkout failed";
+
+    // Surface a clearer next step when the gateway was rejected.
+    if (/način plačila ni na voljo|payment_method|payment gateway/i.test(message)) {
+      return NextResponse.json(
+        {
+          error:
+            checkout.payment === "cod"
+              ? "Plačilo po povzetju ni na voljo za izbrani način dostave. Vrnite se na korak Dostava ali izberite drugo plačilo."
+              : message,
+        },
+        { status: 400 },
+      );
+    }
+
     return NextResponse.json({ error: message }, { status: 502 });
   }
 }
