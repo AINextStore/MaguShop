@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { PAYMENT_METHODS } from "@/config/shipping";
-import { calculateOrderTotals, getPaymentSurcharge } from "@/lib/commerce/shipping";
+import { filterRatesByThreshold } from "@/lib/commerce/checkout-rates";
+import { getPaymentSurcharge } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import { createRestOrder } from "@/lib/woocommerce/rest-orders";
 import type { CheckoutRequest } from "@/lib/woocommerce/types";
@@ -79,6 +80,51 @@ function paymentTitle(paymentId: string) {
   );
 }
 
+function isPayPalMethod(id: string) {
+  return id.includes("paypal") || id.includes("ppcp");
+}
+
+function buildPayForOrderUrl(orderId: string | number, orderKey?: string) {
+  const base = process.env.WC_STORE_URL?.replace(/\/$/, "");
+  if (!base) return null;
+  const keyQs = orderKey
+    ? `?pay_for_order=true&key=${encodeURIComponent(orderKey)}`
+    : "?pay_for_order=true";
+  return `${base}/checkout/order-pay/${orderId}/${keyQs}`;
+}
+
+function resolveRedirectUrl(params: {
+  payment: string;
+  orderId: string;
+  orderKey?: string;
+  paymentStatus?: string;
+  redirectUrl?: string;
+}) {
+  const { payment, orderId, orderKey, paymentStatus, redirectUrl } = params;
+
+  if (
+    redirectUrl &&
+    (/paypal\.com/i.test(redirectUrl) ||
+      paymentStatus === "success" ||
+      paymentStatus === "pending")
+  ) {
+    return redirectUrl;
+  }
+
+  if (isPayPalMethod(payment)) {
+    return (
+      buildPayForOrderUrl(orderId, orderKey) ??
+      `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`
+    );
+  }
+
+  if (redirectUrl && !/\/checkout\/?$/i.test(redirectUrl)) {
+    return redirectUrl;
+  }
+
+  return `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`;
+}
+
 export async function POST(request: Request) {
   const body = (await request.json()) as Partial<CheckoutRequest>;
   const validationError = validateCheckout(body);
@@ -95,16 +141,10 @@ export async function POST(request: Request) {
   }
 
   if (!isWooCommerceConfigured()) {
-    const totals = calculateOrderTotals(
-      cart.subtotal,
-      checkout.shippingRateId,
-      checkout.payment,
-    );
     const orderId = generateOrderNumber();
     const response = NextResponse.json({
       orderId,
       redirectUrl: `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`,
-      totals,
       demo: true,
     });
     response.cookies.set(CART_COOKIE, "", {
@@ -128,28 +168,29 @@ export async function POST(request: Request) {
       checkout,
     );
 
-    const shippingRate = pickShippingRate(
-      storeCart,
-      undefined,
-      checkout.shippingRateId,
+    const rates = filterRatesByThreshold(
+      extractShippingRates(storeCart),
+      cart.subtotal,
     );
 
+    const shippingRate =
+      pickShippingRate(storeCart, undefined, checkout.shippingRateId) ??
+      pickShippingRate(storeCart, undefined, rates[0]?.rateId);
+
     if (!shippingRate) {
-      const available = extractShippingRates(storeCart)
-        .map((r) => r.name)
-        .join(", ");
       return NextResponse.json(
         {
-          error: available
-            ? `Izbrani način dostave ni na voljo. Na voljo: ${available}`
-            : "Ni možnosti dostave. Preverite cone dostave v WooCommerce.",
+          error:
+            "Izbrani način dostave ni na voljo. Preverite cone dostave v WooCommerce.",
         },
         { status: 400 },
       );
     }
 
-    const rates = extractShippingRates(storeCart);
-    const selectedRateMeta = rates.find((r) => r.rateId === shippingRate.rateId);
+    const allRates = extractShippingRates(storeCart);
+    const selectedRateMeta = allRates.find(
+      (r) => r.rateId === shippingRate.rateId,
+    );
 
     ({ cart: storeCart, session } = await selectStoreShippingRate(
       session,
@@ -179,6 +220,44 @@ export async function POST(request: Request) {
 
     const paymentData = isStripe ? buildStripePaymentData(checkout) : [];
 
+    // PayPal Payments (ppcp) Store API creates a failed order and redirects to
+    // the CMS checkout page. Create a pending REST order and use payment_url.
+    if (isPayPalMethod(checkout.payment)) {
+      const order = await createRestOrder({
+        cart,
+        checkout,
+        shipping: {
+          rateId: shippingRate.rateId,
+          name: selectedRateMeta?.name ?? "Dostava",
+          price: shippingPrice,
+        },
+        paymentMethod: checkout.payment,
+        paymentTitle: "PayPal",
+        status: "pending",
+      });
+
+      const orderId = String(order.id);
+      const redirectUrl =
+        order.payment_url ||
+        buildPayForOrderUrl(orderId, order.order_key) ||
+        `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`;
+
+      const response = NextResponse.json({
+        orderId,
+        redirectUrl,
+        totals,
+        via: "rest-paypal",
+      });
+      response.cookies.set(CART_COOKIE, JSON.stringify(emptyCart()), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+      });
+      return response;
+    }
+
     try {
       const { data } = await processStoreCheckout(
         session,
@@ -189,9 +268,14 @@ export async function POST(request: Request) {
       const orderId = data.order_id
         ? String(data.order_id)
         : generateOrderNumber();
-      const redirectUrl =
-        data.payment_result?.redirect_url ??
-        `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`;
+
+      const redirectUrl = resolveRedirectUrl({
+        payment: checkout.payment,
+        orderId,
+        orderKey: data.order_key,
+        paymentStatus: data.payment_result?.payment_status,
+        redirectUrl: data.payment_result?.redirect_url,
+      });
 
       const response = NextResponse.json({
         orderId,
@@ -210,8 +294,6 @@ export async function POST(request: Request) {
       const message =
         storeError instanceof Error ? storeError.message : "Checkout failed";
 
-      // COD is enabled in admin but Store API often blocks it by shipping rules.
-      // Fall back to REST order creation so customers can still pay on delivery.
       const isCod = checkout.payment === "cod";
       const paymentBlocked =
         /payment_method|payment gateway|način plačila|not available/i.test(

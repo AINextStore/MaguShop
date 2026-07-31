@@ -7,6 +7,8 @@ interface RestOrderResponse {
   payment_url?: string;
 }
 
+type RestOrderStatus = "pending" | "processing" | "on-hold";
+
 async function wcAdminFetch<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -49,8 +51,17 @@ export async function createRestOrder(params: {
   };
   paymentMethod: string;
   paymentTitle: string;
+  /** PayPal needs pending so pay-for-order / payment_url stays open. */
+  status?: RestOrderStatus;
 }): Promise<RestOrderResponse> {
-  const { cart, checkout, shipping, paymentMethod, paymentTitle } = params;
+  const {
+    cart,
+    checkout,
+    shipping,
+    paymentMethod,
+    paymentTitle,
+    status = "processing",
+  } = params;
 
   const address = {
     first_name: checkout.firstName,
@@ -76,7 +87,7 @@ export async function createRestOrder(params: {
       payment_method: paymentMethod,
       payment_method_title: paymentTitle,
       set_paid: false,
-      status: "processing",
+      status,
       billing: address,
       shipping: {
         first_name: address.first_name,

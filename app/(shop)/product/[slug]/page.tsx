@@ -3,15 +3,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { MaguProductStory } from "@/components/product/magu-product-story";
+import { ProductFacts } from "@/components/product/product-facts";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
 import { ProductGrid } from "@/components/product/product-grid";
+import { ProductUsagePresentation } from "@/components/product/product-usage-presentation";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/container";
 import { getMaguStory } from "@/config/magu-story";
+import { getProductDemo } from "@/config/product-demos";
+import { getProductFacts } from "@/config/product-facts";
 import { siteConfig } from "@/config/site";
 import { buildProductMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/schema";
+import {
+  breadcrumbJsonLd,
+  faqJsonLd,
+  productJsonLd,
+} from "@/lib/seo/schema";
 import {
   getProductBySlug,
   getProductSlugs,
@@ -55,6 +64,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   const maguStory = getMaguStory(slug);
+  const demo = getProductDemo(slug);
+  const facts = getProductFacts(product.slug);
   const allProducts = await getProducts();
   const related = allProducts.filter((p) => p.id !== product.id);
 
@@ -81,19 +92,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
     })),
   );
 
-  const productSchema = productJsonLd(product);
+  const productSchema = productJsonLd(product, {
+    displayName: maguStory?.displayName,
+    facts,
+    reviews: maguStory?.reviews,
+  });
+  const faqSchema =
+    maguStory?.faq?.length ? faqJsonLd(maguStory.faq) : null;
 
   return (
     <div className="premium-page min-h-screen pb-24 lg:pb-0">
       <Container className="py-8 md:py-12">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-        />
+        <JsonLd data={breadcrumbSchema} />
+        <JsonLd data={productSchema} />
+        {faqSchema && <JsonLd data={faqSchema} />}
 
         <Breadcrumbs items={breadcrumbs} className="mb-8" />
 
@@ -108,6 +120,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <ProductPurchasePanel product={product} maguStory={maguStory} />
         </div>
+
+        {demo && (
+          <ProductUsagePresentation
+            demo={demo}
+            productImage={product.images[0]?.src}
+          />
+        )}
+
+        <ProductFacts facts={facts} />
 
         {/* 2–10. MAGU story sections (or plain WC description) */}
         {maguStory ? (

@@ -13,7 +13,9 @@ export function PaymentLogo({
 }) {
   const key = id.toLowerCase();
 
-  if (key.includes("paypal")) return <PayPalLogo className={className} />;
+  if (key.includes("paypal") || key.includes("ppcp")) {
+    return <PayPalLogo className={className} />;
+  }
   if (key === "cod" || key.includes("cash")) return <CodLogo className={className} />;
   if (key.includes("stripe") || key.includes("card") || key.includes("woocommerce_payments")) {
     return <CardLogo className={className} />;

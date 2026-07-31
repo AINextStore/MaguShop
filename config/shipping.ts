@@ -33,7 +33,7 @@ export const PAYMENT_METHODS = [
     label: "PayPal",
     description: "Varno plačilo prek PayPal",
     logo: "paypal",
-    wcId: "paypal",
+    wcId: "ppcp-gateway",
     surcharge: 0,
   },
   {

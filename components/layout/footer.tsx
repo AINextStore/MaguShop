@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { footerNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 
 export function Footer() {
   return (
@@ -38,6 +39,7 @@ export function Footer() {
                 {siteConfig.contact.email}
               </a>
             </div>
+            <PaymentMethodsBar variant="dark" className="mt-8" />
           </div>
 
           <FooterColumn
@@ -64,7 +66,9 @@ export function Footer() {
             © {new Date().getFullYear()} {siteConfig.company.name}. Vse pravice
             pridržane.
           </p>
-          <p className="text-center text-xs sm:text-right">{siteConfig.company.address}</p>
+          <p className="text-center text-xs sm:text-right">
+            {siteConfig.company.address}
+          </p>
         </div>
       </div>
     </footer>

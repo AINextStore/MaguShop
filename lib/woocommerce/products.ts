@@ -16,6 +16,16 @@ import {
 } from "@/lib/woocommerce/client";
 import type { Category, Product, WCProduct } from "@/lib/woocommerce/types";
 
+type WCCategoryRow = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  count: number;
+  image: Category["image"];
+  parent: number;
+};
+
 async function wcFetch<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -42,17 +52,36 @@ async function wcFetch<T>(
   return res.json() as Promise<T>;
 }
 
+/** Fetch every published product (paginated — WC caps at 100/page). */
+async function fetchAllPublishedProducts(): Promise<WCProduct[]> {
+  const pageSize = 100;
+  const all: WCProduct[] = [];
+  let page = 1;
+
+  while (page <= 20) {
+    const batch = await wcFetch<WCProduct[]>(
+      `products?status=publish&per_page=${pageSize}&page=${page}&orderby=date&order=desc`,
+      { next: { revalidate: revalidateTimes.shop, tags: [cacheTags.products] } },
+    );
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+    page += 1;
+  }
+
+  return all;
+}
+
 export async function getProducts(): Promise<Product[]> {
   if (!isWooCommerceConfigured()) {
     return fallbackProducts;
   }
 
   try {
-    const data = await wcFetch<WCProduct[]>(
-      "products?status=publish&per_page=100",
-      { next: { revalidate: revalidateTimes.shop, tags: [cacheTags.products] } },
-    );
-    return data.filter(isPublishedWCProduct).map(mapWCProduct).map(applyCanonicalProductSlug);
+    const data = await fetchAllPublishedProducts();
+    return data
+      .filter(isPublishedWCProduct)
+      .map(mapWCProduct)
+      .map(applyCanonicalProductSlug);
   } catch {
     return fallbackProducts;
   }
@@ -95,69 +124,92 @@ export async function getProductSlugs(): Promise<string[]> {
   return getAllProductPathSlugs(products.map((p) => p.slug));
 }
 
-function resolveFeaturedCategories(
-  fromApi: Array<{
-    id: number;
-    name: string;
-    slug: string;
-    description: string;
-    count: number;
-    image: Category["image"];
-  }>,
-): Category[] {
-  const bySlug = new Map(fromApi.map((category) => [category.slug, category]));
-
-  return featuredCategories.map((featured, index) => {
-    const match = bySlug.get(featured.slug);
-
-    if (match) {
-      return {
-        id: match.id,
-        name: match.name,
-        slug: match.slug,
-        description: match.description || featured.description,
-        count: match.count,
-        image: match.image,
-      };
-    }
-
-    return {
-      id: index + 1,
-      name: featured.name,
-      slug: featured.slug,
-      description: featured.description,
-      count: 0,
-      image: null,
-    };
-  });
+function countProductsInCategory(products: Product[], slug: string) {
+  return products.filter((p) => p.categories.some((c) => c.slug === slug))
+    .length;
 }
 
-export async function getCategories(): Promise<Category[]> {
+/**
+ * Featured categories first, then any other WC category that has products
+ * (e.g. Darila). Counts are taken from the loaded product list so the shop
+ * sidebar stays accurate even when WC category counts lag.
+ */
+function buildShopCategories(
+  fromApi: WCCategoryRow[],
+  products: Product[],
+): Category[] {
+  const bySlug = new Map(fromApi.map((category) => [category.slug, category]));
+  const seen = new Set<string>();
+  const result: Category[] = [];
+
+  for (const [index, featured] of featuredCategories.entries()) {
+    const match = bySlug.get(featured.slug);
+    const count = countProductsInCategory(products, featured.slug);
+    seen.add(featured.slug);
+    result.push({
+      id: match?.id ?? index + 1,
+      name: match?.name ?? featured.name,
+      slug: featured.slug,
+      description: match?.description || featured.description,
+      count,
+      image: match?.image ?? null,
+    });
+  }
+
+  for (const cat of fromApi) {
+    if (seen.has(cat.slug) || cat.slug === "uncategorized") continue;
+    const count = countProductsInCategory(products, cat.slug);
+    if (count === 0 && cat.count === 0) continue;
+    seen.add(cat.slug);
+    result.push({
+      id: cat.id,
+      name: cat.name,
+      slug: cat.slug,
+      description: cat.description,
+      count: count || cat.count,
+      image: cat.image,
+    });
+  }
+
+  return result;
+}
+
+function resolveFeaturedCategories(
+  fromApi: WCCategoryRow[],
+  products: Product[] = [],
+): Category[] {
+  return buildShopCategories(fromApi, products);
+}
+
+export async function getCategories(
+  products?: Product[],
+): Promise<Category[]> {
+  const productList = products ?? (await getProducts().catch(() => []));
+
   if (!isWooCommerceConfigured()) {
-    return fallbackCategories;
+    return resolveFeaturedCategories(
+      fallbackCategories.map((c) => ({ ...c, parent: 0 })),
+      productList,
+    );
   }
 
   try {
-    const data = await wcFetch<
-      Array<{
-        id: number;
-        name: string;
-        slug: string;
-        description: string;
-        count: number;
-        image: Category["image"];
-        parent: number;
-      }>
-    >("products/categories?per_page=100", {
-      next: {
-        revalidate: revalidateTimes.category,
-        tags: [cacheTags.categories],
+    const data = await wcFetch<WCCategoryRow[]>(
+      "products/categories?per_page=100&hide_empty=false",
+      {
+        next: {
+          revalidate: revalidateTimes.category,
+          tags: [cacheTags.categories],
+        },
       },
-    });
+    );
 
-    return resolveFeaturedCategories(data);
+    return resolveFeaturedCategories(data, productList);
   } catch {
-    return fallbackCategories;
+    return resolveFeaturedCategories(
+      fallbackCategories.map((c) => ({ ...c, parent: 0 })),
+      productList,
+    );
   }
 }
 

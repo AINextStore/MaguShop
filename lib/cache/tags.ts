@@ -6,9 +6,9 @@ export const cacheTags = {
 } as const;
 
 export const revalidateTimes = {
-  home: 3600,
-  product: 1800,
-  category: 3600,
-  shop: 1800,
+  home: 300,
+  product: 120,
+  category: 120,
+  shop: 60,
   static: false as const,
 } as const;

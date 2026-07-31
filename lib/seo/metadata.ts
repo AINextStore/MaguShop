@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { getRobotsMetadata } from "@/lib/seo/indexing";
 
 interface PageMetadataOptions {
   title: string;
@@ -40,9 +41,8 @@ export function buildPageMetadata({
       description,
       images: [ogImage],
     },
-    robots: noIndex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
+    // Production-only indexing; forceNoIndex still wins (checkout, etc.)
+    robots: getRobotsMetadata(noIndex),
   };
 }
 

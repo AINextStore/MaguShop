@@ -126,9 +126,30 @@ async function storeApiFetch<T>(
   });
 
   const nextSession = extractSession(res, session);
+  const errorBody = !res.ok ? await res.text().catch(() => "") : "";
+
+  // PayPal (ppcp) often returns HTTP 400 with a created order + redirect payload.
+  // Treat that as a usable checkout response so we can send the shopper to pay.
+  if (!res.ok && endpoint.startsWith("checkout") && options.method === "POST") {
+    try {
+      const parsed = JSON.parse(errorBody) as {
+        order_id?: number;
+        order_key?: string;
+        payment_result?: StoreCheckoutResponse["payment_result"];
+      };
+      if (parsed.order_id) {
+        return {
+          data: parsed as T,
+          session: nextSession,
+        };
+      }
+    } catch {
+      // Fall through to normal error.
+    }
+    throw new StoreApiError(res.status, errorBody);
+  }
 
   if (!res.ok) {
-    const errorBody = await res.text().catch(() => "");
     throw new StoreApiError(res.status, errorBody);
   }
 

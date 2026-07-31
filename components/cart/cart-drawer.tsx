@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { Button } from "@/components/ui/button";
 import { InlineIcon } from "@/components/ui/inline-icons";
+import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
@@ -241,19 +242,22 @@ export function CartDrawer() {
               Nadaljuj z nakupovanjem
             </button>
 
-            <div className="mt-4 flex items-center justify-center gap-5 border-t border-[var(--color-border)] pt-4 text-[11px] font-medium text-[var(--color-text-secondary)]">
-              <span className="flex items-center gap-1.5">
-                <InlineIcon name="lock" size={13} />
-                Varno plačilo
-              </span>
-              <span className="flex items-center gap-1.5">
-                <InlineIcon name="return" size={13} />
-                14-dnevno vračilo
-              </span>
-              <span className="flex items-center gap-1.5">
-                <InlineIcon name="truck" size={13} />
-                1–2 dni
-              </span>
+            <div className="mt-4 space-y-3 border-t border-[var(--color-border)] pt-4">
+              <PaymentMethodsBar showLabel align="center" />
+              <div className="flex items-center justify-center gap-5 text-[11px] font-medium text-[var(--color-text-secondary)]">
+                <span className="flex items-center gap-1.5">
+                  <InlineIcon name="lock" size={13} />
+                  Varno plačilo
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <InlineIcon name="return" size={13} />
+                  14-dnevno vračilo
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <InlineIcon name="truck" size={13} />
+                  1–2 dni
+                </span>
+              </div>
             </div>
           </div>
         )}

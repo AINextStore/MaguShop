@@ -1,6 +1,7 @@
 export const mainNav = [
   { label: "Domov", href: "/" },
   { label: "Trgovina", href: "/trgovina/" },
+  { label: "Nasveti", href: "/nasveti/" },
   { label: "O nas", href: "/o-nas/" },
   { label: "Kontakt", href: "/kontakt/" },
 ] as const;
@@ -23,6 +24,8 @@ export const footerNav = {
   ],
   company: [
     { label: "O nas", href: "/o-nas/" },
+    { label: "Nasveti", href: "/nasveti/" },
+    { label: "Mnenja", href: "/mnenja/" },
     { label: "Kontakt", href: "/kontakt/" },
     { label: "Košarica", href: "/kosarica/" },
   ],

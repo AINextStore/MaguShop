@@ -232,18 +232,38 @@ function HowToSection({
 }: {
   steps: MaguProductStoryContent["howTo"];
 }) {
+  const [active, setActive] = useState(0);
+
   return (
     <section>
       <SectionHeading
         label="Navodila"
-        title="Kako uporabljati"
-        description="Štirje koraki – od škatle do vsakodnevnega nošenja."
+        title="Kako uporabljati – korak za korakom"
+        description="Vizualni potek: izberite korak ali sledite zaporedju."
       />
-      <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map((step, i) => (
-          <li key={step.title}>
-            <Card className="h-full">
-              <span className="text-3xl font-bold tracking-[-0.02em] text-[var(--color-accent)]/25">
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, i) => {
+          const isActive = i === active;
+          return (
+            <button
+              key={step.title}
+              type="button"
+              onClick={() => setActive(i)}
+              className={cn(
+                "rounded-[18px] border-[0.5px] p-6 text-left shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors md:p-7",
+                isActive
+                  ? "border-[var(--color-accent)] bg-[var(--color-accent)]/5"
+                  : "border-[var(--color-border)] bg-white hover:border-[var(--color-accent)]/35",
+              )}
+            >
+              <span
+                className={cn(
+                  "text-3xl font-bold tracking-[-0.02em]",
+                  isActive
+                    ? "text-[var(--color-accent)]"
+                    : "text-[var(--color-accent)]/25",
+                )}
+              >
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-3 text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
@@ -252,10 +272,13 @@ function HowToSection({
               <p className="mt-2 text-sm leading-[1.7] text-[var(--color-text-secondary)]">
                 {step.text}
               </p>
-            </Card>
-          </li>
-        ))}
-      </ol>
+              {isActive && (
+                <span className="mt-4 block h-1 w-12 rounded-full bg-[var(--color-accent)]" />
+              )}
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }

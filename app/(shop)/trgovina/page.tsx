@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/container";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { getCategories, getProducts } from "@/lib/woocommerce/products";
 
-export const revalidate = 1800;
+export const revalidate = 60;
 
 export const metadata = buildPageMetadata({
   title: "Trgovina | Magu Shop",
@@ -13,10 +13,8 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function ShopPage() {
-  const [products, categories] = await Promise.all([
-    getProducts(),
-    getCategories(),
-  ]);
+  const products = await getProducts();
+  const categories = await getCategories(products);
 
   return (
     <div className="min-h-screen bg-[var(--color-background)]">

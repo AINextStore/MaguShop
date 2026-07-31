@@ -43,6 +43,8 @@ export interface WCProduct {
   images: WCImage[];
   categories: Array<{ id: number; name: string; slug: string }>;
   stock_status: "instock" | "outofstock" | "onbackorder";
+  manage_stock?: boolean;
+  stock_quantity?: number | null;
   meta_data?: Array<{ key: string; value: unknown }>;
 }
 
@@ -119,9 +121,11 @@ export interface StoreCart {
 export interface StoreCheckoutResponse {
   order_id: number;
   status: string;
+  order_key?: string;
   payment_result?: {
     payment_status: string;
     redirect_url?: string;
+    payment_details?: Array<{ key: string; value: string }>;
   };
 }
 
@@ -173,6 +177,8 @@ export interface Product {
   images: WCImage[];
   categories: Array<{ id: number; name: string; slug: string }>;
   inStock: boolean;
+  /** Present only when WooCommerce manages stock for this product. */
+  stockQuantity: number | null;
   benefits?: string[];
 }
 

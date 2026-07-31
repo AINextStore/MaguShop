@@ -7,6 +7,10 @@ import { QuantitySelector } from "@/components/product/quantity-selector";
 import { Badge } from "@/components/ui/badge";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
 import type { MaguProductStoryContent } from "@/config/magu-story";
+import {
+  formatLowStockLabel,
+  getLowStockCount,
+} from "@/lib/commerce/stock";
 import type { Product } from "@/lib/woocommerce/types";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import { useState } from "react";
@@ -35,6 +39,9 @@ export function ProductPurchasePanel({
 
   const title = maguStory?.displayName ?? product.name;
   const subtitle = maguStory?.subtitle;
+  const lowStock = product.inStock
+    ? getLowStockCount(product.stockQuantity)
+    : null;
 
   return (
     <>
@@ -90,6 +97,11 @@ export function ProductPurchasePanel({
                 </span>
                 Na zalogi – pošljemo v 1–2 delovnih dneh
               </p>
+              {lowStock != null && (
+                <p className="mt-1.5 text-sm font-semibold text-[var(--color-warning)]">
+                  {formatLowStockLabel(lowStock)}
+                </p>
+              )}
               <DispatchCountdown />
             </>
           )}

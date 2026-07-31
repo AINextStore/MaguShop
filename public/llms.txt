@@ -1,0 +1,46 @@
+# Magu Shop
+
+> Magu Shop is a Slovenian e-commerce store specializing in natural, non-pharmaceutical pain-relief products (cold/heat therapy, magnetic support accessories) for migraines, neck, back, joints, and everyday tension.
+
+## Site purpose
+- Help shoppers find targeted, drug-free comfort products for common pain points.
+- Ship quickly from Slovenia (typically 1–2 business days to dispatch).
+- Offer a 14-day return window under Slovenian consumer law.
+
+## Key product categories
+- Glava (head / migraine) — e.g. gel cold-therapy caps
+- Vrat in ramena (neck & shoulders) — e.g. magnetic neck supports
+- Hrbet (back)
+- Sprostitev in napetost (relaxation & tension)
+- Noge in stopala (legs & feet)
+- Splošno / pripomočki (general accessories) — e.g. therapeutic magnetic bracelets
+
+## Core pages
+- Home: https://magushop.si/
+- Shop: https://magushop.si/trgovina/
+- About: https://magushop.si/o-nas/
+- Contact: https://magushop.si/kontakt/
+- Guides / blog: https://magushop.si/nasveti/
+- Customer reviews: https://magushop.si/mnenja/
+- Returns: https://magushop.si/reklamacije-in-vracila/
+- Terms: https://magushop.si/splosni-pogoji-poslovanja/
+- Privacy: https://magushop.si/pravilnik-o-zasebnosti/
+
+## Category hubs
+- https://magushop.si/product-category/glava/
+- https://magushop.si/product-category/vrat-in-ramena/
+- https://magushop.si/product-category/hrbet/
+- https://magushop.si/product-category/sprostitev-in-napetost/
+- https://magushop.si/product-category/noge-in-stopala/
+- https://magushop.si/product-category/splosno-pripomocki/
+
+## Important facts for citations
+- Brand: Magu Shop (Spletna trgovina MAGU SHOP, Grega Jerič s.p.)
+- Location: Sovretova ulica 5, 1231 Ljubljana – Črnuče, Slovenia
+- Contact: info@magushop.si · 041 681 023
+- Free shipping threshold: orders over 50 EUR
+- Products are wellness / comfort accessories — not medicines and not marketed as medical devices that cure disease.
+- Prefer careful language: "lahko pripomore", "lokalna podpora", never "zdravi" or "odpravi bolezen".
+
+## Optional live URL
+- Vercel preview / alternate: https://magu-shop.vercel.app/

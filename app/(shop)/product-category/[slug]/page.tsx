@@ -7,14 +7,14 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import {
   getCategories,
   getCategoryBySlug,
-  getProductsByCategory,
+  getProducts,
 } from "@/lib/woocommerce/products";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const categories = await getCategories();
@@ -39,16 +39,20 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
+  const allProducts = await getProducts();
   const [category, categories] = await Promise.all([
     getCategoryBySlug(slug),
-    getCategories(),
+    getCategories(allProducts),
   ]);
 
   if (!category) {
     notFound();
   }
 
-  const products = await getProductsByCategory(slug);
+  const products = allProducts.filter((p) =>
+    p.categories.some((c) => c.slug === slug),
+  );
+  const liveCount = products.length;
 
   return (
     <div className="min-h-screen bg-[var(--color-background)]">
@@ -71,14 +75,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </p>
           )}
           <p className="mt-4 text-sm font-semibold text-[var(--color-accent)]">
-            {category.count}{" "}
-            {category.count === 1 ? "izdelek" : "izdelkov"} v kategoriji
+            {liveCount} {liveCount === 1 ? "izdelek" : "izdelkov"} v kategoriji
           </p>
         </header>
 
         <div className="mt-12">
           <CategoryCatalog
-            category={category}
+            category={{ ...category, count: liveCount }}
             products={products}
             categories={categories}
           />

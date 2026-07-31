@@ -13,17 +13,24 @@ import {
   useStripePaymentMethod,
 } from "@/components/checkout/stripe-card-form";
 import { Button } from "@/components/ui/button";
+import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { useCart } from "@/hooks/use-cart";
+import {
+  getInstantShippingRates,
+  isPreviewRateId,
+} from "@/lib/commerce/checkout-rates";
 import {
   calculateOrderTotals,
   getPaymentSurcharge,
 } from "@/lib/commerce/shipping";
+import { getFallbackPaymentMethods } from "@/lib/woocommerce/payment-gateways";
 import type {
   PaymentMethodOption,
   ShippingRateOption,
 } from "@/lib/woocommerce/types";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
+import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 
 type FormData = {
   firstName: string;
@@ -43,17 +50,34 @@ function isStripeMethod(id: string) {
   );
 }
 
+function isPayPalMethod(id: string) {
+  return id.includes("paypal") || id.includes("ppcp");
+}
+
 export function CheckoutForm() {
   const { cart, refreshCart } = useCart();
+  const instantRates = useMemo(
+    () => getInstantShippingRates(cart.subtotal),
+    [cart.subtotal],
+  );
+  const instantPayments = useMemo(() => getFallbackPaymentMethods(), []);
+
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [shippingRates, setShippingRates] = useState<ShippingRateOption[]>([]);
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethodOption[]>(
-    [],
+  const [shippingRates, setShippingRates] =
+    useState<ShippingRateOption[]>(instantRates);
+  const [paymentMethods, setPaymentMethods] =
+    useState<PaymentMethodOption[]>(instantPayments);
+  const [hydrating, setHydrating] = useState(true);
+  const [shippingRateId, setShippingRateId] = useState(
+    instantRates[0]?.rateId ?? "",
   );
-  const [optionsLoading, setOptionsLoading] = useState(true);
-  const [shippingRateId, setShippingRateId] = useState("");
-  const [payment, setPayment] = useState("");
+  const [payment, setPayment] = useState(
+    () =>
+      instantPayments.find((m) => m.id === "cod")?.id ??
+      instantPayments[0]?.id ??
+      "",
+  );
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -64,9 +88,18 @@ export function CheckoutForm() {
     city: "",
   });
 
+  // Keep instant rates in sync when cart total crosses the free-shipping line.
+  useEffect(() => {
+    if (!hydrating) return;
+    setShippingRates(instantRates);
+    setShippingRateId(instantRates[0]?.rateId ?? "");
+  }, [instantRates, hydrating]);
+
   const selectedRate = shippingRates.find((r) => r.rateId === shippingRateId);
   const selectedPayment = paymentMethods.find((m) => m.id === payment);
   const stripeSelected = isStripeMethod(payment);
+  const paypalSelected = isPayPalMethod(payment);
+  const qualifiesFreeShipping = cart.subtotal >= FREE_SHIPPING_THRESHOLD;
 
   const totals = useMemo(() => {
     const base = calculateOrderTotals(cart.subtotal, undefined, payment);
@@ -82,66 +115,64 @@ export function CheckoutForm() {
     };
   }, [cart.subtotal, payment, selectedPayment, selectedRate]);
 
-  // Load real WooCommerce shipping + payment options immediately.
+  // Hydrate real WooCommerce rates in the background — UI already visible.
   useEffect(() => {
     let cancelled = false;
 
-    async function loadOptions(shippingRateIdNext?: string) {
-      setOptionsLoading(true);
+    async function hydrate() {
+      setHydrating(true);
       try {
-        const url = shippingRateIdNext
-          ? `/api/wc/checkout-options/?shippingRateId=${encodeURIComponent(shippingRateIdNext)}`
-          : "/api/wc/checkout-options/";
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch("/api/wc/checkout-options/", {
+          cache: "no-store",
+        });
         const data = (await res.json()) as {
           rates?: ShippingRateOption[];
           paymentMethods?: PaymentMethodOption[];
           selectedShippingRateId?: string | null;
           error?: string;
-          warning?: string;
         };
-        if (!res.ok) {
-          throw new Error(data.error ?? "Možnosti naročila niso na voljo.");
+        if (!res.ok || cancelled) {
+          if (!res.ok && !cancelled) {
+            // Keep instant options; don't block checkout UI.
+            console.warn(data.error);
+          }
+          return;
         }
-        if (cancelled) return;
 
         const rates = data.rates ?? [];
         const methods = data.paymentMethods ?? [];
-        setShippingRates(rates);
-        setPaymentMethods(methods);
-
-        const nextRate =
-          (shippingRateIdNext &&
-            rates.some((r) => r.rateId === shippingRateIdNext) &&
-            shippingRateIdNext) ||
-          data.selectedShippingRateId ||
-          rates[0]?.rateId ||
-          "";
-        setShippingRateId(nextRate);
-
-        setPayment((current) => {
-          if (current && methods.some((m) => m.id === current)) return current;
-          const cod = methods.find((m) => m.id === "cod");
-          return cod?.id ?? methods[0]?.id ?? "";
-        });
-
-        if (data.warning) {
-          setErrorMessage(data.warning);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setErrorMessage(
-            error instanceof Error
-              ? error.message
-              : "Možnosti naročila niso na voljo.",
+        if (rates.length) {
+          setShippingRates(rates);
+          setShippingRateId(
+            data.selectedShippingRateId &&
+              rates.some((r) => r.rateId === data.selectedShippingRateId)
+              ? data.selectedShippingRateId
+              : rates[0].rateId,
           );
         }
+        if (methods.length) {
+          setPaymentMethods(methods);
+          setPayment((current) => {
+            if (current && methods.some((m) => m.id === current)) return current;
+            // Prefer matching gateway family (cod / paypal / stripe)
+            if (current.includes("paypal") || current.includes("ppcp")) {
+              const pp = methods.find(
+                (m) => m.id.includes("paypal") || m.id.includes("ppcp"),
+              );
+              if (pp) return pp.id;
+            }
+            const cod = methods.find((m) => m.id === "cod");
+            return cod?.id ?? methods[0]?.id ?? "";
+          });
+        }
+      } catch {
+        // Keep instant options.
       } finally {
-        if (!cancelled) setOptionsLoading(false);
+        if (!cancelled) setHydrating(false);
       }
     }
 
-    void loadOptions();
+    void hydrate();
     return () => {
       cancelled = true;
     };
@@ -149,27 +180,23 @@ export function CheckoutForm() {
 
   async function selectShipping(rateId: string) {
     setShippingRateId(rateId);
-    setOptionsLoading(true);
+    if (isPreviewRateId(rateId)) return;
+
     setErrorMessage("");
     try {
       const res = await fetch("/api/wc/checkout-options/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          shippingRateId: rateId,
-        }),
+        body: JSON.stringify({ ...formData, shippingRateId: rateId }),
       });
       const data = (await res.json()) as {
         rates?: ShippingRateOption[];
         paymentMethods?: PaymentMethodOption[];
         error?: string;
       };
-      if (!res.ok) {
-        throw new Error(data.error ?? "Napaka pri posodobitvi dostave.");
-      }
+      if (!res.ok) return;
       if (data.rates?.length) setShippingRates(data.rates);
-      if (data.paymentMethods) {
+      if (data.paymentMethods?.length) {
         setPaymentMethods(data.paymentMethods);
         setPayment((current) => {
           if (current && data.paymentMethods!.some((m) => m.id === current)) {
@@ -179,12 +206,8 @@ export function CheckoutForm() {
           return cod?.id ?? data.paymentMethods![0]?.id ?? "";
         });
       }
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Napaka pri posodobitvi dostave.",
-      );
-    } finally {
-      setOptionsLoading(false);
+    } catch {
+      // Keep current selection.
     }
   }
 
@@ -210,7 +233,11 @@ export function CheckoutForm() {
     ) {
       return "Vnesite celoten naslov za dostavo.";
     }
-    if (!shippingRateId) return "Izberite način dostave.";
+    if (!shippingRateId || isPreviewRateId(shippingRateId)) {
+      return hydrating
+        ? "Počakajte trenutek – nalagam možnosti dostave."
+        : "Izberite način dostave.";
+    }
     if (!payment) return "Izberite način plačila.";
     return null;
   }
@@ -245,13 +272,15 @@ export function CheckoutForm() {
         setErrorMessage={setErrorMessage}
         shippingRates={shippingRates}
         paymentMethods={paymentMethods}
-        optionsLoading={optionsLoading}
+        hydrating={hydrating}
         shippingRateId={shippingRateId}
         selectShipping={selectShipping}
         payment={payment}
         setPayment={setPayment}
         selectedRate={selectedRate}
         stripeSelected={stripeSelected}
+        paypalSelected={paypalSelected}
+        qualifiesFreeShipping={qualifiesFreeShipping}
         totals={totals}
       />
     </StripeCheckoutProvider>
@@ -270,13 +299,15 @@ function CheckoutFormInner({
   setErrorMessage,
   shippingRates,
   paymentMethods,
-  optionsLoading,
+  hydrating,
   shippingRateId,
   selectShipping,
   payment,
   setPayment,
   selectedRate,
   stripeSelected,
+  paypalSelected,
+  qualifiesFreeShipping,
   totals,
 }: {
   cart: ReturnType<typeof useCart>["cart"];
@@ -290,13 +321,15 @@ function CheckoutFormInner({
   setErrorMessage: (m: string) => void;
   shippingRates: ShippingRateOption[];
   paymentMethods: PaymentMethodOption[];
-  optionsLoading: boolean;
+  hydrating: boolean;
   shippingRateId: string;
   selectShipping: (id: string) => void;
   payment: string;
   setPayment: (id: string) => void;
   selectedRate?: ShippingRateOption;
   stripeSelected: boolean;
+  paypalSelected: boolean;
+  qualifiesFreeShipping: boolean;
   totals: {
     subtotal: number;
     shipping: number;
@@ -379,14 +412,13 @@ function CheckoutFormInner({
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-5 lg:gap-10">
-      <div className="space-y-6 lg:col-span-3">
-        {/* Contact + address */}
-        <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+    <div className="grid gap-8 lg:grid-cols-5 lg:gap-12">
+      <div className="space-y-5 lg:col-span-3">
+        <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 md:p-7">
           <h2 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
             Kontakt in dostava
           </h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
             <Field
               label="Ime"
               value={formData.firstName}
@@ -436,77 +468,84 @@ function CheckoutFormInner({
           </div>
         </section>
 
-        {/* Shipping — shown immediately */}
-        <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-          <h2 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-            Način dostave
-          </h2>
-          {optionsLoading ? (
-            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
-              Nalagam možnosti…
+        <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 md:p-7">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
+              Način dostave
+            </h2>
+            {hydrating && (
+              <span className="text-[11px] font-medium text-[var(--color-text-secondary)]">
+                Posodabljam…
+              </span>
+            )}
+          </div>
+
+          {qualifiesFreeShipping ? (
+            <p className="mt-3 rounded-[14px] bg-[var(--color-accent)]/8 px-4 py-3 text-sm font-medium text-[var(--color-accent)]">
+              Naročilo nad {FREE_SHIPPING_THRESHOLD} € — dostava je brezplačna.
             </p>
           ) : (
-            <div className="mt-4 space-y-3">
-              {shippingRates.map((rate) => (
-                <label
-                  key={rate.rateId}
-                  className={cn(
-                    "flex cursor-pointer items-start gap-4 rounded-[16px] border p-4 transition-colors",
-                    shippingRateId === rate.rateId
-                      ? "border-[var(--color-accent)] bg-[var(--color-background-subtle)]"
-                      : "border-[var(--color-border)] hover:border-[var(--color-accent)]/40",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="shipping"
-                    value={rate.rateId}
-                    checked={shippingRateId === rate.rateId}
-                    onChange={() => selectShipping(rate.rateId)}
-                    className="sr-only"
-                  />
-                  <ShippingLogo id={rate.rateId} name={rate.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-[var(--color-text-primary)]">
-                      {rate.name}
-                    </p>
-                    {rate.description && (
-                      <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
-                        {rate.description}
-                      </p>
-                    )}
-                  </div>
-                  <span className="shrink-0 text-sm font-bold text-[var(--color-accent)]">
-                    {rate.price <= 0 ? "Brezplačno" : formatPrice(rate.price)}
-                  </span>
-                </label>
-              ))}
-            </div>
+            <p className="mt-3 text-sm text-[var(--color-text-secondary)]">
+              Še {formatPrice(FREE_SHIPPING_THRESHOLD - cart.subtotal)} do
+              brezplačne dostave.
+            </p>
           )}
+
+          <div className="mt-4 space-y-2.5">
+            {shippingRates.map((rate) => (
+              <label
+                key={rate.rateId}
+                className={cn(
+                  "flex cursor-pointer items-center gap-4 rounded-[16px] border-[0.5px] p-4 transition-colors",
+                  shippingRateId === rate.rateId
+                    ? "border-[var(--color-accent)] bg-[var(--color-accent)]/5"
+                    : "border-[var(--color-border)] hover:border-[var(--color-accent)]/40",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="shipping"
+                  value={rate.rateId}
+                  checked={shippingRateId === rate.rateId}
+                  onChange={() => selectShipping(rate.rateId)}
+                  className="sr-only"
+                />
+                <ShippingLogo id={rate.rateId} name={rate.name} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-[var(--color-text-primary)]">
+                    {rate.name}
+                  </p>
+                  {rate.description && (
+                    <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
+                      {rate.description}
+                    </p>
+                  )}
+                </div>
+                <span className="shrink-0 text-sm font-bold text-[var(--color-accent)]">
+                  {rate.price <= 0 ? "Brezplačno" : formatPrice(rate.price)}
+                </span>
+              </label>
+            ))}
+          </div>
         </section>
 
-        {/* Payment — shown immediately, includes COD */}
-        <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+        <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 md:p-7">
           <h2 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
             Način plačila
           </h2>
-          {optionsLoading ? (
-            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
-              Nalagam možnosti…
-            </p>
-          ) : paymentMethods.length === 0 ? (
-            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
-              Ni omogočenih načinov plačila. Preverite WooCommerce → Plačila.
-            </p>
-          ) : (
-            <div className="mt-4 space-y-3">
-              {paymentMethods.map((method) => (
+          <div className="mt-4 space-y-2.5">
+            {paymentMethods.length === 0 ? (
+              <p className="text-sm text-[var(--color-text-secondary)]">
+                Ni omogočenih načinov plačila. Preverite WooCommerce → Plačila.
+              </p>
+            ) : (
+              paymentMethods.map((method) => (
                 <label
                   key={method.id}
                   className={cn(
-                    "flex cursor-pointer items-start gap-4 rounded-[16px] border p-4 transition-colors",
+                    "flex cursor-pointer items-center gap-4 rounded-[16px] border-[0.5px] p-4 transition-colors",
                     payment === method.id
-                      ? "border-[var(--color-accent)] bg-[var(--color-background-subtle)]"
+                      ? "border-[var(--color-accent)] bg-[var(--color-accent)]/5"
                       : "border-[var(--color-border)] hover:border-[var(--color-accent)]/40",
                   )}
                 >
@@ -530,24 +569,28 @@ function CheckoutFormInner({
                     )}
                   </div>
                   {payment === method.id && (
-                    <span className="font-bold text-[var(--color-accent)]">
-                      ✓
-                    </span>
+                    <span className="font-bold text-[var(--color-accent)]">✓</span>
                   )}
                 </label>
-              ))}
-            </div>
-          )}
+              ))
+            )}
+          </div>
 
           {stripeSelected && (
             <div className="mt-4">
               <StripeCardForm />
             </div>
           )}
+
+          {paypalSelected && (
+            <p className="mt-4 rounded-[14px] bg-[var(--color-background-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
+              Po oddaji vas preusmerimo na PayPal, kjer varno potrdite plačilo.
+            </p>
+          )}
         </section>
 
         {errorMessage && (
-          <p className="rounded-xl bg-red-50 p-4 text-sm text-[var(--color-warning)]">
+          <p className="rounded-[14px] border border-[var(--color-warning)]/20 bg-[var(--color-warning)]/5 p-4 text-sm text-[var(--color-warning)]">
             {errorMessage}
           </p>
         )}
@@ -555,23 +598,28 @@ function CheckoutFormInner({
         <Button
           fullWidth
           size="lg"
-          disabled={status === "loading" || optionsLoading}
+          disabled={status === "loading"}
           onClick={() => void handleSubmit()}
         >
-          {status === "loading" ? "Oddajam naročilo…" : "Oddaj naročilo"}
+          {status === "loading"
+            ? paypalSelected
+              ? "Preusmerjam na PayPal…"
+              : "Oddajam naročilo…"
+            : paypalSelected
+              ? "Nadaljuj na PayPal"
+              : "Oddaj naročilo"}
         </Button>
       </div>
 
-      {/* Order summary */}
       <div className="lg:col-span-2">
-        <div className="sticky top-24 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+        <div className="sticky top-24 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-[var(--color-background-subtle)] p-6">
           <h3 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-            Povzetek naročila
+            Povzetek
           </h3>
-          <ul className="mt-5 space-y-4">
+          <ul className="mt-5 space-y-3">
             {cart.items.map((item) => (
               <li key={item.key} className="flex gap-3">
-                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[var(--color-background-subtle)]">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white">
                   {item.image && (
                     <Image
                       src={item.image}
@@ -583,28 +631,28 @@ function CheckoutFormInner({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">
+                  <p className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
                     {item.name}
                   </p>
                   <p className="text-xs text-[var(--color-text-secondary)]">
                     × {item.quantity}
                   </p>
                 </div>
-                <p className="text-sm font-semibold text-[var(--color-text-primary)]">
+                <p className="text-sm font-bold text-[var(--color-text-primary)]">
                   {formatPrice(item.lineTotal)}
                 </p>
               </li>
             ))}
           </ul>
 
-          <dl className="mt-6 space-y-2 border-t border-[var(--color-border)] pt-4 text-sm">
+          <dl className="mt-5 space-y-2 border-t border-[var(--color-border)] pt-4 text-sm">
             <div className="flex justify-between text-[var(--color-text-secondary)]">
               <dt>Vmesna vsota</dt>
               <dd>{formatPrice(totals.subtotal)}</dd>
             </div>
             <div className="flex justify-between text-[var(--color-text-secondary)]">
               <dt>Dostava</dt>
-              <dd className="font-medium text-[var(--color-accent)]">
+              <dd className="font-semibold text-[var(--color-accent)]">
                 {selectedRate
                   ? selectedRate.price <= 0
                     ? "Brezplačno"
@@ -624,20 +672,22 @@ function CheckoutFormInner({
             </div>
           </dl>
 
-          <ul className="mt-6 space-y-2.5 rounded-[16px] bg-[var(--color-background-subtle)] p-4 text-xs text-[var(--color-text-secondary)]">
+          <ul className="mt-5 space-y-2 text-xs text-[var(--color-text-secondary)]">
             <li className="flex items-center gap-2">
               <TrustCheck />
-              Šifrirano in varno oddajanje naročila
+              Varno oddajanje naročila
             </li>
             <li className="flex items-center gap-2">
               <TrustCheck />
-              14-dnevna garancija vračila denarja
+              14-dnevno vračilo
             </li>
             <li className="flex items-center gap-2">
               <TrustCheck />
-              Pošljemo v 1–2 delovnih dneh
+              Pošiljanje v 1–2 dneh
             </li>
           </ul>
+
+          <PaymentMethodsBar className="mt-5" />
         </div>
       </div>
     </div>

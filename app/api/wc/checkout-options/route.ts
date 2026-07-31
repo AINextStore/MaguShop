@@ -4,6 +4,7 @@ import {
   SHIPPING_METHODS,
   type ShippingMethodId,
 } from "@/config/shipping";
+import { filterRatesByThreshold } from "@/lib/commerce/checkout-rates";
 import { calculateShippingCost } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
@@ -20,7 +21,6 @@ import {
   selectStoreShippingRate,
 } from "@/lib/woocommerce/store-api";
 
-/** Default SI address so we can load real WC rates before the form is filled. */
 const DEFAULT_SI_ADDRESS = {
   firstName: "Kupec",
   lastName: "Magu",
@@ -32,20 +32,96 @@ const DEFAULT_SI_ADDRESS = {
 };
 
 function fallbackRates(subtotal: number) {
-  return SHIPPING_METHODS.map((method) => ({
-    rateId: method.id,
-    packageId: 0,
-    name: method.label,
-    description: method.description,
-    price: calculateShippingCost(subtotal, method.id as ShippingMethodId),
-    currency: "EUR",
-  }));
+  return filterRatesByThreshold(
+    SHIPPING_METHODS.map((method) => ({
+      rateId: method.id,
+      packageId: 0,
+      name: method.label,
+      description: method.description,
+      price: calculateShippingCost(subtotal, method.id as ShippingMethodId),
+      currency: "EUR",
+    })),
+    subtotal,
+  );
 }
 
-/**
- * Real WooCommerce shipping rates + payment methods for the cart.
- * Uses a default SI address when the shopper hasn't filled the form yet.
- */
+async function resolveOptions(params: {
+  cartSubtotal: number;
+  items: Array<{ id: number; quantity: number }>;
+  address: typeof DEFAULT_SI_ADDRESS;
+  preferredRateId?: string;
+}) {
+  const { cartSubtotal, items, address, preferredRateId } = params;
+
+  if (!isWooCommerceConfigured()) {
+    const rates = fallbackRates(cartSubtotal);
+    return {
+      source: "local" as const,
+      rates,
+      paymentMethods: getFallbackPaymentMethods(),
+      selectedShippingRateId: preferredRateId ?? rates[0]?.rateId ?? null,
+    };
+  }
+
+  let { cart: storeCart, rates, paymentMethodIds, session } =
+    await fetchStoreShippingRates(items, address);
+
+  rates = filterRatesByThreshold(rates, cartSubtotal);
+
+  if (rates.length === 0) {
+    return {
+      source: "woocommerce-empty" as const,
+      rates: fallbackRates(cartSubtotal),
+      paymentMethods: await getEnabledStorePaymentMethods(),
+      selectedShippingRateId: preferredRateId ?? null,
+      warning:
+        "WooCommerce ni vrnil možnosti dostave. Preverite cone dostave.",
+    };
+  }
+
+  const rateId =
+    (preferredRateId && rates.some((r) => r.rateId === preferredRateId)
+      ? preferredRateId
+      : undefined) || rates[0]?.rateId;
+
+  if (rateId) {
+    const picked = pickShippingRate(storeCart, undefined, rateId);
+    if (picked) {
+      ({ cart: storeCart, session } = await selectStoreShippingRate(
+        session,
+        picked.packageId,
+        picked.rateId,
+      ));
+    }
+  }
+
+  const resolved = await resolvePaymentMethodIds(
+    session,
+    storeCart,
+    paymentMethodIds,
+  );
+  paymentMethodIds = resolved.paymentMethodIds;
+
+  let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
+  const enabled = await getEnabledStorePaymentMethods();
+  if (paymentMethods.length === 0) {
+    paymentMethods = enabled;
+  } else {
+    const seen = new Set(paymentMethods.map((m) => m.id));
+    for (const method of enabled) {
+      if (!seen.has(method.id)) paymentMethods.push(method);
+    }
+  }
+
+  return {
+    source: "woocommerce" as const,
+    rates,
+    paymentMethods,
+    selectedShippingRateId: rateId ?? null,
+    availablePaymentMethodIds: paymentMethodIds,
+  };
+}
+
 export async function GET(request: Request) {
   const cookieStore = await cookies();
   const cart = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
@@ -56,75 +132,17 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Košarica je prazna" }, { status: 400 });
   }
 
-  if (!isWooCommerceConfigured()) {
-    return NextResponse.json({
-      source: "local",
-      rates: fallbackRates(cart.subtotal),
-      paymentMethods: getFallbackPaymentMethods(),
-      selectedShippingRateId: preferredRateId ?? "posta",
-    });
-  }
-
   try {
-    const items = cart.items.map((item) => ({
-      id: item.id,
-      quantity: item.quantity,
-    }));
-
-    let { cart: storeCart, rates, paymentMethodIds, session } =
-      await fetchStoreShippingRates(items, DEFAULT_SI_ADDRESS);
-
-    // If WC returned no rates for the zone, fall back to local labels only as last resort.
-    if (rates.length === 0) {
-      return NextResponse.json({
-        source: "woocommerce-empty",
-        rates: fallbackRates(cart.subtotal),
-        paymentMethods: await getEnabledStorePaymentMethods(),
-        selectedShippingRateId: preferredRateId ?? null,
-        warning:
-          "WooCommerce ni vrnil možnosti dostave za Slovenijo. Preverite cone dostave.",
-      });
-    }
-
-    const rateId = preferredRateId || rates[0]?.rateId;
-    if (rateId) {
-      const picked = pickShippingRate(storeCart, undefined, rateId);
-      if (picked) {
-        ({ cart: storeCart, session } = await selectStoreShippingRate(
-          session,
-          picked.packageId,
-          picked.rateId,
-        ));
-      }
-    }
-
-    const resolved = await resolvePaymentMethodIds(
-      session,
-      storeCart,
-      paymentMethodIds,
-    );
-    paymentMethodIds = resolved.paymentMethodIds;
-
-    let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
-
-    // Merge enabled gateways so COD stays visible when WC omits it from cart payload.
-    const enabled = await getEnabledStorePaymentMethods();
-    if (paymentMethods.length === 0) {
-      paymentMethods = enabled;
-    } else {
-      const seen = new Set(paymentMethods.map((m) => m.id));
-      for (const method of enabled) {
-        if (!seen.has(method.id)) paymentMethods.push(method);
-      }
-    }
-
-    return NextResponse.json({
-      source: "woocommerce",
-      rates,
-      paymentMethods,
-      selectedShippingRateId: rateId ?? null,
-      availablePaymentMethodIds: paymentMethodIds,
+    const result = await resolveOptions({
+      cartSubtotal: cart.subtotal,
+      items: cart.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+      })),
+      address: DEFAULT_SI_ADDRESS,
+      preferredRateId,
     });
+    return NextResponse.json(result);
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Checkout options failed";
@@ -161,70 +179,17 @@ export async function POST(request: Request) {
     city: body.city?.trim() || DEFAULT_SI_ADDRESS.city,
   };
 
-  if (!isWooCommerceConfigured()) {
-    return NextResponse.json({
-      source: "local",
-      rates: fallbackRates(cart.subtotal),
-      paymentMethods: getFallbackPaymentMethods(),
-      selectedShippingRateId: body.shippingRateId ?? "posta",
-    });
-  }
-
   try {
-    const items = cart.items.map((item) => ({
-      id: item.id,
-      quantity: item.quantity,
-    }));
-
-    let { cart: storeCart, rates, paymentMethodIds, session } =
-      await fetchStoreShippingRates(items, address);
-
-    if (rates.length === 0) {
-      return NextResponse.json({
-        source: "woocommerce-empty",
-        rates: fallbackRates(cart.subtotal),
-        paymentMethods: await getEnabledStorePaymentMethods(),
-        selectedShippingRateId: body.shippingRateId ?? null,
-      });
-    }
-
-    const rateId = body.shippingRateId || rates[0]?.rateId;
-    if (rateId) {
-      const picked = pickShippingRate(storeCart, undefined, rateId);
-      if (picked) {
-        ({ cart: storeCart, session } = await selectStoreShippingRate(
-          session,
-          picked.packageId,
-          picked.rateId,
-        ));
-      }
-    }
-
-    const resolved = await resolvePaymentMethodIds(
-      session,
-      storeCart,
-      paymentMethodIds,
-    );
-    paymentMethodIds = resolved.paymentMethodIds;
-
-    let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
-    const enabled = await getEnabledStorePaymentMethods();
-    if (paymentMethods.length === 0) {
-      paymentMethods = enabled;
-    } else {
-      const seen = new Set(paymentMethods.map((m) => m.id));
-      for (const method of enabled) {
-        if (!seen.has(method.id)) paymentMethods.push(method);
-      }
-    }
-
-    return NextResponse.json({
-      source: "woocommerce",
-      rates,
-      paymentMethods,
-      selectedShippingRateId: rateId ?? null,
-      availablePaymentMethodIds: paymentMethodIds,
+    const result = await resolveOptions({
+      cartSubtotal: cart.subtotal,
+      items: cart.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+      })),
+      address,
+      preferredRateId: body.shippingRateId,
     });
+    return NextResponse.json(result);
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Checkout options failed";

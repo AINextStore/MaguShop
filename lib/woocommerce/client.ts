@@ -34,5 +34,9 @@ export function mapWCProduct(p: WCProduct): Product {
     images: p.images,
     categories: p.categories,
     inStock: p.stock_status === "instock",
+    stockQuantity:
+      p.manage_stock && typeof p.stock_quantity === "number"
+        ? p.stock_quantity
+        : null,
   };
 }

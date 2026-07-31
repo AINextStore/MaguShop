@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { getAllGuides } from "@/content/guides/articles";
 import { getCategories, getProducts } from "@/lib/woocommerce/products";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url;
   const products = await getProducts();
   const categories = await getCategories();
+  const guides = getAllGuides();
 
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -19,6 +21,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/nasveti/`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/mnenja/`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/o-nas/`,
@@ -58,6 +72,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const guidePages: MetadataRoute.Sitemap = guides.map((guide) => ({
+    url: `${baseUrl}/nasveti/${guide.slug}/`,
+    lastModified: new Date(guide.dateModified ?? guide.datePublished),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   const productPages: MetadataRoute.Sitemap = products.map((product) => ({
     url: `${baseUrl}/product/${product.slug}/`,
     lastModified: new Date(),
@@ -72,5 +93,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...productPages, ...categoryPages];
+  return [
+    ...staticPages,
+    ...guidePages,
+    ...productPages,
+    ...categoryPages,
+  ];
 }

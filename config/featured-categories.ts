@@ -42,6 +42,11 @@ export const featuredCategories: FeaturedCategory[] = [
     description:
       "Podpora pri bolečinah in napetosti v hrbtu ter zgornjem delu telesa.",
   },
+  {
+    slug: "darila",
+    name: "Darila",
+    description: "Darilni kompleti in priložnostni izdelki.",
+  },
 ];
 
 export const featuredCategorySlugs = featuredCategories.map((c) => c.slug);

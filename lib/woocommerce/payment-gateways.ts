@@ -14,7 +14,7 @@ const PAYMENT_SURCHARGES: Record<string, number> = {
 };
 
 function logoKeyForGateway(id: string): string {
-  if (id.includes("paypal")) return "paypal";
+  if (id.includes("paypal") || id.includes("ppcp")) return "paypal";
   if (id === "cod") return "cod";
   if (id === "bacs") return "bacs";
   if (id.includes("stripe") || id.includes("card") || id.includes("woocommerce_payments")) {
