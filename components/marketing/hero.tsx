@@ -74,17 +74,17 @@ export function Hero() {
               href={`/product/${HERO_PRODUCT_SLUG}/`}
               className="product-card block overflow-hidden transition-opacity hover:opacity-95"
             >
-              <div className="relative aspect-square overflow-hidden bg-[var(--color-background-subtle)]">
+              <div className="product-image-blend relative aspect-square">
                 <Image
                   src={HERO_IMAGE}
                   alt="Gel kapa za migreno – Magu Shop"
                   fill
                   priority
-                  className="object-contain p-8"
+                  className="product-image-blend__img object-contain p-8"
                   sizes="(max-width: 1024px) 100vw, 448px"
                 />
 
-                <div className="absolute left-4 top-4 rounded-[16px] border-[0.5px] border-[var(--color-border)] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                <div className="absolute left-4 top-4 z-10 rounded-[16px] border-[0.5px] border-[var(--color-border)] bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text-secondary)]">
                     Najbolj prodajano
                   </p>
