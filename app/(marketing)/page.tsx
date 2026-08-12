@@ -27,13 +27,13 @@ export const revalidate = 3600;
 export default async function HomePage() {
   const products = await getProducts();
   const spotlight = pickHomepageSpotlightProducts(products, 6);
-  const { featured, bracelets } = pickHeroShowcase(products);
+  const { featured, showcase } = pickHeroShowcase(products);
   const faqSchema = faqJsonLd(fallbackFaq);
 
   return (
     <>
       <JsonLd data={faqSchema} />
-      <Hero featured={featured} bracelets={bracelets} />
+      <Hero featured={featured} showcase={showcase} />
       <SocialProofBar />
       <SolutionFinder />
       <ProblemSolution />

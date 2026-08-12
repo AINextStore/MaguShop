@@ -50,6 +50,10 @@ export function isBraceletProduct(product: Product) {
   return hay.includes("zapestnic");
 }
 
+function hasProductImage(product: Product) {
+  return Boolean(product.images[0]?.src);
+}
+
 export function pickHeroShowcase(products: Product[]) {
   const featured =
     products.find((p) => p.slug === HERO_FEATURED_SLUG) ??
@@ -61,12 +65,19 @@ export function pickHeroShowcase(products: Product[]) {
       (p) =>
         isBraceletProduct(p) &&
         p.inStock &&
+        hasProductImage(p) &&
         (!featured || p.id !== featured.id),
     )
     .sort((a, b) => productScore(b) - productScore(a))
-    .slice(0, 6);
+    .slice(0, 5);
 
-  return { featured, bracelets };
+  /** Featured + bracelets for the hero product rail (skip missing images). */
+  const showcase = [
+    ...(featured && hasProductImage(featured) ? [featured] : []),
+    ...bracelets,
+  ].slice(0, 5);
+
+  return { featured, bracelets, showcase };
 }
 
 /**

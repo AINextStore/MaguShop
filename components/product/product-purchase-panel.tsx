@@ -4,6 +4,7 @@ import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { DispatchCountdown } from "@/components/product/dispatch-countdown";
 import { PriceDisplay } from "@/components/product/price-display";
 import { QuantitySelector } from "@/components/product/quantity-selector";
+import { StickyAddToCart } from "@/components/product/sticky-add-to-cart";
 import { Badge } from "@/components/ui/badge";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
 import type { MaguProductStoryContent } from "@/config/magu-story";
@@ -13,7 +14,7 @@ import {
 } from "@/lib/commerce/stock";
 import type { Product } from "@/lib/woocommerce/types";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 interface ProductPurchasePanelProps {
   product: Product;
@@ -32,6 +33,7 @@ export function ProductPurchasePanel({
   maguStory,
 }: ProductPurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
+  const buyBoxRef = useRef<HTMLDivElement>(null);
 
   const discount = product.onSale
     ? calcDiscountPercent(product.regularPrice, product.price)
@@ -42,6 +44,15 @@ export function ProductPurchasePanel({
   const lowStock = product.inStock
     ? getLowStockCount(product.stockQuantity)
     : null;
+
+  const cartProduct = {
+    id: product.id,
+    name: title,
+    slug: product.slug,
+    price: product.price,
+    regularPrice: product.regularPrice,
+    image: product.images[0]?.src ?? "",
+  };
 
   return (
     <>
@@ -133,7 +144,10 @@ export function ProductPurchasePanel({
           </ul>
         )}
 
-        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div
+          ref={buyBoxRef}
+          className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center"
+        >
           <QuantitySelector value={quantity} onChange={setQuantity} />
           <AddToCartButton
             productId={product.id}
@@ -141,14 +155,7 @@ export function ProductPurchasePanel({
             quantity={quantity}
             disabled={!product.inStock}
             className="sm:flex-1"
-            product={{
-              id: product.id,
-              name: title,
-              slug: product.slug,
-              price: product.price,
-              regularPrice: product.regularPrice,
-              image: product.images[0]?.src ?? "",
-            }}
+            product={cartProduct}
           />
         </div>
 
@@ -192,31 +199,15 @@ export function ProductPurchasePanel({
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--color-border)] bg-white/95 p-4 backdrop-blur-lg lg:hidden">
-        <div className="flex items-center gap-3">
-          <div className="shrink-0">
-            <p className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-              {product.price.toFixed(2)} €
-            </p>
-          </div>
-          <AddToCartButton
-            productId={product.id}
-            productName={title}
-            quantity={quantity}
-            disabled={!product.inStock}
-            size="md"
-            className="flex-1"
-            product={{
-              id: product.id,
-              name: title,
-              slug: product.slug,
-              price: product.price,
-              regularPrice: product.regularPrice,
-              image: product.images[0]?.src ?? "",
-            }}
-          />
-        </div>
-      </div>
+      <StickyAddToCart
+        observeRef={buyBoxRef}
+        productName={title}
+        price={product.price}
+        image={product.images[0]?.src}
+        quantity={quantity}
+        disabled={!product.inStock}
+        product={cartProduct}
+      />
     </>
   );
 }
