@@ -42,6 +42,33 @@ function matchesCategory(product: Product, slug: string) {
   );
 }
 
+/** Featured hero product + bracelet strip (grows as you add more). */
+export const HERO_FEATURED_SLUG = "gel-kapa-za-migreno";
+
+export function isBraceletProduct(product: Product) {
+  const hay = `${product.slug} ${product.name}`.toLowerCase();
+  return hay.includes("zapestnic");
+}
+
+export function pickHeroShowcase(products: Product[]) {
+  const featured =
+    products.find((p) => p.slug === HERO_FEATURED_SLUG) ??
+    products.find((p) => p.slug.includes("gel-kapa")) ??
+    null;
+
+  const bracelets = [...products]
+    .filter(
+      (p) =>
+        isBraceletProduct(p) &&
+        p.inStock &&
+        (!featured || p.id !== featured.id),
+    )
+    .sort((a, b) => productScore(b) - productScore(a))
+    .slice(0, 6);
+
+  return { featured, bracelets };
+}
+
 /**
  * Spotlight: one best-seller per main pain category, then fill with
  * other in-stock products that aren't gift-only.

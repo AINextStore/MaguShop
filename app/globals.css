@@ -251,25 +251,6 @@ h3 {
   border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
 }
 
-/* Soft edge wash — overlay only, image stays untouched */
-.product-image-soft {
-  position: relative;
-}
-
-.product-image-soft::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(
-    ellipse 78% 78% at 50% 50%,
-    transparent 55%,
-    color-mix(in srgb, var(--color-background-subtle) 70%, transparent) 88%,
-    var(--color-background-subtle) 100%
-  );
-}
-
 /* Prose */
 .prose-product h2 {
   font-size: 1.25rem;

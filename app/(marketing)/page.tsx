@@ -12,7 +12,10 @@ import { TrustBadges } from "@/components/marketing/trust-badges";
 import { ProductGrid } from "@/components/product/product-grid";
 import { Section } from "@/components/ui/section";
 import { SectionHeader } from "@/components/ui/section-header";
-import { pickHomepageSpotlightProducts } from "@/lib/commerce/homepage-products";
+import {
+  pickHeroShowcase,
+  pickHomepageSpotlightProducts,
+} from "@/lib/commerce/homepage-products";
 import { faqJsonLd } from "@/lib/seo/schema";
 import { JsonLd } from "@/components/seo/json-ld";
 import { fallbackFaq } from "@/lib/woocommerce/fallback";
@@ -24,12 +27,13 @@ export const revalidate = 3600;
 export default async function HomePage() {
   const products = await getProducts();
   const spotlight = pickHomepageSpotlightProducts(products, 6);
+  const { featured, bracelets } = pickHeroShowcase(products);
   const faqSchema = faqJsonLd(fallbackFaq);
 
   return (
     <>
       <JsonLd data={faqSchema} />
-      <Hero />
+      <Hero featured={featured} bracelets={bracelets} />
       <SocialProofBar />
       <SolutionFinder />
       <ProblemSolution />
