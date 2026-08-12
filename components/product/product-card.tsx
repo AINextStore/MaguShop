@@ -34,14 +34,14 @@ export function ProductCard({
     >
       <Link
         href={`/product/${product.slug}/`}
-        className="product-image-blend relative block aspect-square"
+        className="product-image-soft relative block aspect-square overflow-hidden bg-[var(--color-background-subtle)]"
       >
         {image ? (
           <Image
             src={image.src}
             alt={image.alt || product.name}
             fill
-            className="product-image-blend__img object-contain p-5 transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            className="object-contain px-0 pb-5 pt-0 transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             sizes={
               isCompact
                 ? "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

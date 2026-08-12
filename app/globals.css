@@ -251,43 +251,23 @@ h3 {
   border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
 }
 
-/* Soft edge blend: product photo fades into card background */
-.product-image-blend {
+/* Soft edge wash — overlay only, image stays untouched */
+.product-image-soft {
   position: relative;
-  overflow: hidden;
-  background: var(--color-background-subtle);
 }
 
-.product-image-blend__img {
-  -webkit-mask-image: radial-gradient(
-    ellipse 88% 88% at 50% 50%,
-    #000 42%,
-    rgba(0, 0, 0, 0.85) 62%,
-    rgba(0, 0, 0, 0.35) 82%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 88% 88% at 50% 50%,
-    #000 42%,
-    rgba(0, 0, 0, 0.85) 62%,
-    rgba(0, 0, 0, 0.35) 82%,
-    transparent 100%
-  );
-}
-
-.product-image-blend::after {
+.product-image-soft::after {
   content: "";
   pointer-events: none;
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    radial-gradient(
-      ellipse 70% 70% at 50% 48%,
-      transparent 35%,
-      color-mix(in srgb, var(--color-background-subtle) 55%, transparent) 72%,
-      var(--color-background-subtle) 100%
-    );
+  background: radial-gradient(
+    ellipse 78% 78% at 50% 50%,
+    transparent 55%,
+    color-mix(in srgb, var(--color-background-subtle) 70%, transparent) 88%,
+    var(--color-background-subtle) 100%
+  );
 }
 
 /* Prose */

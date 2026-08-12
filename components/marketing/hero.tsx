@@ -74,13 +74,13 @@ export function Hero() {
               href={`/product/${HERO_PRODUCT_SLUG}/`}
               className="product-card block overflow-hidden transition-opacity hover:opacity-95"
             >
-              <div className="product-image-blend relative aspect-square">
+              <div className="product-image-soft relative aspect-square overflow-hidden bg-[var(--color-background-subtle)]">
                 <Image
                   src={HERO_IMAGE}
                   alt="Gel kapa za migreno – Magu Shop"
                   fill
                   priority
-                  className="product-image-blend__img object-contain p-8"
+                  className="object-contain px-0 pb-8 pt-0"
                   sizes="(max-width: 1024px) 100vw, 448px"
                 />
 

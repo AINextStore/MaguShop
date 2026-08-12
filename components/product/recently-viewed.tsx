@@ -64,13 +64,13 @@ export function RecentlyViewed({ current }: RecentlyViewedProps) {
             href={`/product/${item.slug}/`}
             className="product-card group block overflow-hidden"
           >
-            <div className="product-image-blend relative aspect-square">
+            <div className="product-image-soft relative aspect-square overflow-hidden bg-[var(--color-background-subtle)]">
               {item.image ? (
                 <Image
                   src={item.image}
                   alt={item.name}
                   fill
-                  className="product-image-blend__img object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]"
+                  className="object-contain px-0 pb-4 pt-0 transition-transform duration-300 group-hover:scale-[1.03]"
                   sizes="(max-width: 1024px) 50vw, 25vw"
                 />
               ) : null}
