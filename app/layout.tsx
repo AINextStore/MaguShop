@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Fira_Sans } from "next/font/google";
-import { CartDrawer } from "@/components/cart/cart-drawer";
+import { AppShell } from "@/components/layout/app-shell";
 import { CartProvider } from "@/components/cart/cart-provider";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
-import { NewsletterCapture } from "@/components/marketing/newsletter-capture";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/schema";
@@ -42,11 +39,7 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-full flex-col overflow-x-hidden antialiased">
         <CartProvider>
-          <Header />
-          <main className="min-w-0 flex-1">{children}</main>
-          <NewsletterCapture />
-          <Footer />
-          <CartDrawer />
+          <AppShell>{children}</AppShell>
         </CartProvider>
       </body>
     </html>
