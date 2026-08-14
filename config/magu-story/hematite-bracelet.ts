@@ -13,33 +13,33 @@ import {
 export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
   displayName: "Hematit zapestnica MAGU",
   subtitle:
-    "Temna, elegantna zapestnica iz hematita – za tiste, ki želijo diskretno oporo pri tipkanju, vožnji ali dolgem dnevu, ne pa še ene »terapevtske« kovinske verige.",
-  socialProofLabel: "Najbolj iskana kamnita zapestnica",
+    "Naraven hematit, tradicionalno povezan z občutkom stabilnosti in ravnotežja – v magnetni izvedbi, na isti osnovi kot naša najbolj priljubljena zapestnica, le v naravnem kamnu.",
+  socialProofLabel: "Naraven kamen · magnetna izvedba",
   benefits: [
     {
       icon: "star",
-      title: "Naravni hematit",
-      text: "Gladko brušen kamen z značilnim temnim sijajem – drugačen občutek kot jeklo ali baker: hladnejši na otip, težji v roki, bolj »draguljni«.",
-    },
-    {
-      icon: "bolt",
-      title: "Magnetna podpora ob zapestju",
-      text: "Hematit se tradicionalno uporablja v magnetnem nakitu. Namen: lokalni občutek opore in ravnotežja med nošenjem – ne zdravljenje.",
+      title: "Občutek stabilnosti",
+      text: "V tradiciji nošenja kamnov velja hematit za enega od t. i. »grounding« kamnov – povezan z občutkom zasidranosti in prisotnosti v telesu.",
     },
     {
       icon: "heart",
-      title: "Za tipkanje in vsakdan",
-      text: "Mnogi jo izberejo prav zato, ker veliko tipkajo ali vozijo: zapestnica ostane na mestu, ne štrli in ne moti manšete.",
+      title: "Umirjenost v vsakdanu",
+      text: "Mnogi ga nosijo za splošen občutek ravnotežja čez dan – diskretno, brez ceremonije in brez pretiranih obljub.",
     },
     {
-      icon: "check",
-      title: "Elastična / prilagodljiva izvedba",
-      text: "Enostavno namestite čez dlan – brez zapletene zaponke. Če velikost ne sedi, velja 14-dnevno vračilo.",
+      icon: "bolt",
+      title: "Magnetna izvedba",
+      text: "Pogosto v magnetni izvedbi – enaka osnova kot naša najbolj priljubljena terapevtska zapestnica, le v naravnem kamnu. Lokalni občutek opore, ne zdravljenje.",
     },
     {
       icon: "leaf",
-      title: "Brez tablet, brez ceremonije",
-      text: "Zjutraj jo nataknete in greste naprej. Ni aplikacije, ni polnjenja, ni »seje« – samo nošenje.",
+      title: "Naraven hematit",
+      text: "Gladko brušen kamen z značilno težo in temnim sijajem – drugačen občutek kot jeklo ali baker.",
+    },
+    {
+      icon: "check",
+      title: "Za tipkanje, vožnjo, pisarno",
+      text: "Ostane na mestu, ne štrli v manšeto. Zjutraj jo nataknete – ni aplikacije, ni polnjenja.",
     },
   ],
   materials: [
@@ -122,9 +122,14 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
         ordinary: "Lahka, »votla«",
       },
       {
-        label: "Namenjena vsakodnevnemu nošenju",
+        label: "Magnetna osnova (kot priljubljena zapestnica)",
+        magu: "Da – v kamnu",
+        ordinary: "Pogosto prazna trditev",
+      },
+      {
+        label: "Tradicionalna povezava s stabilnostjo",
         magu: true,
-        ordinary: "Pogosto samo okras",
+        ordinary: false,
       },
       {
         label: "Slovenska podpora in 14-dnevno vračilo",

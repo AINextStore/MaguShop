@@ -87,8 +87,6 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
     checkoutRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  const photoReviews = story.reviews.filter((r) => (r.images?.length ?? 0) > 0);
-
   return (
     <div
       className="hematite-lp min-h-screen text-[var(--lp-ink)]"
@@ -146,13 +144,32 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
               {story.socialProofLabel}
             </p>
             <h1 className="mt-5 text-[2.6rem] font-bold leading-[1.02] tracking-[-0.035em] text-[var(--lp-ink)] sm:text-5xl lg:text-[3.5rem]">
-              Hematit.
+              Stabilnost.
               <br />
-              <span className="text-[var(--lp-accent)]">Teža, ki ostane.</span>
+              <span className="text-[var(--lp-accent)]">V naravnem kamnu.</span>
             </h1>
-            <p className="mt-6 max-w-md text-base leading-[1.7] text-[var(--lp-muted)] md:text-lg">
-              {story.subtitle}
+            <p className="mt-6 max-w-lg text-base leading-[1.7] text-[var(--lp-muted)] md:text-lg">
+              Naraven hematit, tradicionalno povezan z občutkom stabilnosti in
+              ravnotežja. Magnetna izvedba – enaka osnova kot naša najbolj
+              priljubljena zapestnica, le v kamnu.
             </p>
+
+            <ul className="mt-7 space-y-2.5 text-sm text-[var(--lp-ink)]/90">
+              {[
+                "Občutek zasidranosti (tradicija »grounding« kamnov)",
+                "Umirjenost in ravnotežje v vsakdanu",
+                "Magnetna podpora – previdno, brez zdravstvenih trditev",
+              ].map((line) => (
+                <li key={line} className="flex items-start gap-2.5">
+                  <InlineIcon
+                    name="check"
+                    size={15}
+                    className="mt-0.5 shrink-0 text-[var(--lp-accent)]"
+                  />
+                  {line}
+                </li>
+              ))}
+            </ul>
 
             <div className="mt-8 flex flex-wrap items-end gap-5">
               <div>
@@ -165,13 +182,9 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
                   </p>
                 ) : null}
               </div>
-              <button
-                type="button"
-                onClick={scrollToCheckout}
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-[var(--lp-accent)] px-7 text-sm font-semibold text-[#0a0a0a] transition-opacity hover:opacity-90"
-              >
+              <CheckoutButton onClick={scrollToCheckout}>
                 Naroči zdaj
-              </button>
+              </CheckoutButton>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-[var(--lp-muted)]">
@@ -192,8 +205,85 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
         </div>
       </section>
 
-      {/* ── Product stage ── */}
+      {/* ── Pillar benefits ── */}
       <section className="border-t border-[var(--lp-line)] bg-[var(--lp-surface)]">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--lp-accent)]">
+              Tradicionalne koristi
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.02em] text-[var(--lp-ink)] md:text-4xl">
+              Zakaj ljudje nosijo hematit
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--lp-muted)] md:text-base">
+              Previdna formulacija – gre za tradicijo nošenja kamnov in subjektiven
+              občutek, ne za medicinsko trditev. Hematit ni zdravilo.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                num: "01",
+                title: "Stabilnost & zasidranost",
+                text: "V tradiciji nošenja kamnov velja hematit za enega od t. i. »grounding« kamnov – povezan z občutkom stabilnosti in prisotnosti v telesu.",
+              },
+              {
+                num: "02",
+                title: "Umirjenost",
+                text: "Mnogi ga nosijo za splošen občutek ravnotežja v vsakdanu: tipkanje, vožnja, dolg delovnik – kot tih opomnik, ne kot terapija.",
+              },
+              {
+                num: "03",
+                title: "Magnetna izvedba",
+                text: "Pogosto v magnetni izvedbi – enaka osnova kot naša najbolj priljubljena zapestnica, le v naravnem kamnu. Lokalni občutek opore za sklepe in počutje – brez pretiranih obljub.",
+              },
+            ].map((item) => (
+              <article
+                key={item.num}
+                className="flex flex-col border border-[var(--lp-line)] bg-[var(--lp-bg)] p-6 md:p-8"
+              >
+                <span className="text-[11px] font-bold tracking-[0.14em] text-[var(--lp-accent)]">
+                  {item.num}
+                </span>
+                <h3 className="mt-4 text-xl font-semibold tracking-[-0.01em] text-[var(--lp-ink)]">
+                  {item.title}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-[1.7] text-[var(--lp-muted)]">
+                  {item.text}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <p className="border border-[var(--lp-accent)]/30 bg-[var(--lp-accent-soft)] px-5 py-4 text-sm leading-relaxed text-[var(--lp-ink)]">
+              <strong className="font-semibold text-[var(--lp-accent)]">
+                Naraven hematit
+              </strong>
+              {" — "}
+              tradicionalno povezan z občutkom stabilnosti in ravnotežja.
+            </p>
+            <p className="border border-[var(--lp-accent)]/30 bg-[var(--lp-accent-soft)] px-5 py-4 text-sm leading-relaxed text-[var(--lp-ink)]">
+              <strong className="font-semibold text-[var(--lp-accent)]">
+                Magnetna izvedba
+              </strong>
+              {" — "}
+              enaka osnova kot naša najbolj priljubljena zapestnica, le v naravnem
+              kamnu.
+            </p>
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <CheckoutButton onClick={scrollToCheckout}>
+              Naroči hematit zapestnico
+            </CheckoutButton>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Product stage ── */}
+      <section className="border-t border-[var(--lp-line)] bg-[var(--lp-bg)]">
         <div className="mx-auto grid max-w-6xl gap-0 lg:grid-cols-2">
           <div className="relative aspect-[4/5] lg:aspect-auto lg:min-h-[560px]">
             <Image
@@ -211,6 +301,9 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
             <h2 className="mt-3 text-3xl font-bold tracking-[-0.02em] text-[var(--lp-ink)]">
               {title}
             </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--lp-muted)]">
+              {story.subtitle}
+            </p>
             <ul className="mt-8 space-y-5">
               {story.benefits.slice(0, 4).map((b) => (
                 <li key={b.title} className="border-b border-[var(--lp-line)] pb-5 last:border-0">
@@ -221,30 +314,25 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
                 </li>
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={scrollToCheckout}
-              className="mt-10 inline-flex h-12 w-full items-center justify-center rounded-xl border border-[var(--lp-accent)] bg-transparent text-sm font-semibold text-[var(--lp-accent)] transition-colors hover:bg-[var(--lp-accent-soft)] sm:w-auto sm:px-8"
-            >
+            <CheckoutButton onClick={scrollToCheckout} className="mt-10 w-full sm:w-auto">
               Pojdi na naročilo
-            </button>
+            </CheckoutButton>
           </div>
         </div>
       </section>
 
-      {/* ── Visual story ── */}
+      {/* ── Everyday use ── */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
         <div className="max-w-xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--lp-accent)]">
-            Zakaj hematit
+            V vsakdanu
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-[-0.02em] text-[var(--lp-ink)] md:text-4xl">
-            Pri čem ljudje pravijo, da jim pomaga
+            Kje jo ljudje najpogosteje nosijo
           </h2>
           <p className="mt-5 text-base leading-[1.7] text-[var(--lp-muted)]">
-            Ni zdravilo. Je temen kamen z magnetno podporo, ki ga kupci
-            najpogosteje nosijo pri tipkanju, miški, vožnji in večerni utrujenosti
-            zapestja – za občutek opore in lažje sproščanje, ne za »zdravljenje«.
+            Subjektiven občutek opore in umirjenosti – pri tipkanju, miški, vožnji
+            in dolgem dnevu. Brez »zdravi«, brez čudežev.
           </p>
         </div>
 
@@ -252,19 +340,19 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
           {[
             {
               title: "Tipkanje & miška",
-              text: "Občutek lokalne opore, ko je zapestje ure dolgo v isti drži.",
+              text: "Lokalni občutek opore, ko je zapestje ure dolgo v isti drži.",
             },
             {
-              title: "Telefon & baza palca",
-              text: "Diskretna teža kot opomnik, da ne stiskate pretirano.",
+              title: "Telefon",
+              text: "Teža kamna kot blag opomnik, da ne stiskate pretirano.",
             },
             {
               title: "Vožnja",
-              text: "Mnogi jo nosijo na strani volana – za sproščen prijem.",
+              text: "Na strani volana – za bolj sproščen prijem.",
             },
             {
-              title: "Pisarna / stres",
-              text: "Elegantna, temna – brez videza »medicinskega« pripomočka.",
+              title: "Pisarna",
+              text: "Temen, diskreten nakit – ne izgleda kot medicinski pripomoček.",
             },
           ].map((item) => (
             <li
@@ -280,6 +368,12 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
             </li>
           ))}
         </ul>
+
+        <div className="mt-10 flex justify-center">
+          <CheckoutButton onClick={scrollToCheckout}>
+            Želim hematit zapestnico
+          </CheckoutButton>
+        </div>
 
         <div className="mt-12 grid gap-3 sm:grid-cols-3">
           {[
@@ -337,6 +431,9 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
                 </li>
               ))}
             </ol>
+            <CheckoutButton onClick={scrollToCheckout} className="mt-10">
+              Naroči hematit zapestnico
+            </CheckoutButton>
           </div>
         </div>
       </section>
@@ -374,77 +471,36 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
             </div>
           ))}
         </div>
+        <div className="mt-8 flex justify-center">
+          <CheckoutButton onClick={scrollToCheckout}>
+            Izberi hematit MAGU
+          </CheckoutButton>
+        </div>
       </section>
 
-      {/* ── Reviews ── */}
+      {/* ── Reviews slider ── */}
       <section className="border-t border-[var(--lp-line)] bg-[var(--lp-surface)] py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--lp-accent)]">
-            Mnenja
-          </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-[-0.02em] text-[var(--lp-ink)]">
-            Kaj pravijo kupci
-          </h2>
-
-          {photoReviews.length > 0 && (
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
-              {photoReviews.map((r) => (
-                <blockquote
-                  key={r.name}
-                  className="overflow-hidden border border-[var(--lp-line)] bg-[var(--lp-elevated)]"
-                >
-                  <div className="relative aspect-[4/3]">
-                    <Image
-                      src={r.images![0]}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 640px) 100vw, 33vw"
-                    />
-                  </div>
-                  <div className="p-5">
-                    <Stars rating={r.rating} />
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--lp-muted)]">
-                      &ldquo;{r.text}&rdquo;
-                    </p>
-                    <footer className="mt-4 text-xs font-semibold text-[var(--lp-ink)]">
-                      {r.name}
-                      {r.meta ? (
-                        <span className="font-normal text-[var(--lp-muted)]">
-                          {" "}
-                          · {r.meta}
-                        </span>
-                      ) : null}
-                    </footer>
-                  </div>
-                </blockquote>
-              ))}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--lp-accent)]">
+                Mnenja
+              </p>
+              <h2 className="mt-3 text-3xl font-bold tracking-[-0.02em] text-[var(--lp-ink)]">
+                Kaj pravijo kupci
+              </h2>
             </div>
-          )}
+            <CheckoutButton onClick={scrollToCheckout} variant="outline">
+              Naroči zdaj
+            </CheckoutButton>
+          </div>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {story.reviews
-              .filter((r) => !r.images?.length)
-              .map((r) => (
-                <blockquote
-                  key={r.name}
-                  className="border border-[var(--lp-line)] bg-[var(--lp-bg)] p-6"
-                >
-                  <Stars rating={r.rating} />
-                  <p className="mt-4 text-sm leading-relaxed text-[var(--lp-muted)]">
-                    &ldquo;{r.text}&rdquo;
-                  </p>
-                  <footer className="mt-5 text-xs font-semibold text-[var(--lp-ink)]">
-                    {r.name}
-                    {r.meta ? (
-                      <span className="font-normal text-[var(--lp-muted)]">
-                        {" "}
-                        · {r.meta}
-                      </span>
-                    ) : null}
-                  </footer>
-                </blockquote>
-              ))}
+          <ReviewsSlider reviews={story.reviews} />
+
+          <div className="mt-10 flex justify-center">
+            <CheckoutButton onClick={scrollToCheckout}>
+              Prepričan? Pojdi na naročilo
+            </CheckoutButton>
           </div>
         </div>
       </section>
@@ -483,6 +539,11 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
               </p>
             </div>
           ))}
+        </div>
+        <div className="mt-8 flex justify-center">
+          <CheckoutButton onClick={scrollToCheckout}>
+            Naroči z 14-dnevnim vračilom
+          </CheckoutButton>
         </div>
       </section>
 
@@ -530,6 +591,133 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
           ← Nazaj v Magu Shop
         </Link>
       </footer>
+    </div>
+  );
+}
+
+function CheckoutButton({
+  onClick,
+  children,
+  className,
+  variant = "solid",
+}: {
+  onClick: () => void;
+  children: React.ReactNode;
+  className?: string;
+  variant?: "solid" | "outline";
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-12 items-center justify-center rounded-xl px-7 text-sm font-semibold transition-opacity hover:opacity-90",
+        variant === "solid"
+          ? "bg-[var(--lp-accent)] text-[#0a0a0a]"
+          : "border border-[var(--lp-accent)] bg-transparent text-[var(--lp-accent)] hover:bg-[var(--lp-accent-soft)]",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ReviewsSlider({
+  reviews,
+}: {
+  reviews: MaguProductStoryContent["reviews"];
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  function scrollByCards(direction: -1 | 1) {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-review-card]");
+    const amount = card ? card.offsetWidth + 16 : el.clientWidth * 0.8;
+    el.scrollBy({ left: direction * amount, behavior: "smooth" });
+  }
+
+  return (
+    <div className="mt-10">
+      <div className="mb-4 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => scrollByCards(-1)}
+          aria-label="Prejšnja mnenja"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--lp-line)] text-[var(--lp-ink)] transition-colors hover:border-[var(--lp-accent)] hover:text-[var(--lp-accent)]"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path
+              d="M15 6l-6 6 6 6"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollByCards(1)}
+          aria-label="Naslednja mnenja"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--lp-line)] text-[var(--lp-ink)] transition-colors hover:border-[var(--lp-accent)] hover:text-[var(--lp-accent)]"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path
+              d="M9 6l6 6-6 6"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {reviews.map((r) => (
+          <blockquote
+            key={r.name}
+            data-review-card
+            className="flex w-[85%] shrink-0 snap-start flex-col overflow-hidden border border-[var(--lp-line)] bg-[var(--lp-elevated)] sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] xl:w-[calc(25%-12px)]"
+          >
+            {r.images?.[0] ? (
+              <div className="relative aspect-[4/3]">
+                <Image
+                  src={r.images[0]}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, 25vw"
+                />
+              </div>
+            ) : null}
+            <div className="flex flex-1 flex-col p-5">
+              <Stars rating={r.rating} />
+              <p className="mt-3 line-clamp-5 flex-1 text-sm leading-relaxed text-[var(--lp-muted)]">
+                &ldquo;{r.text}&rdquo;
+              </p>
+              <footer className="mt-4 text-xs font-semibold text-[var(--lp-ink)]">
+                {r.name}
+                {r.meta ? (
+                  <span className="font-normal text-[var(--lp-muted)]">
+                    {" "}
+                    · {r.meta}
+                  </span>
+                ) : null}
+              </footer>
+            </div>
+          </blockquote>
+        ))}
+      </div>
+
+      <p className="mt-3 text-center text-[11px] text-[var(--lp-muted)] sm:hidden">
+        Podrsajte za več mnenj →
+      </p>
     </div>
   );
 }
