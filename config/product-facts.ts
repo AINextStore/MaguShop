@@ -83,6 +83,31 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
     disclaimer:
       "Ne zdravi bolezni. Pri vztrajnih težavah poiščite zdravniški nasvet.",
   },
+  "hematit-zapestnica-magu": {
+    materials:
+      "Brušeni hematitni členi (naravni kamen), magnetni členi, elastična notranja povezava, gladko brušenje robov.",
+    howToUse:
+      "Potisnite čez dlan na zapestje. Nosite na delovnem zapestju (ali nasproti uri). Snemite pred tušem in bazenom.",
+    timeToRelief:
+      "Občutek teže in opore je takojšen; ali vam sedi kot vsakodnevni kos, se pokaže v prvem tednu.",
+    sizeFit:
+      "Elastična izvedba za večino zapestij; zelo majhna ali zelo široka zapestja preizkusite doma (14-dnevno vračilo).",
+    intendedUse:
+      "Elegantna kamnita zapestnica z magnetno podporo za vsakodnevno udobje – ni medicinski pripomoček.",
+    disclaimer:
+      "Ni zdravilo. Pri vztrajnih bolečinah se posvetujte z zdravnikom.",
+  },
+  "hematit-zapestnica": {
+    materials:
+      "Brušeni hematitni členi, magnetni elementi, elastična povezava.",
+    howToUse:
+      "Nataknite čez dlan, prilagodite položaj, nosite čez dan; snemite pred vodo.",
+    timeToRelief:
+      "Takojšen občutek teže; rutina se oblikuje v nekaj dneh.",
+    sizeFit: "Elastična – preizkusite 14 dni.",
+    intendedUse: "Vsakodnevna kamnita zapestnica z magnetno podporo.",
+    disclaimer: "Ni zdravilo.",
+  },
   "magnetni-pas-za-vrat": {
     materials:
       "Tekstilni pas z vgrajenimi magneti za lokalno podporo vratu; mehak stik s kožo.",
@@ -106,6 +131,9 @@ export function getProductFacts(slug: string): ProductFactSheet {
   const key = slug.toLowerCase();
   if (key.includes("gel-kapa") || key.includes("migren")) {
     return FACTS_BY_SLUG["gel-kapa-za-migreno"];
+  }
+  if (key.includes("hematit")) {
+    return FACTS_BY_SLUG["hematit-zapestnica-magu"];
   }
   if (key.includes("zapestnica")) {
     return FACTS_BY_SLUG["terapevtska-zapestnica-z-energijo"];

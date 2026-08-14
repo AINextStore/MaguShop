@@ -37,6 +37,10 @@ export interface MaguReview {
   name: string;
   rating: number;
   text: string;
+  /** Optional city / context under the name */
+  meta?: string;
+  /** Customer photos (product on wrist, unboxing, etc.) */
+  images?: string[];
 }
 
 export interface MaguFaqItem {

@@ -10,6 +10,7 @@ import {
   sharedShippingFaq,
   type MaguProductStoryContent,
 } from "./types";
+import { hematiteBraceletStory } from "./hematite-bracelet";
 
 const braceletStory: MaguProductStoryContent = defineStory({
   displayName: "Terapevtska zapestnica MAGU",
@@ -2860,6 +2861,8 @@ export const maguStories: Record<string, MaguProductStoryContent> = {
   "terapevtska-zapestnica-z-energijo": braceletStory,
   "terapevtska-zapestnica-magu": braceletStory,
   "bakrena-magnetna-zapestnica-magu": copperBraceletStory,
+  "hematit-zapestnica-magu": hematiteBraceletStory,
+  "hematit-zapestnica": hematiteBraceletStory,
   "gel-kapa-za-migreno": gelCapStory,
   "super-gel-kapa-za-migreno": gelCapStory,
   "sencilna-maska-za-oci-z-gel-obkladkom-magu": eyeMaskStory,

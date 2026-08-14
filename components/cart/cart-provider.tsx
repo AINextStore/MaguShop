@@ -31,6 +31,7 @@ interface CartContextValue {
     productId: number,
     quantity?: number,
     product?: CartProductSnapshot,
+    options?: { openDrawer?: boolean },
   ) => Promise<void>;
   updateItem: (key: string, quantity: number) => Promise<void>;
   removeItem: (key: string) => Promise<void>;
@@ -117,11 +118,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
       productId: number,
       quantity = 1,
       product?: CartProductSnapshot,
+      options?: { openDrawer?: boolean },
     ) => {
-      // Instant UI — open drawer + badge before any network wait.
-      setJustAdded(true);
-      setIsCartOpen(true);
-      window.setTimeout(() => setJustAdded(false), 1800);
+      const openDrawer = options?.openDrawer !== false;
+
+      if (openDrawer) {
+        setJustAdded(true);
+        setIsCartOpen(true);
+        window.setTimeout(() => setJustAdded(false), 1800);
+      }
 
       const snapshot =
         product ??

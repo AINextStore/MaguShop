@@ -90,6 +90,51 @@ export const productDemos: ProductDemo[] = [
     },
   },
   {
+    id: "hematit-zapestnica",
+    slugIncludes: ["hematit"],
+    title: "Kako nositi hematit zapestnico",
+    subtitle:
+      "Od namestitve do vsakodnevne rutine – brez zapletene zaponke.",
+    sequence: [
+      {
+        label: "01",
+        title: "Potisnite čez dlan",
+        text: "Rahlo raztegnete in potisnete čez dlan na zapestje.",
+        visual: "open-clasp",
+      },
+      {
+        label: "02",
+        title: "Izberite stran",
+        text: "Dominantno zapestje za tipkanje – ali nasprotno od ure.",
+        visual: "fit-wrist",
+      },
+      {
+        label: "03",
+        title: "Snemite pred vodo",
+        text: "Nosite čez dan; pred tušem in bazenom jo snemite.",
+        visual: "wear-day",
+      },
+    ],
+    beforeAfter: {
+      before: {
+        title: "Brez hematita",
+        points: [
+          "Zapestje po tipkanju ostane »prazno«",
+          "Nakit, ki moti manšeto",
+          "Kovinske verige, ki ne sedijo estetsko",
+        ],
+      },
+      after: {
+        title: "Z hematit MAGU",
+        points: [
+          "Temen, diskreten kamen",
+          "Teža, ki jo hitro privadite",
+          "Rutina, ki ne zahteva aplikacije",
+        ],
+      },
+    },
+  },
+  {
     id: "zapestnica",
     slugIncludes: ["zapestnica"],
     title: "Kako namestiti zapestnico",

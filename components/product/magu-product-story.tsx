@@ -10,26 +10,43 @@ interface MaguProductStoryProps {
   story: MaguProductStoryContent;
   /** Live product price from WooCommerce (for value section) */
   productPrice: number;
+  /** Hide sections already covered on a landing page */
+  omit?: Array<
+    | "benefits"
+    | "materials"
+    | "timeline"
+    | "howTo"
+    | "comparison"
+    | "reviews"
+    | "value"
+    | "faq"
+    | "guarantee"
+  >;
 }
 
 export function MaguProductStory({
   story,
   productPrice,
+  omit = [],
 }: MaguProductStoryProps) {
+  const skip = new Set(omit);
   return (
     <div className="mt-16 space-y-16 md:mt-20 md:space-y-20">
-      <BenefitsSection benefits={story.benefits} />
-      <MaterialsSection materials={story.materials} />
-      <TimelineSection timeline={story.timeline} />
-      <HowToSection steps={story.howTo} />
-      <ComparisonSection comparison={story.comparison} />
-      <ReviewsSection reviews={story.reviews} />
-      <ValueSection
-        value={story.value}
-        productPrice={productPrice}
-      />
-      <FaqSection faq={story.faq} />
-      <GuaranteeSection guarantee={story.guarantee} />
+      {!skip.has("benefits") && <BenefitsSection benefits={story.benefits} />}
+      {!skip.has("materials") && <MaterialsSection materials={story.materials} />}
+      {!skip.has("timeline") && <TimelineSection timeline={story.timeline} />}
+      {!skip.has("howTo") && <HowToSection steps={story.howTo} />}
+      {!skip.has("comparison") && (
+        <ComparisonSection comparison={story.comparison} />
+      )}
+      {!skip.has("reviews") && <ReviewsSection reviews={story.reviews} />}
+      {!skip.has("value") && (
+        <ValueSection value={story.value} productPrice={productPrice} />
+      )}
+      {!skip.has("faq") && <FaqSection faq={story.faq} />}
+      {!skip.has("guarantee") && (
+        <GuaranteeSection guarantee={story.guarantee} />
+      )}
     </div>
   );
 }
@@ -373,15 +390,70 @@ function ReviewsSection({
 }: {
   reviews: MaguProductStoryContent["reviews"];
 }) {
+  const withPhotos = reviews.filter((r) => (r.images?.length ?? 0) > 0);
+  const textOnly = reviews.filter((r) => !r.images?.length);
+
   return (
     <section>
       <SectionHeading
         label="Ocene kupcev"
         title="Resnične izkušnje"
-        description="Kratke, konkretne zgodbe – ne generični »super izdelek«."
+        description="Kratke, konkretne zgodbe – vključno s fotografijami nošenja, kjer so na voljo."
       />
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
-        {reviews.map((r) => (
+
+      {withPhotos.length > 0 && (
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {withPhotos.map((r) => (
+            <blockquote key={r.name} className="flex flex-col">
+              <Card className="flex h-full flex-col overflow-hidden !p-0">
+                <div className="relative aspect-[4/3] bg-[var(--color-background-subtle)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={r.images![0]}
+                    alt={`Fotografija kupca: ${r.name}`}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-5 md:p-6">
+                  <div
+                    className="flex gap-0.5 text-[var(--color-accent)]"
+                    aria-hidden
+                  >
+                    {[...Array(r.rating)].map((_, i) => (
+                      <InlineIcon key={i} name="star" size={13} filled />
+                    ))}
+                  </div>
+                  <p className="mt-3 text-sm leading-[1.7] text-[var(--color-text-secondary)]">
+                    &ldquo;{r.text}&rdquo;
+                  </p>
+                  <footer className="mt-auto flex items-center gap-3 border-t border-[var(--color-border)] pt-4">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)]/10 text-sm font-bold text-[var(--color-accent)]">
+                      {r.name.charAt(0)}
+                    </span>
+                    <div>
+                      <cite className="not-italic text-sm font-semibold text-[var(--color-text-primary)]">
+                        {r.name}
+                      </cite>
+                      <p className="text-xs text-[var(--color-text-secondary)]">
+                        {r.meta ?? "Preverjen nakup"}
+                      </p>
+                    </div>
+                  </footer>
+                </div>
+              </Card>
+            </blockquote>
+          ))}
+        </div>
+      )}
+
+      <div
+        className={cn(
+          "grid gap-4 md:grid-cols-2",
+          withPhotos.length > 0 ? "mt-4" : "mt-10",
+        )}
+      >
+        {(withPhotos.length > 0 ? textOnly : reviews).map((r) => (
           <blockquote key={r.name}>
             <Card className="h-full">
               <div className="flex gap-0.5 text-[var(--color-accent)]" aria-hidden>
@@ -406,7 +478,7 @@ function ReviewsSection({
                       size={11}
                       className="text-[var(--color-accent)]"
                     />
-                    Preverjen nakup
+                    {r.meta ?? "Preverjen nakup"}
                   </p>
                 </div>
               </footer>

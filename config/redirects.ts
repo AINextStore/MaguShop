@@ -12,6 +12,16 @@ const manualRedirects = [
     destination: "/product/gel-kapa-za-migreno/",
     permanent: true,
   },
+  {
+    source: "/hematit-zapestnica",
+    destination: "/landing/hematit-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/hematit-zapestnica/",
+    destination: "/landing/hematit-zapestnica/",
+    permanent: true,
+  },
 ] as const;
 
 /**

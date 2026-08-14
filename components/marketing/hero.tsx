@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { InlineIcon } from "@/components/ui/inline-icons";
+import { ProductGrid } from "@/components/product/product-grid";
 import { siteConfig } from "@/config/site";
 import type { Product } from "@/lib/woocommerce/types";
-import { formatPrice } from "@/lib/utils/format-price";
 
 const FALLBACK_FEATURED = {
   slug: "gel-kapa-za-migreno",
@@ -117,65 +117,28 @@ export function Hero({ featured = null, showcase = [] }: HeroProps) {
         </Link>
       </div>
 
-      {/* ── Product rail ── */}
+      {/* ── Product rail (same cards as homepage spotlight) ── */}
       {rail.length > 0 && (
-        <div className="border-t border-[var(--color-border)] bg-[var(--color-background)]">
-          <Container className="py-8 md:py-10">
-            <div className="mb-6 flex items-end justify-between gap-4">
+        <div className="border-t border-[var(--color-border)] bg-[var(--color-background-subtle)]">
+          <Container className="py-10 md:py-12">
+            <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-secondary)]">
+                <p className="section-label text-[var(--color-accent)]">
                   Izstopajoči izdelki
                 </p>
-                <p className="mt-1 text-lg font-semibold tracking-[-0.01em] text-[var(--color-text-primary)] md:text-xl">
+                <h2 className="section-title mt-3 text-2xl md:text-3xl">
                   Gel kapa &amp; magnetne zapestnice
-                </p>
+                </h2>
               </div>
               <Link
                 href="/trgovina/"
                 className="shrink-0 text-sm font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
               >
-                Vsa trgovina →
+                Poglej vse izdelke →
               </Link>
             </div>
 
-            <ul className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {rail.map((product, index) => {
-                const image = product.images[0];
-                return (
-                  <li
-                    key={product.id}
-                    className={
-                      index >= 4 ? "hidden xl:block" : index >= 3 ? "hidden lg:block" : ""
-                    }
-                  >
-                    <Link
-                      href={`/product/${product.slug}/`}
-                      className="group block"
-                    >
-                      <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-[var(--color-background-subtle)]">
-                        {image ? (
-                          <Image
-                            src={image.src}
-                            alt={image.alt || product.name}
-                            fill
-                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                            sizes="(max-width: 640px) 50vw, (max-width: 1280px) 25vw, 200px"
-                          />
-                        ) : null}
-                      </div>
-                      <div className="mt-3">
-                        <p className="truncate text-sm font-semibold tracking-[-0.01em] text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-accent)]">
-                          {product.name.replace(/\s+MAGU$/i, "")}
-                        </p>
-                        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                          {formatPrice(product.price)}
-                        </p>
-                      </div>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <ProductGrid products={rail} size="compact" />
           </Container>
         </div>
       )}
