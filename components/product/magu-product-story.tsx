@@ -548,7 +548,7 @@ function FaqSection({ faq }: { faq: MaguProductStoryContent["faq"] }) {
         label="Pogosta vprašanja"
         title="Vse, kar vas zanima pred nakupom"
       />
-      <div className="mx-auto mt-10 max-w-3xl overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+      <div className="mt-10 w-full overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
         {faq.map((item, index) => {
           const isOpen = open === index;
           return (

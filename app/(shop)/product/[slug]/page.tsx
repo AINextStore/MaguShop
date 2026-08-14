@@ -101,7 +101,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     maguStory?.faq?.length ? faqJsonLd(maguStory.faq) : null;
 
   return (
-    <div className="premium-page min-h-screen pb-24 lg:pb-0">
+    <div className="premium-page min-h-screen pb-24">
       <Container className="py-8 md:py-12">
         <JsonLd data={breadcrumbSchema} />
         <JsonLd data={productSchema} />

@@ -48,82 +48,45 @@ export function StickyAddToCart({
   }, [observeRef]);
 
   return (
-    <>
-      {/* Mobile — bottom bar */}
-      <div
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border)] bg-white/95 backdrop-blur-lg transition-transform duration-300 ease-out lg:hidden",
-          "pb-[max(1rem,env(safe-area-inset-bottom))] pt-3",
-          show ? "translate-y-0" : "pointer-events-none translate-y-full",
-        )}
-        aria-hidden={!show}
-      >
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4">
-          <div className="min-w-0 shrink-0">
-            <p className="truncate text-xs text-[var(--color-text-secondary)]">
-              {productName}
-            </p>
-            <p className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-              {formatPrice(price)}
-            </p>
+    <div
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border)] bg-white/95 backdrop-blur-lg transition-transform duration-300 ease-out",
+        "pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3",
+        show ? "translate-y-0" : "pointer-events-none translate-y-full",
+      )}
+      aria-hidden={!show}
+    >
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+        {image ? (
+          <div className="relative hidden h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--color-background-subtle)] sm:block">
+            <Image
+              src={image}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="48px"
+            />
           </div>
-          <AddToCartButton
-            productId={product.id}
-            productName={productName}
-            quantity={quantity}
-            disabled={disabled}
-            size="md"
-            className="flex-1"
-            product={product}
-          />
+        ) : null}
+        <div className="min-w-0 flex-1 sm:flex-none">
+          <p className="truncate text-xs font-medium text-[var(--color-text-secondary)] sm:text-sm sm:font-semibold sm:text-[var(--color-text-primary)]">
+            {productName}
+          </p>
+          <p className="text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)] sm:text-lg">
+            {formatPrice(price)}
+          </p>
         </div>
+        <AddToCartButton
+          productId={product.id}
+          productName={productName}
+          quantity={quantity}
+          disabled={disabled}
+          size="md"
+          fullWidth={false}
+          className="min-w-[9.5rem] shrink-0 sm:min-w-[200px]"
+          product={product}
+        />
       </div>
-
-      {/* Desktop — top bar under site header */}
-      <div
-        className={cn(
-          "fixed inset-x-0 top-[6.5rem] z-40 hidden border-b border-[var(--color-border)] bg-white/95 backdrop-blur-lg transition-all duration-300 ease-out lg:block",
-          show
-            ? "translate-y-0 opacity-100"
-            : "pointer-events-none -translate-y-3 opacity-0",
-        )}
-        aria-hidden={!show}
-      >
-        <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-4">
-            {image ? (
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--color-background-subtle)]">
-                <Image
-                  src={image}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  sizes="48px"
-                />
-              </div>
-            ) : null}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
-                {productName}
-              </p>
-              <p className="mt-0.5 text-sm font-bold text-[var(--color-accent)]">
-                {formatPrice(price)}
-              </p>
-            </div>
-          </div>
-
-          <AddToCartButton
-            productId={product.id}
-            productName={productName}
-            quantity={quantity}
-            disabled={disabled}
-            size="md"
-            fullWidth={false}
-            className="min-w-[200px] shrink-0"
-            product={product}
-          />
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
