@@ -239,13 +239,47 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
             Zakaj hematit
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-[-0.02em] text-[var(--lp-ink)] md:text-4xl">
-            Temen kamen. Diskretna teža. Vsakdan.
+            Pri čem ljudje pravijo, da jim pomaga
           </h2>
           <p className="mt-5 text-base leading-[1.7] text-[var(--lp-muted)]">
-            Ni bleščeča veriga in ni bakren okras. Hematit ima gostoto, ki jo
-            začutiš – in obliko, ki gre z uro, manšeto in tipkovnico.
+            Ni zdravilo. Je temen kamen z magnetno podporo, ki ga kupci
+            najpogosteje nosijo pri tipkanju, miški, vožnji in večerni utrujenosti
+            zapestja – za občutek opore in lažje sproščanje, ne za »zdravljenje«.
           </p>
         </div>
+
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              title: "Tipkanje & miška",
+              text: "Občutek lokalne opore, ko je zapestje ure dolgo v isti drži.",
+            },
+            {
+              title: "Telefon & baza palca",
+              text: "Diskretna teža kot opomnik, da ne stiskate pretirano.",
+            },
+            {
+              title: "Vožnja",
+              text: "Mnogi jo nosijo na strani volana – za sproščen prijem.",
+            },
+            {
+              title: "Pisarna / stres",
+              text: "Elegantna, temna – brez videza »medicinskega« pripomočka.",
+            },
+          ].map((item) => (
+            <li
+              key={item.title}
+              className="border border-[var(--lp-line)] bg-[var(--lp-elevated)] p-5"
+            >
+              <p className="text-sm font-semibold text-[var(--lp-accent)]">
+                {item.title}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--lp-muted)]">
+                {item.text}
+              </p>
+            </li>
+          ))}
+        </ul>
 
         <div className="mt-12 grid gap-3 sm:grid-cols-3">
           {[
@@ -458,7 +492,7 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
         id="narocilo"
         className="border-t border-[var(--lp-line)] bg-[#f3efe6] text-[#111]"
       >
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <div className="text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a7350]">
               Naročilo

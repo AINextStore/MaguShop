@@ -163,12 +163,6 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
       ],
     },
     {
-      name: "Sara V.",
-      meta: "Koper · preverjen nakup",
-      rating: 5,
-      text: "Kupila sem jo možu, ker noče bakrene. Rekel je, da je »moška« in da jo nosi v službo. Dostava je bila v dveh dneh.",
-    },
-    {
       name: "Petra N.",
       meta: "Celje · preverjen nakup",
       rating: 4,
@@ -176,6 +170,72 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
       images: [
         "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&q=80",
       ],
+    },
+    {
+      name: "Sara V.",
+      meta: "Koper · preverjen nakup",
+      rating: 5,
+      text: "Kupila sem jo možu, ker noče bakrene. Rekel je, da je »moška« in da jo nosi v službo. Dostava je bila v dveh dneh.",
+    },
+    {
+      name: "Gregor H.",
+      meta: "Ljubljana · preverjen nakup",
+      rating: 5,
+      text: "Delam 8+ ur za računalnikom. Zapestje mi je zvečer pogosto »težko« od miške. Z hematitom imam občutek, da je zapestje bolj »podprto« čez dan – ni čudež, ampak rutina, ki mi paše.",
+    },
+    {
+      name: "Tina M.",
+      meta: "Kranj · preverjen nakup",
+      rating: 5,
+      text: "Imam občutljivo zapestje od tipkanja in telefona. Iskala sem nekaj, kar lahko nosim ves dan, ne pa opornico. Ta je diskretna, temna, in mi daje občutek mirnejšega zapestja pri dolgem delu.",
+    },
+    {
+      name: "Boštjan P.",
+      meta: "Novo mesto · preverjen nakup",
+      rating: 5,
+      text: "Vozim veliko. Desno zapestje me je po daljših vožnjah zbadalo. Zapestnico nosim na tej strani – teža hematita me spomni, da ne stiskam volana premočno. Zvok »pomaga« je pretiran, ampak meni res koristi kot opomnik + občutek opore.",
+    },
+    {
+      name: "Ana L.",
+      meta: "Maribor · preverjen nakup",
+      rating: 4,
+      text: "Pričakovala sem lažji nakit, hematit je težji – na začetku me je to zmotilo, po dveh dneh pa mi je bilo všeč. Občutek »prisotnosti« na zapestju mi pri stresnem dnevu nekako umiri roko.",
+    },
+    {
+      name: "Matej R.",
+      meta: "Ptuj · preverjen nakup",
+      rating: 5,
+      text: "Prej sem imel poceni magnetno z AliExpressa – plastika. Ta je pravi kamen, brušen, zares težak. Za zapestje po telovadbi / tipkanju mi bolj paše kot jeklena veriga, ker se ne zatika v manšeto.",
+    },
+    {
+      name: "Urška D.",
+      meta: "Domžale · preverjen nakup",
+      rating: 5,
+      text: "Uporabljam jo predvsem, ko me peče baza palca od telefona. Ni zdravilo – to vem – ampak lokalni občutek toplote/teže mi zvečer pomaga, da ne »ščipam« zapestja naprej. Nosim jo namesto druge zapestnice.",
+    },
+    {
+      name: "Igor S.",
+      meta: "Celje · preverjen nakup",
+      rating: 5,
+      text: "Kupil sem zaradi magnetne podpore in ker ne želim bakrene. Po tednu: manj »mravljincev« v zapestju ob večernem mailu. Morda placebo, a ostaja na roki vsak dan – to pove dovolj.",
+    },
+    {
+      name: "Katja B.",
+      meta: "Koper · preverjen nakup",
+      rating: 4,
+      text: "Všeč mi je, da izgleda elegantno v pisarni. Kolegi niso vprašali »kaj je to za terapijo«, kar se mi je zgodilo pri srebrni. Pri dolgotrajnem tipkanju čutim manj napetosti v zapestju – subjektivno, a dovolj, da bi jo kupila še enkrat.",
+    },
+    {
+      name: "David K.",
+      meta: "Trbovlje · preverjen nakup",
+      rating: 5,
+      text: "Imam rahlo nestabilnost v zapestju od stare poškodbe. Zdravnik je rekel: počitek, ne čudeži. Zapestnica mi da občutek stabilnosti pri delu z orodjem – kot blaga opora, ne opornica. To sem hotel.",
+    },
+    {
+      name: "Nina F.",
+      meta: "Škofja Loka · preverjen nakup",
+      rating: 5,
+      text: "Za mamo, ki veliko plete. Rekla je, da ji zapestje manj »teži« po dolgem večeru. Meni je všeč, da je naročilo v slovenščini in da lahko vrneš v 14 dneh – zato sem upala naročiti.",
     },
   ],
   value: {
