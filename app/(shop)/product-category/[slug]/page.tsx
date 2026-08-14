@@ -3,12 +3,9 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { CategoryCatalog } from "@/components/shop/category-catalog";
 import { Container } from "@/components/ui/container";
+import { featuredCategories } from "@/config/featured-categories";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import {
-  getCategories,
-  getCategoryBySlug,
-  getProducts,
-} from "@/lib/woocommerce/products";
+import { getCategories, getProducts } from "@/lib/woocommerce/products";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -16,16 +13,18 @@ interface CategoryPageProps {
 
 export const revalidate = 60;
 
-export async function generateStaticParams() {
-  const categories = await getCategories();
-  return categories.map((c) => ({ slug: c.slug }));
+/** Local slugs only — avoids WC API during path discovery (build timeouts). */
+export function generateStaticParams() {
+  return featuredCategories.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = await getCategoryBySlug(slug);
+  const products = await getProducts();
+  const categories = await getCategories(products);
+  const category = categories.find((c) => c.slug === slug);
   if (!category) return {};
 
   return buildPageMetadata({
@@ -40,10 +39,8 @@ export async function generateMetadata({
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const allProducts = await getProducts();
-  const [category, categories] = await Promise.all([
-    getCategoryBySlug(slug),
-    getCategories(allProducts),
-  ]);
+  const categories = await getCategories(allProducts);
+  const category = categories.find((c) => c.slug === slug);
 
   if (!category) {
     notFound();

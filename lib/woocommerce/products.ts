@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { cacheTags, revalidateTimes } from "@/lib/cache/tags";
 import {
   applyCanonicalProductSlug,
@@ -26,30 +28,63 @@ type WCCategoryRow = {
   parent: number;
 };
 
+const WC_FETCH_TIMEOUT_MS = 20_000;
+
 async function wcFetch<T>(
   endpoint: string,
-  options: RequestInit = {},
+  options: RequestInit & { next?: NextFetchRequestConfig } = {},
 ): Promise<T> {
   const baseUrl = process.env.WC_STORE_URL?.replace(/\/$/, "");
   const key = process.env.WC_CONSUMER_KEY!;
   const secret = process.env.WC_CONSUMER_SECRET!;
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
 
-  const res = await fetch(`${baseUrl}/wp-json/wc/v3/${endpoint}`, {
-    ...options,
-    headers: {
-      Authorization: `Basic ${auth}`,
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-    next: { tags: [cacheTags.products] },
-  });
+  const { next: nextConfig, signal: userSignal, ...rest } = options;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), WC_FETCH_TIMEOUT_MS);
 
-  if (!res.ok) {
-    throw new Error(`WooCommerce API error: ${res.status} ${endpoint}`);
+  if (userSignal) {
+    if (userSignal.aborted) controller.abort();
+    else {
+      userSignal.addEventListener("abort", () => controller.abort(), {
+        once: true,
+      });
+    }
   }
 
-  return res.json() as Promise<T>;
+  try {
+    const res = await fetch(`${baseUrl}/wp-json/wc/v3/${endpoint}`, {
+      ...rest,
+      signal: controller.signal,
+      headers: {
+        Authorization: `Basic ${auth}`,
+        "Content-Type": "application/json",
+        ...rest.headers,
+      },
+      next: {
+        revalidate: revalidateTimes.shop,
+        ...nextConfig,
+        tags: [
+          ...(nextConfig?.tags ?? []),
+          // Keep a shared products tag only when caller didn't set tags
+          ...(!nextConfig?.tags?.length ? [cacheTags.products] : []),
+        ],
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`WooCommerce API error: ${res.status} ${endpoint}`);
+    }
+
+    return res.json() as Promise<T>;
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error(`WooCommerce API timeout after ${WC_FETCH_TIMEOUT_MS}ms: ${endpoint}`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 /** Fetch every published product (paginated — WC caps at 100/page). */
@@ -61,7 +96,12 @@ async function fetchAllPublishedProducts(): Promise<WCProduct[]> {
   while (page <= 20) {
     const batch = await wcFetch<WCProduct[]>(
       `products?status=publish&per_page=${pageSize}&page=${page}&orderby=date&order=desc`,
-      { next: { revalidate: revalidateTimes.shop, tags: [cacheTags.products] } },
+      {
+        next: {
+          revalidate: revalidateTimes.shop,
+          tags: [cacheTags.products],
+        },
+      },
     );
     all.push(...batch);
     if (batch.length < pageSize) break;
@@ -71,21 +111,31 @@ async function fetchAllPublishedProducts(): Promise<WCProduct[]> {
   return all;
 }
 
-export async function getProducts(): Promise<Product[]> {
+function mapPublishedProducts(data: WCProduct[]): Product[] {
+  return data
+    .filter(isPublishedWCProduct)
+    .map(mapWCProduct)
+    .map(applyCanonicalProductSlug);
+}
+
+const getCachedProducts = unstable_cache(
+  async () => mapPublishedProducts(await fetchAllPublishedProducts()),
+  ["wc-all-published-products"],
+  { revalidate: revalidateTimes.shop, tags: [cacheTags.products] },
+);
+
+/** Deduped within a single render; cross-request via unstable_cache. */
+export const getProducts = cache(async (): Promise<Product[]> => {
   if (!isWooCommerceConfigured()) {
     return fallbackProducts;
   }
 
   try {
-    const data = await fetchAllPublishedProducts();
-    return data
-      .filter(isPublishedWCProduct)
-      .map(mapWCProduct)
-      .map(applyCanonicalProductSlug);
+    return await getCachedProducts();
   } catch {
     return fallbackProducts;
   }
-}
+});
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const fetchSlug = resolveProductFetchSlug(slug);
@@ -181,9 +231,24 @@ function resolveFeaturedCategories(
   return buildShopCategories(fromApi, products);
 }
 
-export async function getCategories(
+const getCachedCategoryRows = unstable_cache(
+  async () =>
+    wcFetch<WCCategoryRow[]>(
+      "products/categories?per_page=100&hide_empty=false",
+      {
+        next: {
+          revalidate: revalidateTimes.category,
+          tags: [cacheTags.categories],
+        },
+      },
+    ),
+  ["wc-category-rows"],
+  { revalidate: revalidateTimes.category, tags: [cacheTags.categories] },
+);
+
+export const getCategories = cache(async (
   products?: Product[],
-): Promise<Category[]> {
+): Promise<Category[]> => {
   const productList = products ?? (await getProducts().catch(() => []));
 
   if (!isWooCommerceConfigured()) {
@@ -194,16 +259,7 @@ export async function getCategories(
   }
 
   try {
-    const data = await wcFetch<WCCategoryRow[]>(
-      "products/categories?per_page=100&hide_empty=false",
-      {
-        next: {
-          revalidate: revalidateTimes.category,
-          tags: [cacheTags.categories],
-        },
-      },
-    );
-
+    const data = await getCachedCategoryRows();
     return resolveFeaturedCategories(data, productList);
   } catch {
     return resolveFeaturedCategories(
@@ -211,7 +267,7 @@ export async function getCategories(
       productList,
     );
   }
-}
+});
 
 export async function getCategoryBySlug(
   slug: string,
