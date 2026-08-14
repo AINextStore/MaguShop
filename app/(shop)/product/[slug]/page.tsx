@@ -6,7 +6,7 @@ import { MaguProductStory } from "@/components/product/magu-product-story";
 import { ProductFacts } from "@/components/product/product-facts";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
-import { ProductGrid } from "@/components/product/product-grid";
+import { ProductCarousel } from "@/components/product/product-carousel";
 import { ProductUsagePresentation } from "@/components/product/product-usage-presentation";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -161,11 +161,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </Link>
             </div>
             <div className="mt-8">
-              <ProductGrid
-                products={related}
-                size="compact"
-                className="sm:grid-cols-2"
-              />
+              <ProductCarousel products={related} size="compact" />
             </div>
           </section>
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
 import type { MaguProductStoryContent } from "@/config/magu-story";
 import { formatPrice } from "@/lib/utils/format-price";
@@ -385,107 +385,134 @@ function CompareCell({
   );
 }
 
+function SliderArrow({
+  direction,
+  onClick,
+  label,
+}: {
+  direction: "prev" | "next";
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="flex h-10 w-10 items-center justify-center rounded-full border-[0.5px] border-[var(--color-border)] bg-white text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <path
+          d={direction === "prev" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  );
+}
+
 function ReviewsSection({
   reviews,
 }: {
   reviews: MaguProductStoryContent["reviews"];
 }) {
-  const withPhotos = reviews.filter((r) => (r.images?.length ?? 0) > 0);
-  const textOnly = reviews.filter((r) => !r.images?.length);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  function scrollByCards(direction: -1 | 1) {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-review-card]");
+    const amount = card ? card.offsetWidth + 16 : el.clientWidth;
+    el.scrollBy({ left: direction * amount, behavior: "smooth" });
+  }
 
   return (
     <section>
-      <SectionHeading
-        label="Ocene kupcev"
-        title="Resnične izkušnje"
-        description="Kratke, konkretne zgodbe – vključno s fotografijami nošenja, kjer so na voljo."
-      />
+      <div className="flex items-end justify-between gap-4">
+        <SectionHeading
+          label="Ocene kupcev"
+          title="Resnične izkušnje"
+          description="Kratke, konkretne zgodbe – vključno s fotografijami nošenja, kjer so na voljo."
+        />
+        {reviews.length > 4 && (
+          <div className="mb-1 hidden shrink-0 gap-2 sm:flex">
+            <SliderArrow
+              direction="prev"
+              onClick={() => scrollByCards(-1)}
+              label="Prejšnja mnenja"
+            />
+            <SliderArrow
+              direction="next"
+              onClick={() => scrollByCards(1)}
+              label="Naslednja mnenja"
+            />
+          </div>
+        )}
+      </div>
 
-      {withPhotos.length > 0 && (
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {withPhotos.map((r) => (
-            <blockquote key={r.name} className="flex flex-col">
-              <Card className="flex h-full flex-col overflow-hidden !p-0">
+      <div
+        ref={scrollerRef}
+        className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {reviews.map((r) => (
+          <blockquote
+            key={r.name}
+            data-review-card
+            className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] xl:w-[calc(25%-12px)]"
+          >
+            <Card className="flex h-full flex-col overflow-hidden !p-0">
+              {r.images?.[0] ? (
                 <div className="relative aspect-[4/3] bg-[var(--color-background-subtle)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={r.images![0]}
+                    src={r.images[0]}
                     alt={`Fotografija kupca: ${r.name}`}
                     className="h-full w-full object-cover"
                     loading="lazy"
                   />
                 </div>
-                <div className="flex flex-1 flex-col p-5 md:p-6">
-                  <div
-                    className="flex gap-0.5 text-[var(--color-accent)]"
-                    aria-hidden
-                  >
-                    {[...Array(r.rating)].map((_, i) => (
-                      <InlineIcon key={i} name="star" size={13} filled />
-                    ))}
+              ) : null}
+              <div className="flex flex-1 flex-col p-5 md:p-6">
+                <div
+                  className="flex gap-0.5 text-[var(--color-accent)]"
+                  aria-hidden
+                >
+                  {[...Array(r.rating)].map((_, i) => (
+                    <InlineIcon key={i} name="star" size={13} filled />
+                  ))}
+                </div>
+                <p className="mt-3 line-clamp-5 text-sm leading-[1.7] text-[var(--color-text-secondary)]">
+                  &ldquo;{r.text}&rdquo;
+                </p>
+                <footer className="mt-auto flex items-center gap-3 border-t border-[var(--color-border)] pt-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)]/10 text-sm font-bold text-[var(--color-accent)]">
+                    {r.name.charAt(0)}
+                  </span>
+                  <div>
+                    <cite className="not-italic text-sm font-semibold text-[var(--color-text-primary)]">
+                      {r.name}
+                    </cite>
+                    <p className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
+                      <InlineIcon
+                        name="check"
+                        size={11}
+                        className="text-[var(--color-accent)]"
+                      />
+                      {r.meta ?? "Preverjen nakup"}
+                    </p>
                   </div>
-                  <p className="mt-3 text-sm leading-[1.7] text-[var(--color-text-secondary)]">
-                    &ldquo;{r.text}&rdquo;
-                  </p>
-                  <footer className="mt-auto flex items-center gap-3 border-t border-[var(--color-border)] pt-4">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)]/10 text-sm font-bold text-[var(--color-accent)]">
-                      {r.name.charAt(0)}
-                    </span>
-                    <div>
-                      <cite className="not-italic text-sm font-semibold text-[var(--color-text-primary)]">
-                        {r.name}
-                      </cite>
-                      <p className="text-xs text-[var(--color-text-secondary)]">
-                        {r.meta ?? "Preverjen nakup"}
-                      </p>
-                    </div>
-                  </footer>
-                </div>
-              </Card>
-            </blockquote>
-          ))}
-        </div>
-      )}
-
-      <div
-        className={cn(
-          "grid gap-4 md:grid-cols-2",
-          withPhotos.length > 0 ? "mt-4" : "mt-10",
-        )}
-      >
-        {(withPhotos.length > 0 ? textOnly : reviews).map((r) => (
-          <blockquote key={r.name}>
-            <Card className="h-full">
-              <div className="flex gap-0.5 text-[var(--color-accent)]" aria-hidden>
-                {[...Array(r.rating)].map((_, i) => (
-                  <InlineIcon key={i} name="star" size={13} filled />
-                ))}
+                </footer>
               </div>
-              <p className="mt-4 text-sm leading-[1.7] text-[var(--color-text-secondary)]">
-                &ldquo;{r.text}&rdquo;
-              </p>
-              <footer className="mt-5 flex items-center gap-3 border-t border-[var(--color-border)] pt-4">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-accent)]/10 text-sm font-bold text-[var(--color-accent)]">
-                  {r.name.charAt(0)}
-                </span>
-                <div>
-                  <cite className="not-italic text-sm font-semibold text-[var(--color-text-primary)]">
-                    {r.name}
-                  </cite>
-                  <p className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
-                    <InlineIcon
-                      name="check"
-                      size={11}
-                      className="text-[var(--color-accent)]"
-                    />
-                    {r.meta ?? "Preverjen nakup"}
-                  </p>
-                </div>
-              </footer>
             </Card>
           </blockquote>
         ))}
       </div>
+      <p className="mt-3 text-center text-[11px] text-[var(--color-text-secondary)] sm:hidden">
+        Podrsajte za več mnenj →
+      </p>
     </section>
   );
 }
