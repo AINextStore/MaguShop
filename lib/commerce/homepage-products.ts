@@ -1,5 +1,13 @@
+import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
 import { isFeaturedCategorySlug } from "@/config/featured-categories";
+import {
+  findPrimaryBracelet,
+  getBraceletProducts,
+  isBraceletProduct,
+} from "@/lib/commerce/bracelets";
 import type { Product } from "@/lib/woocommerce/types";
+
+export { isBraceletProduct };
 
 /** Prefer pain-point categories over gift/misc labels on cards. */
 export function getDisplayCategory(product: Product) {
@@ -14,7 +22,12 @@ export function getDisplayCategory(product: Product) {
   return notGift ?? product.categories[0];
 }
 
-const HOMEPAGE_PAIN_SLUGS = ["glava", "vrat-in-ramena", "hrbet"] as const;
+const HOMEPAGE_PAIN_SLUGS = [
+  "splosno-pripomocki",
+  "vrat-in-ramena",
+  "hrbet",
+  "glava",
+] as const;
 
 function productScore(product: Product) {
   return (
@@ -42,42 +55,37 @@ function matchesCategory(product: Product, slug: string) {
   );
 }
 
-/** Featured hero product + bracelet strip (grows as you add more). */
-export const HERO_FEATURED_SLUG = "gel-kapa-za-migreno";
-
-export function isBraceletProduct(product: Product) {
-  const hay = `${product.slug} ${product.name}`.toLowerCase();
-  return hay.includes("zapestnic");
-}
+/** Featured hero product + companion strip in the product rail. */
+export const HERO_FEATURED_SLUG = PRIMARY_BRACELET_SLUG;
 
 function hasProductImage(product: Product) {
   return Boolean(product.images[0]?.src);
 }
 
 export function pickHeroShowcase(products: Product[]) {
-  const featured =
-    products.find((p) => p.slug === HERO_FEATURED_SLUG) ??
-    products.find((p) => p.slug.includes("gel-kapa")) ??
-    null;
+  const featured = findPrimaryBracelet(products);
 
-  const bracelets = [...products]
+  const otherBracelets = getBraceletProducts(products).filter(
+    (p) => !featured || p.id !== featured.id,
+  );
+
+  const gelCap =
+    products.find((p) => p.slug.includes("gel-kapa") && p.inStock) ?? null;
+
+  const showcaseCandidates = [
+    ...(featured && hasProductImage(featured) ? [featured] : []),
+    ...otherBracelets.filter(hasProductImage),
+    ...(gelCap && hasProductImage(gelCap) ? [gelCap] : []),
+  ];
+
+  const showcase = showcaseCandidates
     .filter(
-      (p) =>
-        isBraceletProduct(p) &&
-        p.inStock &&
-        hasProductImage(p) &&
-        (!featured || p.id !== featured.id),
+      (product, index, list) =>
+        list.findIndex((candidate) => candidate.id === product.id) === index,
     )
-    .sort((a, b) => productScore(b) - productScore(a))
     .slice(0, 5);
 
-  /** Featured + bracelets for the hero product rail (skip missing images). */
-  const showcase = [
-    ...(featured && hasProductImage(featured) ? [featured] : []),
-    ...bracelets,
-  ].slice(0, 5);
-
-  return { featured, bracelets, showcase };
+  return { featured, bracelets: otherBracelets, showcase };
 }
 
 /**
@@ -90,6 +98,12 @@ export function pickHomepageSpotlightProducts(
 ): Product[] {
   const picked: Product[] = [];
   const used = new Set<number>();
+
+  const primaryBracelet = findPrimaryBracelet(products);
+  if (primaryBracelet?.inStock) {
+    picked.push(primaryBracelet);
+    used.add(primaryBracelet.id);
+  }
 
   for (const slug of HOMEPAGE_PAIN_SLUGS) {
     const best = [...products]

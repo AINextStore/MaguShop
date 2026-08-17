@@ -42,8 +42,8 @@ export default async function HomePage() {
       <Section variant="muted">
         <SectionHeader
           label="Izdelki"
-          title="Najboljše za vašo bolečino"
-          description="Izbor najbolje ocenjenih izdelkov za glavo, vrat in hrbet – ne le darilni kompleti."
+          title="Priljubljeni izdelki"
+          description="Terapevtske zapestnice, pripomočki za sklepe ter rešitve za vrat, hrbet in glavo."
         />
         <div className="mt-12">
           <ProductGrid products={spotlight} size="compact" />

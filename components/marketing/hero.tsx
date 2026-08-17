@@ -4,15 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { InlineIcon } from "@/components/ui/inline-icons";
 import { ProductGrid } from "@/components/product/product-grid";
+import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
 import { siteConfig } from "@/config/site";
 import type { Product } from "@/lib/woocommerce/types";
 
 const FALLBACK_FEATURED = {
-  slug: "gel-kapa-za-migreno",
-  name: "Gel kapa za migreno",
+  slug: PRIMARY_BRACELET_SLUG,
+  name: "Terapevtska zapestnica z energijo",
   price: 19.99,
   image:
-    "https://magushop.si/wp-content/uploads/2022/12/Gel-kapa-za-migreno__.jpg",
+    "https://magushop.si/wp-content/uploads/2022/05/Terapevska-zapestnica-z-energijo-1.webp",
 };
 
 interface HeroProps {
@@ -61,23 +62,24 @@ export function Hero({ featured = null, showcase = [] }: HeroProps) {
             </h1>
 
             <p className="mt-5 max-w-md text-base leading-[1.7] text-[var(--color-text-secondary)] md:text-lg">
-              Naravno olajšanje za migreno, vrat in sklepe – brez zdravil, z
-              izdelki, ki jih ljudje uporabljajo vsak dan.
+              Terapevtske zapestnice in naravni pripomočki za sklepe, vrat in
+              vsakodnevno udobje – brez zdravil, z izdelki, ki jih ljudje nosijo
+              vsak dan.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/trgovina/">
+              <Link href={`/product/${heroSlug}/`}>
                 <Button size="lg" className="w-full sm:w-auto">
-                  Najdi svojo rešitev
+                  Ogled zapestnice
                 </Button>
               </Link>
-              <Link href="/#body-map">
+              <Link href="/zapestnice/">
                 <Button
                   variant="outline"
                   size="lg"
                   className="w-full sm:w-auto"
                 >
-                  Kje vas boli?
+                  Primerjaj zapestnice
                 </Button>
               </Link>
             </div>
@@ -88,8 +90,8 @@ export function Hero({ featured = null, showcase = [] }: HeroProps) {
                   <InlineIcon key={i} name="star" size={11} filled />
                 ))}
               </span>
-              &ldquo;Prva stvar, ki mi je po letih res pomagala pri
-              migreni.&rdquo;
+              &ldquo;Zapestnico nosim vsak dan – pri računalniku mi res olajša
+              občutek v zapestju.&rdquo;
               <span className="mt-1 block text-[11px] font-semibold text-[var(--color-text-primary)]">
                 Tjaša P. · {siteConfig.stats.customers} zadovoljnih kupcev
               </span>
@@ -127,14 +129,14 @@ export function Hero({ featured = null, showcase = [] }: HeroProps) {
                   Izstopajoči izdelki
                 </p>
                 <h2 className="section-title mt-3 text-2xl md:text-3xl">
-                  Gel kapa &amp; magnetne zapestnice
+                  Terapevtske zapestnice &amp; več
                 </h2>
               </div>
               <Link
-                href="/trgovina/"
+                href="/zapestnice/"
                 className="shrink-0 text-sm font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
               >
-                Poglej vse izdelke →
+                Vse zapestnice →
               </Link>
             </div>
 

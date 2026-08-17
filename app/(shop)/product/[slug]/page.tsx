@@ -6,6 +6,7 @@ import { MaguProductStory } from "@/components/product/magu-product-story";
 import { ProductFacts } from "@/components/product/product-facts";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
+import { OtherBraceletsSection } from "@/components/product/other-bracelets-section";
 import { ProductCarousel } from "@/components/product/product-carousel";
 import { ProductUsagePresentation } from "@/components/product/product-usage-presentation";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
@@ -21,6 +22,10 @@ import {
   faqJsonLd,
   productJsonLd,
 } from "@/lib/seo/schema";
+import {
+  getOtherBracelets,
+  isBraceletProduct,
+} from "@/lib/commerce/bracelets";
 import {
   getProductBySlug,
   getProductSlugs,
@@ -68,6 +73,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const facts = getProductFacts(product.slug);
   const allProducts = await getProducts();
   const related = allProducts.filter((p) => p.id !== product.id);
+  const otherBracelets = isBraceletProduct(product)
+    ? getOtherBracelets(allProducts, product.slug)
+    : [];
 
   const breadcrumbs = [
     { label: "Domov", href: "/" },
@@ -120,6 +128,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <ProductPurchasePanel product={product} maguStory={maguStory} />
         </div>
+
+        {otherBracelets.length > 0 && (
+          <OtherBraceletsSection bracelets={otherBracelets} />
+        )}
 
         {demo && (
           <ProductUsagePresentation

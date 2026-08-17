@@ -4,7 +4,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { bodyParts, type BodyPart } from "@/config/body-parts";
 import { cn } from "@/lib/utils/cn";
 
-const FEATURED_ID = "head";
+const FEATURED_ID = "general";
 
 export function SolutionFinder() {
   const featured = bodyParts.find((p) => p.id === FEATURED_ID) ?? bodyParts[0];

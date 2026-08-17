@@ -1,6 +1,7 @@
 export const mainNav = [
   { label: "Domov", href: "/" },
   { label: "Trgovina", href: "/trgovina/" },
+  { label: "Zapestnice", href: "/zapestnice/" },
   { label: "Nasveti", href: "/nasveti/" },
   { label: "O nas", href: "/o-nas/" },
   { label: "Kontakt", href: "/kontakt/" },
@@ -9,7 +10,11 @@ export const mainNav = [
 export const footerNav = {
   shop: [
     { label: "Vsi izdelki", href: "/trgovina/" },
-    { label: "Glava", href: "/product-category/glava/" },
+    { label: "Zapestnice", href: "/zapestnice/" },
+    {
+      label: "Splošno / pripomočki",
+      href: "/product-category/splosno-pripomocki/",
+    },
     { label: "Vrat in ramena", href: "/product-category/vrat-in-ramena/" },
     { label: "Hrbet", href: "/product-category/hrbet/" },
     {
@@ -17,10 +22,7 @@ export const footerNav = {
       href: "/product-category/sprostitev-in-napetost/",
     },
     { label: "Noge in stopala", href: "/product-category/noge-in-stopala/" },
-    {
-      label: "Splošno / pripomočki",
-      href: "/product-category/splosno-pripomocki/",
-    },
+    { label: "Glava", href: "/product-category/glava/" },
   ],
   company: [
     { label: "O nas", href: "/o-nas/" },

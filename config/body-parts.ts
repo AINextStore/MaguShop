@@ -44,8 +44,8 @@ export const bodyParts: BodyPart[] = [
   },
   {
     id: "general",
-    label: "Splošno / pripomočki",
-    description: "Vsestranski pripomočki za vsakodnevno udobje",
-    href: "/product-category/splosno-pripomocki/",
+    label: "Sklepi in zapestje",
+    description: "Terapevtske zapestnice in pripomočki za sklepe",
+    href: "/zapestnice/",
   },
 ];
