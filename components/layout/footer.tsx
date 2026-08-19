@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MaguLogo } from "@/components/brand/magu-logo";
 import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 import { footerNav } from "@/config/navigation";
