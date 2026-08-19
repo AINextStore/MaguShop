@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MaguLogo } from "@/components/brand/magu-logo";
 import { footerNav, mainNav } from "@/config/navigation";
-import { siteConfig } from "@/config/site";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils/cn";
 
@@ -36,9 +36,7 @@ export function MobileNav({ open, onClose }: MobileNavProps) {
         inert={!open ? true : undefined}
       >
         <div className="flex items-center justify-between border-b border-brand-100 px-5 py-4">
-          <span className="font-display font-bold text-brand-900">
-            {siteConfig.name}
-          </span>
+          <MaguLogo href="/" onClick={onClose} />
           <button
             type="button"
             onClick={onClose}

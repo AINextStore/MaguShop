@@ -1,7 +1,7 @@
-import Link from "next/link";
+import { MaguLogo } from "@/components/brand/magu-logo";
+import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 import { footerNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
-import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 
 export function Footer() {
   return (
@@ -14,14 +14,7 @@ export function Footer() {
       <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
-            <Link href="/" className="inline-flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 font-display text-sm font-bold text-white ring-1 ring-white/15">
-                M
-              </span>
-              <span className="font-display text-xl font-bold text-white">
-                {siteConfig.name}
-              </span>
-            </Link>
+            <MaguLogo variant="on-dark" className="text-white" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/55">
               {siteConfig.description}
             </p>

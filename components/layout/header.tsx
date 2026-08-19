@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { MaguLogo } from "@/components/brand/magu-logo";
 import { mainNav } from "@/config/navigation";
-import { siteConfig } from "@/config/site";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils/cn";
 import { MobileNav } from "./mobile-nav";
@@ -50,19 +50,7 @@ export function Header() {
         )}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="group flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-accent)] text-sm font-bold text-white">
-              M
-            </span>
-            <div className="leading-none">
-              <span className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-                {siteConfig.name}
-              </span>
-              <span className="mt-1 hidden text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text-secondary)] sm:block">
-                {siteConfig.tagline}
-              </span>
-            </div>
-          </Link>
+          <MaguLogo priority />
 
           <nav
             className="hidden items-center gap-1 md:flex"

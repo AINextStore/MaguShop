@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getBraceletWhyLabel } from "@/config/bracelets";
+import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
 import { formatPrice } from "@/lib/utils/format-price";
 import type { Product } from "@/lib/woocommerce/types";
 
@@ -43,7 +43,6 @@ export function OtherBraceletsSection({ bracelets }: OtherBraceletsSectionProps)
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {bracelets.map((product) => {
           const image = product.images[0];
-          const why = getBraceletWhyLabel(product.slug, product.name);
           return (
             <li key={product.id}>
               <Link
@@ -60,12 +59,10 @@ export function OtherBraceletsSection({ bracelets }: OtherBraceletsSectionProps)
                       sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 240px"
                     />
                   ) : null}
+                  <BraceletPurposeBadge slug={product.slug} name={product.name} />
                 </div>
                 <div className="flex flex-1 flex-col p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-accent)]">
-                    {why}
-                  </p>
-                  <p className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
+                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
                     {product.name.replace(/\s+MAGU$/i, "")}
                   </p>
                   <p className="mt-auto pt-3 text-sm font-bold text-[var(--color-accent)]">

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MaguLogo } from "@/components/brand/magu-logo";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { InlineIcon } from "@/components/ui/inline-icons";
@@ -49,9 +50,7 @@ export function Hero({ featured = null, showcase = [] }: HeroProps) {
 
         <div className="relative flex flex-col justify-center px-4 py-14 sm:px-6 md:py-16 lg:px-8 lg:py-20 xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <div className="mx-auto w-full max-w-xl lg:mx-0">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-[var(--color-accent)] md:text-xs">
-              {siteConfig.name}
-            </p>
+            <MaguLogo href={null} className="[&_img]:h-7 [&_img]:w-auto" />
 
             <h1 className="mt-5 text-[2.4rem] font-bold leading-[1.05] tracking-[-0.03em] text-[var(--color-text-primary)] md:text-5xl lg:text-[3.35rem]">
               Ko bolečina odide,

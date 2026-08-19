@@ -8,15 +8,19 @@ export const BRACELET_SLUG_ORDER: string[] = [
   "bakrena-magnetna-zapestnica-magu",
   "hematit-zapestnica-magu",
   "hematit-zapestnica",
+  "ametist-zapestnica-magu",
+  "ametist-zapestnica",
+  "labradorit-zapestnica-magu",
+  "labradorit-zapestnica",
 ];
 
+/** Short purpose labels — most specific patterns first. */
 const WHY_BY_PATTERN: Array<{ pattern: RegExp; label: string }> = [
-  { pattern: /energij|terapevtska-zapestnica/, label: "Za sklepe in zapestje" },
-  { pattern: /bakrena|baker/, label: "Tradicionalni material" },
-  { pattern: /hematit/, label: "Stabilnost in ravnotežje" },
-  { pattern: /ametist/, label: "Za miren spanec" },
-  { pattern: /labradorit/, label: "Naravni kamen" },
-  { pattern: /magnetna/, label: "Magnetna podpora" },
+  { pattern: /ametist/, label: "Za spanje" },
+  { pattern: /labradorit/, label: "Umirjenost" },
+  { pattern: /hematit/, label: "Stabilnost" },
+  { pattern: /bakrena|baker/, label: "Za sklepe" },
+  { pattern: /energij|terapevtska/, label: "Splošno olajšanje" },
 ];
 
 export function getBraceletWhyLabel(slug: string, name: string): string {

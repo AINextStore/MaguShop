@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
 import { Badge } from "@/components/ui/badge";
 import { PriceDisplay } from "@/components/product/price-display";
 import { ProductCardCart } from "@/components/product/product-card-cart";
+import { isBraceletProduct } from "@/lib/commerce/bracelets";
 import type { Product } from "@/lib/woocommerce/types";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
@@ -24,6 +26,7 @@ export function ProductCard({
     : 0;
   const category = product.categories[0]?.name;
   const isCompact = size === "compact";
+  const isBracelet = isBraceletProduct(product);
 
   return (
     <article
@@ -62,6 +65,10 @@ export function ProductCard({
           </div>
         )}
 
+        {isBracelet && (
+          <BraceletPurposeBadge slug={product.slug} name={product.name} />
+        )}
+
         {discount > 0 && (
           <Badge variant="sale" className="absolute left-3 top-3 z-10">
             −{discount}%
@@ -81,7 +88,7 @@ export function ProductCard({
           isCompact ? "p-[18px]" : "p-5",
         )}
       >
-        {category && (
+        {category && !isBracelet && (
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text-secondary)]">
             {category}
           </p>

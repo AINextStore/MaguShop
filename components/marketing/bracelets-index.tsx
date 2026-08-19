@@ -1,6 +1,7 @@
+import { MaguLogo } from "@/components/brand/magu-logo";
+import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
 import Image from "next/image";
 import Link from "next/link";
-import { getBraceletWhyLabel } from "@/config/bracelets";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { formatPrice } from "@/lib/utils/format-price";
@@ -15,9 +16,7 @@ export function BraceletsIndex({ bracelets }: BraceletsIndexProps) {
     <>
       <section className="border-b border-[var(--color-border)] bg-[var(--color-background-subtle)]">
         <Container className="py-14 md:py-20">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-accent)]">
-            Magu Shop
-          </p>
+          <MaguLogo href={null} className="[&_img]:h-6 [&_img]:w-auto" />
           <h1 className="section-title mt-3 max-w-2xl text-3xl md:text-4xl lg:text-5xl">
             Poišči svojo zapestnico
           </h1>
@@ -37,7 +36,6 @@ export function BraceletsIndex({ bracelets }: BraceletsIndexProps) {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {bracelets.map((product) => {
             const image = product.images[0];
-            const why = getBraceletWhyLabel(product.slug, product.name);
             return (
               <Link
                 key={product.id}
@@ -54,12 +52,10 @@ export function BraceletsIndex({ bracelets }: BraceletsIndexProps) {
                       sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 280px"
                     />
                   ) : null}
+                  <BraceletPurposeBadge slug={product.slug} name={product.name} />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">
-                    {why}
-                  </p>
-                  <h2 className="mt-2 text-base font-semibold leading-snug tracking-[-0.01em] text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
+                  <h2 className="text-base font-semibold leading-snug tracking-[-0.01em] text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
                     {product.name.replace(/\s+MAGU$/i, "")}
                   </h2>
                   <p className="mt-auto pt-4 text-lg font-bold text-[var(--color-accent)]">

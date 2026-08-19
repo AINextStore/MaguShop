@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { MaguLogo } from "@/components/brand/magu-logo";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { InlineIcon } from "@/components/ui/inline-icons";
 import { useCart } from "@/hooks/use-cart";
@@ -107,12 +108,7 @@ export function HematiteLanding({ product, story }: HematiteLandingProps) {
       {/* Minimal brand bar — not shop header */}
       <div className="absolute inset-x-0 top-0 z-30">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
-          <Link
-            href="/"
-            className="text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-[var(--lp-ink)]/90"
-          >
-            Magu Shop
-          </Link>
+          <MaguLogo variant="on-dark" className="text-[var(--lp-ink)]" />
           <p className="text-[11px] font-medium text-[var(--lp-muted)]">
             14-dnevno vračilo · Slovensko podjetje
           </p>

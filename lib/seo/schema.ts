@@ -153,6 +153,8 @@ export function organizationJsonLd() {
       areaServed: "EU",
     },
     sameAs: [siteConfig.social.facebook].filter(Boolean),
+    logo: absoluteUrl("/brand/magu-logo.png"),
+    image: absoluteUrl("/brand/magu-icon.png"),
   };
 }
 
@@ -167,6 +169,10 @@ export function websiteJsonLd() {
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteConfig.url.replace(/\/$/, "")}/brand/magu-logo.png`,
+      },
     },
   };
 }
