@@ -359,9 +359,9 @@ export async function selectStoreShippingRate(
 
 /**
  * Resolve available payment gateway IDs for the current Store API session.
- * Some Store API responses omit `payment_methods` after shipping selection —
- * never treat a missing field as "no gateways". An explicit empty array means
- * none are available for the selected shipping method.
+ * Prefer cart.payment_methods; avoid extra round-trips when already known.
+ * Empty array from WC after shipping is treated as "unknown" for headless —
+ * callers should fall back to REST enabled gateways.
  */
 export async function resolvePaymentMethodIds(
   session: StoreApiSession,
@@ -380,6 +380,15 @@ export async function resolvePaymentMethodIds(
     };
   }
 
+  if (previousIds.length > 0) {
+    return {
+      paymentMethodIds: previousIds,
+      session,
+      cart: cart ?? null,
+    };
+  }
+
+  // One cheap cart refresh — skip checkout GET (often slow / empty headless).
   try {
     const { data, session: nextSession } = await storeApiFetch<StoreCart>(
       "cart",
@@ -393,43 +402,18 @@ export async function resolvePaymentMethodIds(
         cart: data,
       };
     }
-    session = nextSession;
-    cart = data;
+    return {
+      paymentMethodIds: [],
+      session: nextSession,
+      cart: data,
+    };
   } catch {
-    // Continue to checkout endpoint.
+    return {
+      paymentMethodIds: [],
+      session,
+      cart: cart ?? null,
+    };
   }
-
-  try {
-    const { data, session: nextSession } = await storeApiFetch<{
-      payment_methods?: string[];
-    }>("checkout", {}, session);
-
-    if (data.payment_methods && data.payment_methods.length > 0) {
-      return {
-        paymentMethodIds: data.payment_methods,
-        session: nextSession,
-        cart: cart ?? null,
-      };
-    }
-    session = nextSession;
-  } catch {
-    // Continue to previous/fallback.
-  }
-
-  // Only reuse earlier IDs when WC omitted the field entirely (undefined),
-  // not when it returned an explicit empty list after shipping selection.
-  if (
-    previousIds.length > 0 &&
-    cart?.payment_methods === undefined
-  ) {
-    return { paymentMethodIds: previousIds, session, cart: cart ?? null };
-  }
-
-  return {
-    paymentMethodIds: cart?.payment_methods ?? [],
-    session,
-    cart: cart ?? null,
-  };
 }
 
 export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[] {

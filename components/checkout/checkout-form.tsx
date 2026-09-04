@@ -139,15 +139,12 @@ export function CheckoutForm() {
     };
   }, [cart.subtotal, cart.itemCount]);
 
-  // Re-sync Store API when delivery address is complete (zone/shipping can change).
+  // Re-sync only when shipping zone inputs change (not on every name/email keystroke).
   useEffect(() => {
     const addressReady =
-      formData.address.trim() &&
-      formData.postcode.trim() &&
-      formData.city.trim() &&
-      formData.email.trim() &&
-      formData.firstName.trim() &&
-      formData.lastName.trim();
+      formData.address.trim().length > 3 &&
+      formData.postcode.trim().length >= 4 &&
+      formData.city.trim().length > 1;
 
     if (!addressReady || hydrating) return;
 
@@ -167,22 +164,14 @@ export function CheckoutForm() {
       } catch {
         // Keep current options.
       }
-    }, 600);
+    }, 800);
 
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional debounce on address fields only
-  }, [
-    formData.firstName,
-    formData.lastName,
-    formData.email,
-    formData.phone,
-    formData.address,
-    formData.postcode,
-    formData.city,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- zone fields only
+  }, [formData.address, formData.postcode, formData.city]);
 
   function applyOptions(data: CheckoutOptionsResponse) {
     const rates = data.rates ?? [];

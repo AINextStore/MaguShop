@@ -8,8 +8,9 @@ import { calculateShippingCost } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
   getFallbackPaymentMethods,
+  getPaymentGatewaysCached,
   getPaymentMethodOptions,
-  getStripePublishableKey,
+  stripePublishableKeyFromGateways,
 } from "@/lib/woocommerce/payment-gateways";
 import {
   CART_COOKIE,
@@ -102,50 +103,67 @@ export async function POST(request: Request) {
       quantity: item.quantity,
     }));
 
+    const gatewaysPromise = getPaymentGatewaysCached().catch(() => []);
+
     let { cart: storeCart, rates, paymentMethodIds, session } =
       await fetchStoreShippingRates(items, address);
 
     const preferredRateId = body.shippingRateId?.trim() || rates[0]?.rateId;
-    if (preferredRateId) {
-      const picked = pickShippingRate(storeCart, undefined, preferredRateId);
-      if (picked) {
-        ({ cart: storeCart, session } = await selectStoreShippingRate(
-          session,
-          picked.packageId,
-          picked.rateId,
-        ));
+    const selectPromise = preferredRateId
+      ? (async () => {
+          const picked = pickShippingRate(
+            storeCart,
+            undefined,
+            preferredRateId,
+          );
+          if (!picked) return null;
+          return selectStoreShippingRate(
+            session,
+            picked.packageId,
+            picked.rateId,
+          );
+        })()
+      : Promise.resolve(null);
+
+    const [selected, gateways] = await Promise.all([
+      selectPromise,
+      gatewaysPromise,
+    ]);
+
+    if (selected) {
+      storeCart = selected.cart;
+      session = selected.session;
+      rates = extractShippingRates(storeCart);
+      if (storeCart.payment_methods?.length) {
+        paymentMethodIds = storeCart.payment_methods;
+      }
+    }
+
+    if (!paymentMethodIds.length) {
+      const resolved = await resolvePaymentMethodIds(
+        session,
+        storeCart,
+        paymentMethodIds,
+      );
+      paymentMethodIds = resolved.paymentMethodIds;
+      session = resolved.session;
+      if (resolved.cart) {
+        storeCart = resolved.cart;
         rates = extractShippingRates(storeCart);
       }
     }
 
-    const resolved = await resolvePaymentMethodIds(
-      session,
-      storeCart,
-      paymentMethodIds,
-    );
-    paymentMethodIds = resolved.paymentMethodIds;
-    session = resolved.session;
-    if (resolved.cart) {
-      storeCart = resolved.cart;
-      rates = extractShippingRates(storeCart);
-    }
-
     const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
-    const stripePublishableKey = paymentMethods.some(
-      (m) =>
-        m.id === "stripe" ||
-        m.id.includes("stripe") ||
-        m.id === "woocommerce_payments",
-    )
-      ? await getStripePublishableKey(paymentMethodIds)
-      : null;
 
     return NextResponse.json({
       source: "woocommerce",
       rates,
       paymentMethods,
       selectedShippingRateId: preferredRateId ?? null,
-      stripePublishableKey,
+      stripePublishableKey: stripePublishableKeyFromGateways(
+        gateways,
+        paymentMethods.map((m) => m.id),
+      ),
       totals: mapStoreCartTotals(storeCart),
     });
   } catch (error) {

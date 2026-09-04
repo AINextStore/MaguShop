@@ -8,8 +8,9 @@ import { calculateShippingCost } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
   getFallbackPaymentMethods,
+  getPaymentGatewaysCached,
   getPaymentMethodOptions,
-  getStripePublishableKey,
+  stripePublishableKeyFromGateways,
 } from "@/lib/woocommerce/payment-gateways";
 import {
   CART_COOKIE,
@@ -70,19 +71,23 @@ async function resolveOptions(params: {
     };
   }
 
+  // Gateways REST in parallel with Store cart sync (biggest latency win).
+  const gatewaysPromise = getPaymentGatewaysCached().catch(() => []);
+
   let { cart: storeCart, rates, paymentMethodIds, session } =
     await fetchStoreShippingRates(items, address);
 
-  // Never invent or rewrite WooCommerce shipping prices.
   rates = extractShippingRates(storeCart);
 
   if (rates.length === 0) {
+    const gateways = await gatewaysPromise;
+    const paymentMethods = await getPaymentMethodOptions([]);
     return {
       source: "woocommerce-empty" as const,
       rates: [],
-      paymentMethods: [],
+      paymentMethods,
       selectedShippingRateId: null,
-      stripePublishableKey: null as string | null,
+      stripePublishableKey: stripePublishableKeyFromGateways(gateways),
       totals: mapStoreCartTotals(storeCart),
       warning:
         "WooCommerce ni vrnil možnosti dostave. Preverite cone dostave.",
@@ -102,40 +107,53 @@ async function resolveOptions(params: {
     )?.rateId ||
     rates[0]?.rateId;
 
-  if (rateId) {
-    const picked = pickShippingRate(storeCart, undefined, rateId);
-    if (picked) {
-      ({ cart: storeCart, session } = await selectStoreShippingRate(
-        session,
-        picked.packageId,
-        picked.rateId,
-      ));
+  // Select shipping + finish gateways fetch in parallel when possible.
+  const selectPromise = rateId
+    ? (async () => {
+        const picked = pickShippingRate(storeCart, undefined, rateId);
+        if (!picked) return null;
+        return selectStoreShippingRate(
+          session,
+          picked.packageId,
+          picked.rateId,
+        );
+      })()
+    : Promise.resolve(null);
+
+  const [selected, gateways] = await Promise.all([
+    selectPromise,
+    gatewaysPromise,
+  ]);
+
+  if (selected) {
+    storeCart = selected.cart;
+    session = selected.session;
+    rates = extractShippingRates(storeCart);
+    if (storeCart.payment_methods?.length) {
+      paymentMethodIds = storeCart.payment_methods;
+    }
+  }
+
+  if (!paymentMethodIds.length) {
+    const resolved = await resolvePaymentMethodIds(
+      session,
+      storeCart,
+      paymentMethodIds,
+    );
+    paymentMethodIds = resolved.paymentMethodIds;
+    if (resolved.cart) {
+      storeCart = resolved.cart;
       rates = extractShippingRates(storeCart);
     }
   }
 
-  const resolved = await resolvePaymentMethodIds(
-    session,
-    storeCart,
-    paymentMethodIds,
-  );
-  paymentMethodIds = resolved.paymentMethodIds;
-  if (resolved.cart) {
-    storeCart = resolved.cart;
-    rates = extractShippingRates(storeCart);
-  }
-
-  // Strictly Store API availability — do not merge every enabled gateway.
+  // Store IDs when present; otherwise enabled WC gateways (headless fallback).
   const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
-  const stripePublishableKey = paymentMethods.some(
-    (m) =>
-      m.id === "stripe" ||
-      m.id.includes("stripe") ||
-      m.id === "woocommerce_payments",
-  )
-    ? await getStripePublishableKey(paymentMethodIds)
-    : null;
+  const stripePublishableKey = stripePublishableKeyFromGateways(
+    gateways,
+    paymentMethods.map((m) => m.id),
+  );
 
   return {
     source: "woocommerce" as const,
