@@ -7,6 +7,16 @@ interface WCPaymentGateway {
   title: string;
   description: string;
   enabled: boolean;
+  settings?: Record<
+    string,
+    | string
+    | {
+        id?: string;
+        label?: string;
+        value?: string;
+        default?: string;
+      }
+  >;
 }
 
 const PAYMENT_SURCHARGES: Record<string, number> = {
@@ -17,10 +27,26 @@ function logoKeyForGateway(id: string): string {
   if (id.includes("paypal") || id.includes("ppcp")) return "paypal";
   if (id === "cod") return "cod";
   if (id === "bacs") return "bacs";
-  if (id.includes("stripe") || id.includes("card") || id.includes("woocommerce_payments")) {
+  if (
+    id.includes("stripe") ||
+    id.includes("card") ||
+    id.includes("woocommerce_payments")
+  ) {
     return "card";
   }
   return id;
+}
+
+function settingValue(
+  settings: WCPaymentGateway["settings"],
+  key: string,
+): string {
+  const raw = settings?.[key];
+  if (typeof raw === "string") return raw;
+  if (raw && typeof raw === "object" && typeof raw.value === "string") {
+    return raw.value;
+  }
+  return "";
 }
 
 async function wcFetch<T>(endpoint: string): Promise<T> {
@@ -58,14 +84,63 @@ export function getFallbackPaymentMethods(): PaymentMethodOption[] {
   }));
 }
 
+/**
+ * Publishable key from WooCommerce Stripe gateway settings (WP admin).
+ * Never read Stripe keys from Next.js / Vercel env.
+ */
+export async function getStripePublishableKey(
+  paymentMethodIds: string[] = [],
+): Promise<string | null> {
+  if (!isWooCommerceConfigured()) return null;
+
+  const stripeLike =
+    paymentMethodIds.find(
+      (id) =>
+        id === "stripe" ||
+        id.includes("stripe") ||
+        id === "woocommerce_payments",
+    ) ?? "stripe";
+
+  try {
+    const gateway = await wcFetch<WCPaymentGateway>(
+      `payment_gateways/${encodeURIComponent(stripeLike)}`,
+    );
+
+    if (!gateway.enabled) return null;
+
+    const testMode = settingValue(gateway.settings, "testmode") === "yes";
+    const testKey = settingValue(gateway.settings, "test_publishable_key");
+    const liveKey = settingValue(gateway.settings, "publishable_key");
+    const key = (testMode ? testKey || liveKey : liveKey || testKey).trim();
+
+    return key.startsWith("pk_") ? key : null;
+  } catch {
+    // Try classic "stripe" id if a namespaced gateway id failed.
+    if (stripeLike !== "stripe") {
+      try {
+        const gateway = await wcFetch<WCPaymentGateway>("payment_gateways/stripe");
+        if (!gateway.enabled) return null;
+        const testMode = settingValue(gateway.settings, "testmode") === "yes";
+        const testKey = settingValue(gateway.settings, "test_publishable_key");
+        const liveKey = settingValue(gateway.settings, "publishable_key");
+        const key = (testMode ? testKey || liveKey : liveKey || testKey).trim();
+        return key.startsWith("pk_") ? key : null;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
 export async function getPaymentMethodOptions(
   availableIds: string[],
 ): Promise<PaymentMethodOption[]> {
-  // Never invent gateways — only expose what WooCommerce says is available.
   if (!isWooCommerceConfigured()) {
     return getFallbackPaymentMethods();
   }
 
+  // Only gateways the Store API says are available for this cart/shipping.
   if (availableIds.length === 0) {
     return [];
   }
@@ -91,10 +166,14 @@ export async function getPaymentMethodOptions(
       });
 
     if (matched.length > 0) {
-      return matched;
+      // Preserve Store API order when possible.
+      const byId = new Map(matched.map((m) => [m.id, m]));
+      return availableIds
+        .map((id) => byId.get(id))
+        .filter((m): m is PaymentMethodOption => Boolean(m));
     }
   } catch {
-    // Fall through to ID-based list from Store API cart.
+    // Fall through to ID-based list from Store API.
   }
 
   return availableIds.map((id) => {
@@ -111,6 +190,7 @@ export async function getPaymentMethodOptions(
   });
 }
 
+/** @deprecated Prefer Store API payment_methods — do not merge all enabled gateways. */
 export async function getEnabledStorePaymentMethods(): Promise<
   PaymentMethodOption[]
 > {

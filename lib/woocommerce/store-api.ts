@@ -53,31 +53,45 @@ export function emptyCart(): Cart {
   return emptyLocalCart();
 }
 
+function minorUnitDivisor(storeCart: StoreCart): number {
+  const minor = storeCart.totals.currency_minor_unit;
+  return 10 ** (typeof minor === "number" ? minor : 2);
+}
+
+export function mapStoreCartTotals(storeCart: StoreCart) {
+  const div = minorUnitDivisor(storeCart);
+  return {
+    subtotal: parseInt(storeCart.totals.total_items || "0", 10) / div,
+    shipping: parseInt(storeCart.totals.total_shipping || "0", 10) / div,
+    fees: parseInt(storeCart.totals.total_fees || "0", 10) / div,
+    total: parseInt(storeCart.totals.total_price || "0", 10) / div,
+    currency: storeCart.totals.currency_code || "EUR",
+  };
+}
+
 export function mapStoreCart(storeCart: StoreCart): Cart {
+  const div = minorUnitDivisor(storeCart);
   const items: CartItem[] = storeCart.items.map((item) => ({
     key: item.key,
     id: item.id,
     quantity: item.quantity,
     name: item.name,
     slug: item.slug,
-    price: parseInt(item.prices.price, 10) / 100,
-    regularPrice: parseInt(item.prices.regular_price, 10) / 100,
+    price: parseInt(item.prices.price, 10) / div,
+    regularPrice: parseInt(item.prices.regular_price, 10) / div,
     image: item.images[0]?.src ?? "",
-    lineTotal: parseInt(item.totals.line_total, 10) / 100,
+    lineTotal: parseInt(item.totals.line_total, 10) / div,
   }));
 
-  const subtotal = parseInt(storeCart.totals.total_items, 10) / 100;
-  const shippingTotal = storeCart.totals.total_shipping
-    ? parseInt(storeCart.totals.total_shipping, 10) / 100
-    : 0;
+  const totals = mapStoreCartTotals(storeCart);
 
   return {
     items,
     itemCount: storeCart.items_count,
-    subtotal,
-    shippingTotal,
-    total: parseInt(storeCart.totals.total_price, 10) / 100,
-    currency: storeCart.totals.currency_code,
+    subtotal: totals.subtotal,
+    shippingTotal: totals.shipping,
+    total: totals.total,
+    currency: totals.currency,
   };
 }
 
@@ -420,6 +434,7 @@ export async function resolvePaymentMethodIds(
 
 export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[] {
   const rates: ShippingRateOption[] = [];
+  const div = minorUnitDivisor(storeCart);
 
   for (const pkg of storeCart.shipping_rates ?? []) {
     for (const rate of pkg.shipping_rates ?? []) {
@@ -428,7 +443,7 @@ export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[]
         packageId: pkg.package_id,
         name: rate.name,
         description: rate.description || rate.delivery_time || "",
-        price: parseInt(rate.price, 10) / 100,
+        price: parseInt(rate.price, 10) / div,
         currency: rate.currency_code,
       });
     }

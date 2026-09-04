@@ -1,5 +1,7 @@
+/** Marketing hint only — real free-shipping threshold comes from WooCommerce. */
 export const FREE_SHIPPING_THRESHOLD = 50;
-export const STANDARD_SHIPPING_COST = 2;
+/** Local demo fallback only when WC is not configured — live rates come from Store API. */
+export const STANDARD_SHIPPING_COST = 4.99;
 export const COD_SURCHARGE = 1.99;
 
 export const SHIPPING_METHODS = [

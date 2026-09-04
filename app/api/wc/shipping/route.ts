@@ -7,13 +7,15 @@ import {
 import { calculateShippingCost } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
-  getEnabledStorePaymentMethods,
   getFallbackPaymentMethods,
   getPaymentMethodOptions,
+  getStripePublishableKey,
 } from "@/lib/woocommerce/payment-gateways";
 import {
   CART_COOKIE,
+  extractShippingRates,
   fetchStoreShippingRates,
+  mapStoreCartTotals,
   parseLocalCart,
   pickShippingRate,
   resolvePaymentMethodIds,
@@ -51,7 +53,7 @@ function validateAddress(body: Partial<ShippingRequest>): string | null {
   return null;
 }
 
-function fallbackRates(subtotal: number) {
+function localDemoRates(subtotal: number) {
   return SHIPPING_METHODS.map((method) => ({
     rateId: method.id,
     packageId: 0,
@@ -78,10 +80,19 @@ export async function POST(request: Request) {
   }
 
   if (!isWooCommerceConfigured()) {
+    const rates = localDemoRates(cart.subtotal);
     return NextResponse.json({
       source: "local",
-      rates: fallbackRates(cart.subtotal),
+      rates,
       paymentMethods: getFallbackPaymentMethods(),
+      stripePublishableKey: null,
+      totals: {
+        subtotal: cart.subtotal,
+        shipping: rates[0]?.price ?? 0,
+        fees: 0,
+        total: cart.subtotal + (rates[0]?.price ?? 0),
+        currency: "EUR",
+      },
     });
   }
 
@@ -103,6 +114,7 @@ export async function POST(request: Request) {
           picked.packageId,
           picked.rateId,
         ));
+        rates = extractShippingRates(storeCart);
       }
     }
 
@@ -115,28 +127,26 @@ export async function POST(request: Request) {
     session = resolved.session;
     if (resolved.cart) {
       storeCart = resolved.cart;
+      rates = extractShippingRates(storeCart);
     }
 
-    let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
-
-    // Always merge in enabled gateways (including COD) so the UI matches WC admin.
-    if (paymentMethods.length === 0) {
-      paymentMethods = await getEnabledStorePaymentMethods();
-    } else {
-      const enabled = await getEnabledStorePaymentMethods();
-      const seen = new Set(paymentMethods.map((m) => m.id));
-      for (const method of enabled) {
-        if (!seen.has(method.id)) {
-          paymentMethods.push(method);
-        }
-      }
-    }
+    const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
+    const stripePublishableKey = paymentMethods.some(
+      (m) =>
+        m.id === "stripe" ||
+        m.id.includes("stripe") ||
+        m.id === "woocommerce_payments",
+    )
+      ? await getStripePublishableKey(paymentMethodIds)
+      : null;
 
     return NextResponse.json({
       source: "woocommerce",
       rates,
       paymentMethods,
       selectedShippingRateId: preferredRateId ?? null,
+      stripePublishableKey,
+      totals: mapStoreCartTotals(storeCart),
     });
   } catch (error) {
     const message =

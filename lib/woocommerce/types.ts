@@ -92,9 +92,15 @@ export interface StoreCart {
   items_count: number;
   totals: {
     total_items: string;
+    total_items_tax?: string;
+    total_fees?: string;
+    total_fees_tax?: string;
     total_shipping: string | null;
+    total_shipping_tax?: string;
     total_price: string;
+    total_tax?: string;
     currency_code: string;
+    currency_minor_unit?: number;
   };
   shipping_rates?: Array<{
     package_id: number;
@@ -116,6 +122,15 @@ export interface StoreCart {
     }>;
   }>;
   payment_methods?: string[];
+}
+
+/** Totals taken from WooCommerce Store API cart — never computed locally. */
+export interface StoreCheckoutTotals {
+  subtotal: number;
+  shipping: number;
+  fees: number;
+  total: number;
+  currency: string;
 }
 
 export interface StoreCheckoutResponse {

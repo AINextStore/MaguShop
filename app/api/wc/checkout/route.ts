@@ -1,8 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { PAYMENT_METHODS } from "@/config/shipping";
-import { filterRatesByThreshold } from "@/lib/commerce/checkout-rates";
-import { getPaymentSurcharge } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import { createRestOrder } from "@/lib/woocommerce/rest-orders";
 import type { CheckoutRequest } from "@/lib/woocommerce/types";
@@ -11,6 +9,7 @@ import {
   emptyCart,
   extractShippingRates,
   fetchStoreShippingRates,
+  mapStoreCartTotals,
   parseLocalCart,
   pickShippingRate,
   processStoreCheckout,
@@ -168,10 +167,7 @@ export async function POST(request: Request) {
       checkout,
     );
 
-    const rates = filterRatesByThreshold(
-      extractShippingRates(storeCart),
-      cart.subtotal,
-    );
+    const rates = extractShippingRates(storeCart);
 
     const shippingRate =
       pickShippingRate(storeCart, undefined, checkout.shippingRateId) ??
@@ -198,19 +194,16 @@ export async function POST(request: Request) {
       shippingRate.rateId,
     ));
 
+    // Totals always from Store API cart after shipping selection — never local math.
+    const storeTotals = mapStoreCartTotals(storeCart);
     const shippingPrice =
-      selectedRateMeta?.price ??
-      (storeCart.totals.total_shipping
-        ? parseInt(storeCart.totals.total_shipping, 10) / 100
-        : 0);
-
-    const paymentSurcharge = getPaymentSurcharge(checkout.payment);
+      selectedRateMeta?.price ?? storeTotals.shipping;
     const totals = {
-      subtotal: cart.subtotal,
-      shipping: shippingPrice,
-      paymentSurcharge,
-      total: cart.subtotal + shippingPrice + paymentSurcharge,
-      hasFreeShipping: shippingPrice <= 0,
+      subtotal: storeTotals.subtotal,
+      shipping: storeTotals.shipping,
+      paymentSurcharge: storeTotals.fees,
+      total: storeTotals.total,
+      hasFreeShipping: storeTotals.shipping <= 0,
     };
 
     const isStripe =

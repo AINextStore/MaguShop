@@ -4,17 +4,18 @@ import {
   SHIPPING_METHODS,
   type ShippingMethodId,
 } from "@/config/shipping";
-import { filterRatesByThreshold } from "@/lib/commerce/checkout-rates";
 import { calculateShippingCost } from "@/lib/commerce/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
-  getEnabledStorePaymentMethods,
   getFallbackPaymentMethods,
   getPaymentMethodOptions,
+  getStripePublishableKey,
 } from "@/lib/woocommerce/payment-gateways";
 import {
   CART_COOKIE,
+  extractShippingRates,
   fetchStoreShippingRates,
+  mapStoreCartTotals,
   parseLocalCart,
   pickShippingRate,
   resolvePaymentMethodIds,
@@ -31,18 +32,16 @@ const DEFAULT_SI_ADDRESS = {
   city: "Ljubljana",
 };
 
-function fallbackRates(subtotal: number) {
-  return filterRatesByThreshold(
-    SHIPPING_METHODS.map((method) => ({
-      rateId: method.id,
-      packageId: 0,
-      name: method.label,
-      description: method.description,
-      price: calculateShippingCost(subtotal, method.id as ShippingMethodId),
-      currency: "EUR",
-    })),
-    subtotal,
-  );
+/** Local-only demo rates when WooCommerce is not configured. */
+function localDemoRates(subtotal: number) {
+  return SHIPPING_METHODS.map((method) => ({
+    rateId: method.id,
+    packageId: 0,
+    name: method.label,
+    description: method.description,
+    price: calculateShippingCost(subtotal, method.id as ShippingMethodId),
+    currency: "EUR",
+  }));
 }
 
 async function resolveOptions(params: {
@@ -54,26 +53,37 @@ async function resolveOptions(params: {
   const { cartSubtotal, items, address, preferredRateId } = params;
 
   if (!isWooCommerceConfigured()) {
-    const rates = fallbackRates(cartSubtotal);
+    const rates = localDemoRates(cartSubtotal);
     return {
       source: "local" as const,
       rates,
       paymentMethods: getFallbackPaymentMethods(),
       selectedShippingRateId: preferredRateId ?? rates[0]?.rateId ?? null,
+      stripePublishableKey: null as string | null,
+      totals: {
+        subtotal: cartSubtotal,
+        shipping: rates[0]?.price ?? 0,
+        fees: 0,
+        total: cartSubtotal + (rates[0]?.price ?? 0),
+        currency: "EUR",
+      },
     };
   }
 
   let { cart: storeCart, rates, paymentMethodIds, session } =
     await fetchStoreShippingRates(items, address);
 
-  rates = filterRatesByThreshold(rates, cartSubtotal);
+  // Never invent or rewrite WooCommerce shipping prices.
+  rates = extractShippingRates(storeCart);
 
   if (rates.length === 0) {
     return {
       source: "woocommerce-empty" as const,
-      rates: fallbackRates(cartSubtotal),
-      paymentMethods: await getEnabledStorePaymentMethods(),
-      selectedShippingRateId: preferredRateId ?? null,
+      rates: [],
+      paymentMethods: [],
+      selectedShippingRateId: null,
+      stripePublishableKey: null as string | null,
+      totals: mapStoreCartTotals(storeCart),
       warning:
         "WooCommerce ni vrnil možnosti dostave. Preverite cone dostave.",
     };
@@ -82,7 +92,15 @@ async function resolveOptions(params: {
   const rateId =
     (preferredRateId && rates.some((r) => r.rateId === preferredRateId)
       ? preferredRateId
-      : undefined) || rates[0]?.rateId;
+      : undefined) ||
+    rates.find((r) =>
+      storeCart.shipping_rates?.some((pkg) =>
+        pkg.shipping_rates?.some(
+          (sr) => sr.rate_id === r.rateId && sr.selected,
+        ),
+      ),
+    )?.rateId ||
+    rates[0]?.rateId;
 
   if (rateId) {
     const picked = pickShippingRate(storeCart, undefined, rateId);
@@ -92,6 +110,7 @@ async function resolveOptions(params: {
         picked.packageId,
         picked.rateId,
       ));
+      rates = extractShippingRates(storeCart);
     }
   }
 
@@ -101,17 +120,22 @@ async function resolveOptions(params: {
     paymentMethodIds,
   );
   paymentMethodIds = resolved.paymentMethodIds;
-
-  let paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
-  const enabled = await getEnabledStorePaymentMethods();
-  if (paymentMethods.length === 0) {
-    paymentMethods = enabled;
-  } else {
-    const seen = new Set(paymentMethods.map((m) => m.id));
-    for (const method of enabled) {
-      if (!seen.has(method.id)) paymentMethods.push(method);
-    }
+  if (resolved.cart) {
+    storeCart = resolved.cart;
+    rates = extractShippingRates(storeCart);
   }
+
+  // Strictly Store API availability — do not merge every enabled gateway.
+  const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
+
+  const stripePublishableKey = paymentMethods.some(
+    (m) =>
+      m.id === "stripe" ||
+      m.id.includes("stripe") ||
+      m.id === "woocommerce_payments",
+  )
+    ? await getStripePublishableKey(paymentMethodIds)
+    : null;
 
   return {
     source: "woocommerce" as const,
@@ -119,6 +143,8 @@ async function resolveOptions(params: {
     paymentMethods,
     selectedShippingRateId: rateId ?? null,
     availablePaymentMethodIds: paymentMethodIds,
+    stripePublishableKey,
+    totals: mapStoreCartTotals(storeCart),
   };
 }
 

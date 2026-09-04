@@ -11,20 +11,11 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
-
-const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
-
-let stripePromise: Promise<Stripe | null> | null = null;
-
-function getStripe() {
-  if (!publishableKey) return null;
-  if (!stripePromise) stripePromise = loadStripe(publishableKey);
-  return stripePromise;
-}
 
 type CreatePm = (billing: {
   name: string;
@@ -35,7 +26,19 @@ type CreatePm = (billing: {
 const StripePmContext = createContext<{
   createPaymentMethod: CreatePm;
   error: string | null;
+  ready: boolean;
 } | null>(null);
+
+const stripePromiseCache = new Map<string, Promise<Stripe | null>>();
+
+function getStripe(publishableKey: string) {
+  let promise = stripePromiseCache.get(publishableKey);
+  if (!promise) {
+    promise = loadStripe(publishableKey);
+    stripePromiseCache.set(publishableKey, promise);
+  }
+  return promise;
+}
 
 function StripePmProvider({ children }: { children: ReactNode }) {
   const stripe = useStripe();
@@ -77,7 +80,13 @@ function StripePmProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <StripePmContext.Provider value={{ createPaymentMethod, error }}>
+    <StripePmContext.Provider
+      value={{
+        createPaymentMethod,
+        error,
+        ready: Boolean(stripe && elements),
+      }}
+    >
       {children}
     </StripePmContext.Provider>
   );
@@ -87,30 +96,47 @@ export function useStripePaymentMethod() {
   return useContext(StripePmContext);
 }
 
+/**
+ * Mount Stripe Elements only after WooCommerce has provided the publishable key
+ * (from WC Stripe gateway settings via checkout-options). Never uses Vercel env keys.
+ *
+ * CardElement uses deferred PaymentIntent mode: WooCommerce Stripe creates the
+ * intent when Store API POST /checkout receives wc-stripe-payment-method +
+ * wc-stripe-is-deferred-intent.
+ */
 export function StripeCheckoutProvider({
   children,
   enabled,
+  publishableKey,
 }: {
   children: ReactNode;
   enabled: boolean;
+  publishableKey: string | null;
 }) {
-  const stripe = useMemo(() => getStripe(), []);
+  const key = publishableKey?.trim() || "";
+  const stripe = useMemo(
+    () => (key.startsWith("pk_") ? getStripe(key) : null),
+    [key],
+  );
+  const [loadError, setLoadError] = useState(false);
 
-  if (!enabled) {
+  useEffect(() => {
+    let cancelled = false;
+    if (!stripe) {
+      setLoadError(false);
+      return;
+    }
+    void stripe.then((instance) => {
+      if (!cancelled && !instance) setLoadError(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [stripe]);
+
+  // Do not mount Elements until WooCommerce has returned a publishable key.
+  if (!enabled || !key || !stripe || loadError) {
     return <>{children}</>;
-  }
-
-  if (!publishableKey || !stripe) {
-    return (
-      <>
-        <div className="mb-4 rounded-[16px] border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-4 text-sm text-[var(--color-text-primary)]">
-          Za kartično plačilo dodajte{" "}
-          <code className="text-xs">NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> v
-          Vercel (isti publishable key kot v WooCommerce → Stripe).
-        </div>
-        {children}
-      </>
-    );
   }
 
   return (
@@ -133,6 +159,27 @@ export function StripeCheckoutProvider({
 }
 
 export function StripeCardForm() {
+  const stripePm = useStripePaymentMethod();
+
+  if (!stripePm) {
+    return (
+      <div className="rounded-[16px] border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-4 text-sm text-[var(--color-text-primary)]">
+        Stripe Elements niso pripravljeni. Preverite publishable key v
+        WooCommerce → Stripe (test mode).
+      </div>
+    );
+  }
+
+  if (!stripePm.ready) {
+    return (
+      <div className="rounded-[16px] border-[0.5px] border-[var(--color-border)] bg-white p-4">
+        <p className="text-sm text-[var(--color-text-secondary)]">
+          Nalagam kartično polje…
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-[16px] border-[0.5px] border-[var(--color-border)] bg-white p-4">
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-secondary)]">
@@ -152,13 +199,14 @@ export function StripeCardForm() {
           },
         }}
       />
+      {stripePm.error && (
+        <p className="mt-2 text-sm text-[var(--color-warning)]">
+          {stripePm.error}
+        </p>
+      )}
       <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
         Varno plačilo prek Stripe – podatki kartice ne gredo na naš strežnik.
       </p>
     </div>
   );
-}
-
-export function hasStripePublishableKey() {
-  return Boolean(publishableKey);
 }
