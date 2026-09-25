@@ -7,6 +7,7 @@ import { InlineIcon } from "@/components/ui/inline-icons";
 import { ProductGrid } from "@/components/product/product-grid";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
 import { siteConfig } from "@/config/site";
+import { formatPrice } from "@/lib/utils/format-price";
 import type { Product } from "@/lib/woocommerce/types";
 
 const FALLBACK_FEATURED = {
@@ -53,23 +54,22 @@ export function Hero({ featured = null, showcase = [] }: HeroProps) {
             <MaguLogo href={null} className="[&_img]:h-7 [&_img]:w-auto" />
 
             <h1 className="mt-5 text-[2.4rem] font-bold leading-[1.05] tracking-[-0.03em] text-[var(--color-text-primary)] md:text-5xl lg:text-[3.35rem]">
-              Ko bolečina odide,
+              Zapestnica za vsak dan.
               <br />
               <span className="text-[var(--color-accent)]">
-                se življenje vrne
+                {formatPrice(featured?.price ?? FALLBACK_FEATURED.price)}
               </span>
             </h1>
 
             <p className="mt-5 max-w-md text-base leading-[1.7] text-[var(--color-text-secondary)] md:text-lg">
-              Terapevtske zapestnice in naravni pripomočki za sklepe, vrat in
-              vsakodnevno udobje – brez zdravil, z izdelki, ki jih ljudje nosijo
-              vsak dan.
+              Pet modelov, ena izbira. {heroName} je pripravljena za naročilo —
+              dostava v 1–2 dneh, 14 dni časa, da jo preizkusite.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link href={`/product/${heroSlug}/`}>
                 <Button size="lg" className="w-full sm:w-auto">
-                  Ogled zapestnice
+                  Kupi zdaj
                 </Button>
               </Link>
               <Link href="/zapestnice/">

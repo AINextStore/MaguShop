@@ -79,6 +79,28 @@ export function ProductPurchasePanel({
           </p>
         ) : null}
 
+        {maguStory && maguStory.benefits.length > 0 && (
+          <ul className="mt-5 space-y-2">
+            {maguStory.benefits.slice(0, 3).map((benefit) => (
+              <li
+                key={benefit.title}
+                className="flex items-start gap-2 text-sm text-[var(--color-text-primary)]"
+              >
+                <InlineIcon
+                  name="check"
+                  size={15}
+                  strokeWidth={2.25}
+                  className="mt-0.5 text-[var(--color-accent)]"
+                />
+                <span>
+                  <span className="font-semibold">{benefit.title}.</span>{" "}
+                  {benefit.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
         {product.ratingCount > 0 && (
           <div className="mt-3 flex items-center gap-2">
             <span className="flex items-center gap-1 rounded-[20px] bg-[var(--color-accent)]/10 px-3 py-1 text-sm font-semibold text-[var(--color-accent)]">

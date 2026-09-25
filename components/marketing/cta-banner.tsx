@@ -7,17 +7,17 @@ export function CTABanner() {
   return (
     <section className="relative overflow-hidden bg-[var(--color-text-primary)] py-16 text-white md:py-20">
       <Container className="relative text-center">
-        <p className="section-label text-white/60">Vaša zgodba se lahko začne danes</p>
+        <p className="section-label text-white/60">Naročilo</p>
         <h2 className="section-title mt-3 text-white">
-          Kako bo izgledal vaš jutri{" "}
-          <span className="text-[#7fb8a4]">brez bolečine</span>?
+          Izberite zapestnico.
+          <span className="mt-1 block text-[#7fb8a4]">Danes jo lahko naročite.</span>
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-base leading-[1.6] text-white/70">
-          Izberite izdelek za svojo težavo. Če v 14 dneh ne začutite razlike,
-          vam vrnemo denar – brez vprašanj.
+          Pet modelov, dostava v 1–2 dneh. Če vam ne ustreza, jo v 14 dneh
+          vrnete.
         </p>
-        <Link href="/trgovina/" className="mt-10 inline-block">
-          <Button size="lg">Nakupuj zdaj</Button>
+        <Link href="/zapestnice/" className="mt-10 inline-block">
+          <Button size="lg">Izberi zapestnico</Button>
         </Link>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-white/60">

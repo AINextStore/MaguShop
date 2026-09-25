@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { MaguProductStory } from "@/components/product/magu-product-story";
 import { ProductFacts } from "@/components/product/product-facts";
+import { ProductEditorial } from "@/components/product/product-editorial";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
 import { OtherBraceletsSection } from "@/components/product/other-bracelets-section";
@@ -13,6 +14,7 @@ import { RecentlyViewed } from "@/components/product/recently-viewed";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/container";
 import { getMaguStory } from "@/config/magu-story";
+import { getProductLook } from "@/config/product-looks";
 import { getProductDemo } from "@/config/product-demos";
 import { getProductFacts } from "@/config/product-facts";
 import { siteConfig } from "@/config/site";
@@ -69,6 +71,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   const maguStory = getMaguStory(slug);
+  const look = getProductLook(product.slug, maguStory?.displayName ?? product.name);
+  const galleryImages = [
+    ...product.images,
+    ...look.images
+      .filter((image) => !product.images.some((existing) => existing.src === image.src))
+      .map((image, index) => ({
+        id: 88000 + index,
+        src: image.src,
+        alt: image.alt,
+        name: "zascitna-fotografija",
+      })),
+  ];
   const demo = getProductDemo(slug);
   const facts = getProductFacts(product.slug);
   const allProducts = await getProducts();
@@ -121,7 +135,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-2 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
             <ProductGallery
-              images={product.images}
+              images={galleryImages}
               productName={maguStory?.displayName ?? product.name}
             />
           </div>
@@ -132,6 +146,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {otherBracelets.length > 0 && (
           <OtherBraceletsSection bracelets={otherBracelets} />
         )}
+
+        <ProductEditorial
+          name={maguStory?.displayName ?? product.name}
+          look={look}
+        />
 
         {demo && (
           <ProductUsagePresentation
@@ -144,7 +163,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
         {/* 2–10. MAGU story sections (or plain WC description) */}
         {maguStory ? (
-          <MaguProductStory story={maguStory} productPrice={product.price} />
+          <MaguProductStory
+            story={maguStory}
+            productPrice={product.price}
+            omit={["benefits", "materials", "timeline", "comparison", "value"]}
+          />
         ) : (
           product.description && (
             <div className="mt-16 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-10">
