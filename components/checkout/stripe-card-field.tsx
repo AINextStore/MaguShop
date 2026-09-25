@@ -1,13 +1,15 @@
 "use client";
 
 import {
-  CardElement,
+  CardCvcElement,
+  CardExpiryElement,
+  CardNumberElement,
   Elements,
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import { loadStripe, type StripeCardElement } from "@stripe/stripe-js";
-import { forwardRef, useImperativeHandle, useMemo } from "react";
+import { loadStripe, type StripeCardNumberElement } from "@stripe/stripe-js";
+import { forwardRef, useImperativeHandle, useMemo, type ReactNode } from "react";
 
 export type StripeBillingDetails = {
   name: string;
@@ -64,14 +66,16 @@ const CardEntry = forwardRef<StripeCardHandle>(function CardEntry(_, ref) {
       if (!stripe || !elements) {
         throw new Error("Vnos kartice se še nalaga. Počakajte trenutek.");
       }
-      const card = elements.getElement(CardElement) as StripeCardElement | null;
-      if (!card) {
-        throw new Error("Vnesite podatke kartice.");
+      const cardNumber = elements.getElement(
+        CardNumberElement,
+      ) as StripeCardNumberElement | null;
+      if (!cardNumber) {
+        throw new Error("Vnesite številko kartice.");
       }
 
       const result = await stripe.confirmCardPayment(clientSecret, {
         payment_method: {
-          card,
+          card: cardNumber,
           billing_details: billing,
         },
       });
@@ -92,11 +96,44 @@ const CardEntry = forwardRef<StripeCardHandle>(function CardEntry(_, ref) {
   }));
 
   return (
-    <div className="rounded-[14px] border-[0.5px] border-[var(--color-border)] bg-white px-4 py-3.5">
-      <CardElement options={CARD_STYLE} />
+    <div className="grid gap-3.5 sm:grid-cols-2">
+      <CardSlot label="Številka kartice" className="sm:col-span-2">
+        <CardNumberElement
+          options={{ ...CARD_STYLE, placeholder: "1234 1234 1234 1234" }}
+        />
+      </CardSlot>
+      <CardSlot label="Datum veljavnosti">
+        <CardExpiryElement
+          options={{ ...CARD_STYLE, placeholder: "MM / LL" }}
+        />
+      </CardSlot>
+      <CardSlot label="CVV">
+        <CardCvcElement options={{ ...CARD_STYLE, placeholder: "123" }} />
+      </CardSlot>
     </div>
   );
 });
+
+function CardSlot({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className={className}>
+      <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">
+        {label}
+      </span>
+      <div className="rounded-xl border-[0.5px] border-[var(--color-border)] bg-white px-4 py-3.5">
+        {children}
+      </div>
+    </label>
+  );
+}
 
 export const StripeCardField = forwardRef<
   StripeCardHandle,
@@ -108,16 +145,10 @@ export const StripeCardField = forwardRef<
   );
 
   return (
-    <div className="mt-4 space-y-2">
-      <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-        Podatki kartice
-      </p>
+    <div className="mt-4">
       <Elements stripe={stripePromise} options={{ locale: "sl" }}>
         <CardEntry ref={ref} />
       </Elements>
-      <p className="text-xs text-[var(--color-text-secondary)]">
-        Številko kartice vnesete tukaj. Plačilo se zaključi na tej strani.
-      </p>
     </div>
   );
 });
