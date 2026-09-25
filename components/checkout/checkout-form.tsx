@@ -357,36 +357,52 @@ function CheckoutFormInner({
           <h2 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
             Kontakt in dostava
           </h2>
-          <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
+          <form
+            autoComplete="on"
+            onSubmit={(event) => event.preventDefault()}
+            className="mt-5 grid gap-3.5 sm:grid-cols-2"
+          >
             <Field
               label="Ime"
+              name="given-name"
+              autoComplete="given-name"
               value={formData.firstName}
               onChange={(v) => updateField("firstName", v)}
               required
             />
             <Field
               label="Priimek"
+              name="family-name"
+              autoComplete="family-name"
               value={formData.lastName}
               onChange={(v) => updateField("lastName", v)}
               required
             />
             <Field
               label="E-pošta"
+              name="email"
+              autoComplete="email"
               value={formData.email}
               onChange={(v) => updateField("email", v)}
               type="email"
+              inputMode="email"
               required
             />
             <Field
               label="Telefon"
+              name="tel"
+              autoComplete="tel"
               value={formData.phone}
               onChange={(v) => updateField("phone", v)}
               type="tel"
+              inputMode="tel"
               required
             />
             <div className="sm:col-span-2">
               <Field
                 label="Naslov"
+                name="street-address"
+                autoComplete="shipping street-address"
                 value={formData.address}
                 onChange={(v) => updateField("address", v)}
                 required
@@ -394,17 +410,22 @@ function CheckoutFormInner({
             </div>
             <Field
               label="Poštna številka"
+              name="postal-code"
+              autoComplete="shipping postal-code"
               value={formData.postcode}
               onChange={(v) => updateField("postcode", v)}
+              inputMode="numeric"
               required
             />
             <Field
               label="Kraj"
+              name="address-level2"
+              autoComplete="shipping address-level2"
               value={formData.city}
               onChange={(v) => updateField("city", v)}
               required
             />
-          </div>
+          </form>
         </section>
 
         <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 md:p-7">
@@ -633,15 +654,21 @@ function TrustCheck() {
 
 function Field({
   label,
+  name,
+  autoComplete,
   value,
   onChange,
   type = "text",
+  inputMode,
   required,
 }: {
   label: string;
+  name: string;
+  autoComplete: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
+  inputMode?: "email" | "tel" | "numeric" | "text";
   required?: boolean;
 }) {
   return (
@@ -651,6 +678,9 @@ function Field({
       </span>
       <input
         type={type}
+        name={name}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
         value={value}
         required={required}
         onChange={(e) => onChange(e.target.value)}
