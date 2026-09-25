@@ -14,13 +14,14 @@ import {
 } from "@/lib/woocommerce/payment-gateways";
 import {
   CART_COOKIE,
-  extractShippingRates,
   fetchStoreShippingRates,
   mapStoreCartTotals,
   parseLocalCart,
-  pickShippingRate,
-  resolvePaymentMethodIds,
-  selectStoreShippingRate,
+  readWcSession,
+  selectCheckoutRate,
+  serializeWcSession,
+  WC_SESSION_COOKIE,
+  type StoreApiSession,
 } from "@/lib/woocommerce/store-api";
 
 const DEFAULT_SI_ADDRESS = {
@@ -45,18 +46,50 @@ function localDemoRates(subtotal: number) {
   }));
 }
 
+const SESSION_COOKIE = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * 24 * 2,
+};
+
+function withSession<T>(body: T, session: StoreApiSession) {
+  const response = NextResponse.json(body);
+  if (session.cartToken) {
+    response.cookies.set(
+      WC_SESSION_COOKIE,
+      serializeWcSession(session),
+      SESSION_COOKIE,
+    );
+  }
+  return response;
+}
+
 async function resolveOptions(params: {
   cartSubtotal: number;
   items: Array<{ id: number; quantity: number }>;
   address: typeof DEFAULT_SI_ADDRESS;
   preferredRateId?: string;
+  packageId?: number;
+  rateOnly?: boolean;
+  session?: StoreApiSession;
 }) {
-  const { cartSubtotal, items, address, preferredRateId } = params;
+  const {
+    cartSubtotal,
+    items,
+    address,
+    preferredRateId,
+    packageId,
+    rateOnly,
+    session = {},
+  } = params;
 
   if (!isWooCommerceConfigured()) {
     const rates = localDemoRates(cartSubtotal);
     return {
       source: "local" as const,
+      session: {} as StoreApiSession,
       rates,
       paymentMethods: getFallbackPaymentMethods(),
       selectedShippingRateId: preferredRateId ?? rates[0]?.rateId ?? null,
@@ -71,19 +104,44 @@ async function resolveOptions(params: {
     };
   }
 
-  // Gateways REST in parallel with Store cart sync (biggest latency win).
   const gatewaysPromise = getPaymentGatewaysCached().catch(() => []);
 
-  let { cart: storeCart, rates, paymentMethodIds, session } =
-    await fetchStoreShippingRates(items, address);
+  let aligned: Awaited<ReturnType<typeof fetchStoreShippingRates>>;
 
-  rates = extractShippingRates(storeCart);
+  if (
+    rateOnly &&
+    session.cartToken &&
+    preferredRateId &&
+    typeof packageId === "number"
+  ) {
+    try {
+      aligned = await selectCheckoutRate(session, packageId, preferredRateId);
+    } catch {
+      aligned = await fetchStoreShippingRates(
+        items,
+        address,
+        session,
+        preferredRateId,
+      );
+    }
+  } else {
+    aligned = await fetchStoreShippingRates(
+      items,
+      address,
+      session,
+      preferredRateId,
+    );
+  }
+
+  const { cart: storeCart, rates, paymentMethodIds, session: nextSession } =
+    aligned;
+  const gateways = await gatewaysPromise;
 
   if (rates.length === 0) {
-    const gateways = await gatewaysPromise;
     const paymentMethods = await getPaymentMethodOptions([]);
     return {
       source: "woocommerce-empty" as const,
+      session: nextSession,
       rates: [],
       paymentMethods,
       selectedShippingRateId: null,
@@ -107,47 +165,6 @@ async function resolveOptions(params: {
     )?.rateId ||
     rates[0]?.rateId;
 
-  // Select shipping + finish gateways fetch in parallel when possible.
-  const selectPromise = rateId
-    ? (async () => {
-        const picked = pickShippingRate(storeCart, undefined, rateId);
-        if (!picked) return null;
-        return selectStoreShippingRate(
-          session,
-          picked.packageId,
-          picked.rateId,
-        );
-      })()
-    : Promise.resolve(null);
-
-  const [selected, gateways] = await Promise.all([
-    selectPromise,
-    gatewaysPromise,
-  ]);
-
-  if (selected) {
-    storeCart = selected.cart;
-    session = selected.session;
-    rates = extractShippingRates(storeCart);
-    if (storeCart.payment_methods?.length) {
-      paymentMethodIds = storeCart.payment_methods;
-    }
-  }
-
-  if (!paymentMethodIds.length) {
-    const resolved = await resolvePaymentMethodIds(
-      session,
-      storeCart,
-      paymentMethodIds,
-    );
-    paymentMethodIds = resolved.paymentMethodIds;
-    if (resolved.cart) {
-      storeCart = resolved.cart;
-      rates = extractShippingRates(storeCart);
-    }
-  }
-
-  // Store IDs when present; otherwise enabled WC gateways (headless fallback).
   const paymentMethods = await getPaymentMethodOptions(paymentMethodIds);
 
   const stripePublishableKey = stripePublishableKeyFromGateways(
@@ -157,6 +174,7 @@ async function resolveOptions(params: {
 
   return {
     source: "woocommerce" as const,
+    session: nextSession,
     rates,
     paymentMethods,
     selectedShippingRateId: rateId ?? null,
@@ -185,8 +203,10 @@ export async function GET(request: Request) {
       })),
       address: DEFAULT_SI_ADDRESS,
       preferredRateId,
+      session: readWcSession(cookieStore.get(WC_SESSION_COOKIE)?.value),
     });
-    return NextResponse.json(result);
+    const { session, ...body } = result;
+    return withSession(body, session ?? {});
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Checkout options failed";
@@ -204,6 +224,8 @@ export async function POST(request: Request) {
     postcode?: string;
     city?: string;
     shippingRateId?: string;
+    packageId?: number;
+    rateOnly?: boolean;
   };
 
   const cookieStore = await cookies();
@@ -232,8 +254,13 @@ export async function POST(request: Request) {
       })),
       address,
       preferredRateId: body.shippingRateId,
+      packageId:
+        typeof body.packageId === "number" ? body.packageId : undefined,
+      rateOnly: body.rateOnly === true,
+      session: readWcSession(cookieStore.get(WC_SESSION_COOKIE)?.value),
     });
-    return NextResponse.json(result);
+    const { session, ...responseBody } = result;
+    return withSession(responseBody, session ?? {});
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Checkout options failed";

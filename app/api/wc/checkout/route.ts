@@ -18,7 +18,11 @@ import {
   parseLocalCart,
   pickShippingRate,
   processStoreCheckout,
+  readWcSession,
   selectStoreShippingRate,
+  serializeWcSession,
+  WC_SESSION_COOKIE,
+  type StoreApiSession,
 } from "@/lib/woocommerce/store-api";
 
 function validateCheckout(body: Partial<CheckoutRequest>): string | null {
@@ -76,6 +80,33 @@ function paymentTitle(paymentId: string) {
   return (
     PAYMENT_METHODS.find((m) => m.wcId === paymentId)?.label ??
     paymentId.replace(/_/g, " ")
+  );
+}
+
+const SESSION_COOKIE = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * 24 * 2,
+};
+
+function rememberSession(response: NextResponse, session: StoreApiSession) {
+  if (!session.cartToken) return response;
+  response.cookies.set(
+    WC_SESSION_COOKIE,
+    serializeWcSession(session),
+    SESSION_COOKIE,
+  );
+  return response;
+}
+
+function isRateSelected(
+  cart: { shipping_rates?: Array<{ shipping_rates?: Array<{ rate_id: string; selected: boolean }> }> },
+  rateId: string,
+) {
+  return cart.shipping_rates?.some((pkg) =>
+    pkg.shipping_rates?.some((rate) => rate.rate_id === rateId && rate.selected),
   );
 }
 
@@ -165,6 +196,8 @@ export async function POST(request: Request) {
     let { cart: storeCart, session } = await fetchStoreShippingRates(
       items,
       checkout,
+      readWcSession(cookieStore.get(WC_SESSION_COOKIE)?.value),
+      checkout.shippingRateId,
     );
 
     const rates = extractShippingRates(storeCart);
@@ -188,11 +221,13 @@ export async function POST(request: Request) {
       (r) => r.rateId === shippingRate.rateId,
     );
 
-    ({ cart: storeCart, session } = await selectStoreShippingRate(
-      session,
-      shippingRate.packageId,
-      shippingRate.rateId,
-    ));
+    if (!isRateSelected(storeCart, shippingRate.rateId)) {
+      ({ cart: storeCart, session } = await selectStoreShippingRate(
+        session,
+        shippingRate.packageId,
+        shippingRate.rateId,
+      ));
+    }
 
     // Totals always from Store API cart after shipping selection — never local math.
     const storeTotals = mapStoreCartTotals(storeCart);
@@ -281,12 +316,13 @@ export async function POST(request: Request) {
         );
       }
 
-      return NextResponse.json({
+      const response = NextResponse.json({
         orderId,
         redirectUrl: sessionUrl,
         totals,
         via: "stripe-checkout",
       });
+      return rememberSession(response, session);
     }
 
     // PayPal Payments (ppcp) Store API creates a failed order and redirects to
@@ -324,7 +360,7 @@ export async function POST(request: Request) {
         path: "/",
         maxAge: 0,
       });
-      return response;
+      return rememberSession(response, session);
     }
 
     try {
@@ -358,7 +394,7 @@ export async function POST(request: Request) {
         path: "/",
         maxAge: 0,
       });
-      return response;
+      return rememberSession(response, session);
     } catch (storeError) {
       const message =
         storeError instanceof Error ? storeError.message : "Checkout failed";
@@ -396,7 +432,7 @@ export async function POST(request: Request) {
           path: "/",
           maxAge: 0,
         });
-        return response;
+        return rememberSession(response, session);
       }
 
       throw storeError;

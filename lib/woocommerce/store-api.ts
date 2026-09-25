@@ -436,22 +436,286 @@ export function extractShippingRates(storeCart: StoreCart): ShippingRateOption[]
   return rates;
 }
 
-export async function fetchStoreShippingRates(
+export const WC_SESSION_COOKIE = "magushop_wc_session";
+
+export function readWcSession(raw: string | undefined): StoreApiSession {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as StoreApiSession;
+    return {
+      cartToken: parsed.cartToken || undefined,
+      nonce: parsed.nonce || undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+export function serializeWcSession(session: StoreApiSession): string {
+  return JSON.stringify({
+    cartToken: session.cartToken ?? "",
+    nonce: session.nonce ?? "",
+  });
+}
+
+function sameLineItems(
+  cart: StoreCart,
+  items: Array<{ id: number; quantity: number }>,
+): boolean {
+  if (cart.items.length !== items.length) return false;
+  const counts = new Map<number, number>();
+  for (const item of cart.items) {
+    counts.set(item.id, (counts.get(item.id) ?? 0) + item.quantity);
+  }
+  for (const item of items) {
+    if (counts.get(item.id) !== item.quantity) return false;
+    counts.delete(item.id);
+  }
+  return counts.size === 0;
+}
+
+function addressMatches(cart: StoreCart, address: CustomerAddress): boolean {
+  const shipping = cart.shipping_address;
+  if (!shipping?.postcode || !shipping.city || !shipping.address_1) return false;
+  const norm = (value: string) => value.trim().toLowerCase().replace(/\s+/g, " ");
+  return (
+    shipping.postcode.replace(/\s/g, "") === address.postcode.replace(/\s/g, "") &&
+    norm(shipping.city) === norm(address.city) &&
+    norm(shipping.address_1) === norm(address.address)
+  );
+}
+
+function selectedRateId(cart: StoreCart): string | undefined {
+  for (const pkg of cart.shipping_rates ?? []) {
+    const selected = pkg.shipping_rates?.find((rate) => rate.selected);
+    if (selected) return selected.rate_id;
+  }
+  return undefined;
+}
+
+function isStaleSession(error: unknown): boolean {
+  if (!(error instanceof StoreApiError)) return false;
+  return (
+    error.status === 401 ||
+    error.status === 403 ||
+    /nonce|cart.token|expired/i.test(error.message)
+  );
+}
+
+type BatchOp = {
+  path: string;
+  method: "POST" | "DELETE";
+  body?: unknown;
+};
+
+/** One WordPress boot for several cart mutations. Subrequests share Cart-Token. */
+async function storeApiBatch(
+  operations: BatchOp[],
+  session: StoreApiSession,
+): Promise<{ cart: StoreCart; session: StoreApiSession }> {
+  const subHeaders: Record<string, string> = {};
+  if (session.cartToken) subHeaders["Cart-Token"] = session.cartToken;
+  if (session.nonce) subHeaders.Nonce = session.nonce;
+
+  const { data, session: nextSession } = await storeApiFetch<{
+    responses?: Array<{ status: number; body: StoreCart }>;
+  }>(
+    "batch",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        requests: operations.map((operation) => ({
+          path: `/wc/store/v1/${operation.path}`,
+          method: operation.method,
+          body: operation.body ?? {},
+          headers: subHeaders,
+        })),
+      }),
+    },
+    session,
+  );
+
+  const responses = data.responses ?? [];
+  if (responses.length === 0) {
+    throw new StoreApiError(502, "Empty Store API batch response");
+  }
+
+  let cart: StoreCart | null = null;
+  for (const response of responses) {
+    if (response.status >= 400) {
+      throw new StoreApiError(response.status, JSON.stringify(response.body));
+    }
+    cart = response.body;
+  }
+
+  if (!cart) {
+    throw new StoreApiError(502, "Store API batch did not return a cart");
+  }
+
+  return { cart, session: nextSession.cartToken ? nextSession : session };
+}
+
+async function loadStoreCart(session: StoreApiSession): Promise<{
+  cart: StoreCart;
+  session: StoreApiSession;
+}> {
+  const current = session.cartToken ? session : await bootstrapStoreSession();
+  const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+    "cart",
+    {},
+    current,
+  );
+  return { cart: data, session: nextSession };
+}
+
+async function alignStoreCart(
   items: Array<{ id: number; quantity: number }>,
   address: CustomerAddress,
+  session: StoreApiSession,
+  preferredRateId?: string,
 ): Promise<{
   cart: StoreCart;
   rates: ShippingRateOption[];
   paymentMethodIds: string[];
   session: StoreApiSession;
 }> {
-  let { cart: storeCart, session } = await syncCartToStore(items);
-  ({ cart: storeCart, session } = await updateStoreCustomer(session, address));
+  let { cart, session: current } = await loadStoreCart(session);
+  const rebuilt = !sameLineItems(cart, items);
+  const needsCustomer = rebuilt || !addressMatches(cart, address);
+
+  if (rebuilt || needsCustomer) {
+    const operations: BatchOp[] = [];
+    if (rebuilt && cart.items.length > 0) {
+      operations.push({ path: "cart/items", method: "DELETE" });
+    }
+    if (rebuilt) {
+      for (const item of items) {
+        operations.push({
+          path: "cart/add-item",
+          method: "POST",
+          body: { id: item.id, quantity: item.quantity },
+        });
+      }
+    }
+    if (needsCustomer) {
+      const wcAddress = toWcAddress(address);
+      operations.push({
+        path: "cart/update-customer",
+        method: "POST",
+        body: {
+          billing_address: wcAddress,
+          shipping_address: wcAddress,
+        },
+      });
+    }
+
+    if (operations.length > 0) {
+      try {
+        const batched = await storeApiBatch(operations, current);
+        cart = batched.cart;
+        current = batched.session;
+      } catch {
+        if (rebuilt) {
+          const synced = await syncCartToStore(items, current);
+          cart = synced.cart;
+          current = synced.session;
+        }
+        if (needsCustomer) {
+          const updated = await updateStoreCustomer(current, address);
+          cart = updated.cart;
+          current = updated.session;
+        }
+      }
+    }
+  }
+
+  if (preferredRateId && selectedRateId(cart) !== preferredRateId) {
+    const picked = pickShippingRate(cart, undefined, preferredRateId);
+    if (picked) {
+      const selected = await selectStoreShippingRate(
+        current,
+        picked.packageId,
+        picked.rateId,
+      );
+      cart = selected.cart;
+      current = selected.session;
+    }
+  }
+
   return {
-    cart: storeCart,
-    rates: extractShippingRates(storeCart),
-    paymentMethodIds: storeCart.payment_methods ?? [],
-    session,
+    cart,
+    rates: extractShippingRates(cart),
+    paymentMethodIds: cart.payment_methods ?? [],
+    session: current,
+  };
+}
+
+const alignInflight = new Map<
+  string,
+  Promise<{
+    cart: StoreCart;
+    rates: ShippingRateOption[];
+    paymentMethodIds: string[];
+    session: StoreApiSession;
+  }>
+>();
+
+export async function fetchStoreShippingRates(
+  items: Array<{ id: number; quantity: number }>,
+  address: CustomerAddress,
+  session: StoreApiSession = {},
+  preferredRateId?: string,
+): Promise<{
+  cart: StoreCart;
+  rates: ShippingRateOption[];
+  paymentMethodIds: string[];
+  session: StoreApiSession;
+}> {
+  const key = JSON.stringify({
+    items,
+    postcode: address.postcode,
+    city: address.city,
+    address: address.address,
+    preferredRateId: preferredRateId ?? "",
+    cartToken: session.cartToken ?? "",
+  });
+  const pending = alignInflight.get(key);
+  if (pending) return pending;
+
+  const promise = (async () => {
+    try {
+      return await alignStoreCart(items, address, session, preferredRateId);
+    } catch (error) {
+      if (!session.cartToken || !isStaleSession(error)) throw error;
+      return alignStoreCart(items, address, {}, preferredRateId);
+    }
+  })().finally(() => {
+    alignInflight.delete(key);
+  });
+
+  alignInflight.set(key, promise);
+  return promise;
+}
+
+/**
+ * Shipping-method change only. Skips rebuilding the cart when the token is known.
+ */
+export async function selectCheckoutRate(
+  session: StoreApiSession,
+  packageId: number,
+  rateId: string,
+): Promise<{
+  cart: StoreCart;
+  rates: ShippingRateOption[];
+  paymentMethodIds: string[];
+  session: StoreApiSession;
+}> {
+  const selected = await selectStoreShippingRate(session, packageId, rateId);
+  return {
+    cart: selected.cart,
+    rates: extractShippingRates(selected.cart),
+    paymentMethodIds: selected.cart.payment_methods ?? [],
+    session: selected.session,
   };
 }
 

@@ -122,6 +122,12 @@ export interface StoreCart {
     }>;
   }>;
   payment_methods?: string[];
+  shipping_address?: {
+    address_1?: string;
+    city?: string;
+    postcode?: string;
+    country?: string;
+  };
 }
 
 /** Totals taken from WooCommerce Store API cart — never computed locally. */
