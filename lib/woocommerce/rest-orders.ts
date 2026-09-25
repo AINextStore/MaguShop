@@ -121,3 +121,22 @@ export async function createRestOrder(params: {
 
   return order;
 }
+
+/**
+ * Sync a paid / failed Stripe Checkout session back onto the WooCommerce order.
+ * `processing` also sets the order paid so stock and shop emails follow WC rules.
+ */
+export async function updateRestOrderStatus(
+  orderId: number,
+  status: string,
+): Promise<void> {
+  const body: Record<string, unknown> = { status };
+  if (status === "processing") {
+    body.set_paid = true;
+  }
+
+  await wcAdminFetch(`orders/${orderId}`, {
+    method: "PUT",
+    body: JSON.stringify(body),
+  });
+}

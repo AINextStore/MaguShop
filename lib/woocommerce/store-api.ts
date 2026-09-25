@@ -511,7 +511,7 @@ export async function processStoreCheckout(
     billing_address: wcAddress,
     shipping_address: wcAddress,
     payment_method: paymentMethod,
-    payment_data: paymentData,
+    ...(paymentData.length > 0 ? { payment_data: paymentData } : {}),
     customer_note: "",
     create_account: false,
   };

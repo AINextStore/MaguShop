@@ -1,6 +1,11 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { PAYMENT_METHODS } from "@/config/shipping";
+import { siteConfig } from "@/config/site";
+import {
+  createStripeCheckoutSession,
+  lineItemsFromStoreCart,
+} from "@/lib/stripe-server";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import { createRestOrder } from "@/lib/woocommerce/rest-orders";
 import type { CheckoutRequest } from "@/lib/woocommerce/types";
@@ -39,16 +44,25 @@ function validateCheckout(body: Partial<CheckoutRequest>): string | null {
     return "Neveljaven e-poštni naslov";
   }
 
-  const isStripe =
-    body.payment === "stripe" ||
-    body.payment?.includes("stripe") ||
-    body.payment === "woocommerce_payments";
-
-  if (isStripe && !body.stripePaymentMethodId?.trim()) {
-    return "Vnesite podatke kartice za plačilo.";
-  }
-
   return null;
+}
+
+function isStripeMethod(id: string) {
+  return id === "stripe" || id.includes("stripe") || id === "woocommerce_payments";
+}
+
+function requestOrigin(request: Request): string {
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!host) return siteConfig.url.replace(/\/$/, "");
+
+  const forwarded = request.headers.get("x-forwarded-proto");
+  const proto =
+    forwarded ??
+    (host.startsWith("localhost") || host.startsWith("127.0.0.1")
+      ? "http"
+      : "https");
+  return `${proto}://${host}`.replace(/\/$/, "");
 }
 
 function generateOrderNumber(): string {
@@ -56,20 +70,6 @@ function generateOrderNumber(): string {
   const date = now.toISOString().slice(0, 10).replace(/-/g, "");
   const suffix = Math.floor(Math.random() * 9000 + 1000);
   return `MS-${date}-${suffix}`;
-}
-
-function buildStripePaymentData(checkout: CheckoutRequest) {
-  const pm = checkout.stripePaymentMethodId ?? "";
-  return [
-    { key: "wc-stripe-payment-method", value: pm },
-    { key: "stripe_source", value: pm },
-    { key: "paymentMethod", value: pm },
-    { key: "wc-stripe-is-deferred-intent", value: "true" },
-    { key: "billing_email", value: checkout.email },
-    { key: "billing_first_name", value: checkout.firstName },
-    { key: "billing_last_name", value: checkout.lastName },
-    { key: "billing_phone", value: checkout.phone },
-  ];
 }
 
 function paymentTitle(paymentId: string) {
@@ -206,12 +206,88 @@ export async function POST(request: Request) {
       hasFreeShipping: storeTotals.shipping <= 0,
     };
 
-    const isStripe =
-      checkout.payment === "stripe" ||
-      checkout.payment.includes("stripe") ||
-      checkout.payment === "woocommerce_payments";
+    if (isStripeMethod(checkout.payment)) {
+      const lineItems = lineItemsFromStoreCart(storeCart);
+      if (lineItems.length === 0) {
+        return NextResponse.json(
+          {
+            error:
+              "Znesek naročila je prazen. Osvežite košarico in poskusite znova.",
+          },
+          { status: 400 },
+        );
+      }
 
-    const paymentData = isStripe ? buildStripePaymentData(checkout) : [];
+      let orderId = "";
+
+      try {
+        const { data } = await processStoreCheckout(
+          session,
+          checkout,
+          checkout.payment,
+          [],
+        );
+        if (data.order_id) {
+          orderId = String(data.order_id);
+        }
+      } catch (storeError) {
+        const message =
+          storeError instanceof Error ? storeError.message : "";
+        const paymentBlocked =
+          /payment|stripe|gateway|način plačila|plačil/i.test(message);
+        if (!paymentBlocked) throw storeError;
+      }
+
+      if (!orderId) {
+        const order = await createRestOrder({
+          cart,
+          checkout,
+          shipping: {
+            rateId: shippingRate.rateId,
+            name: selectedRateMeta?.name ?? "Dostava",
+            price: shippingPrice,
+          },
+          paymentMethod: checkout.payment,
+          paymentTitle: paymentTitle(checkout.payment),
+          status: "pending",
+        });
+        orderId = String(order.id);
+      }
+
+      const origin = requestOrigin(request);
+      let sessionUrl: string | null = null;
+      try {
+        const stripeSession = await createStripeCheckoutSession({
+          orderId: Number(orderId),
+          lineItems,
+          customerEmail: checkout.email,
+          successUrl: `${origin}/api/wc/stripe-return/?order=${encodeURIComponent(orderId)}`,
+          cancelUrl: `${origin}/checkout/`,
+        });
+        sessionUrl = stripeSession.url;
+      } catch (err) {
+        console.error("[checkout] Stripe session failed:", err);
+        const raw = err instanceof Error ? err.message : "";
+        const message = /STRIPE_SECRET_KEY/.test(raw)
+          ? "Stripe ni nastavljen. Manjka STRIPE_SECRET_KEY."
+          : raw || "Stripe Checkout ni na voljo.";
+        return NextResponse.json({ error: message }, { status: 502 });
+      }
+
+      if (!sessionUrl) {
+        return NextResponse.json(
+          { error: "Stripe ni vrnil povezave za plačilo." },
+          { status: 502 },
+        );
+      }
+
+      return NextResponse.json({
+        orderId,
+        redirectUrl: sessionUrl,
+        totals,
+        via: "stripe-checkout",
+      });
+    }
 
     // PayPal Payments (ppcp) Store API creates a failed order and redirects to
     // the CMS checkout page. Create a pending REST order and use payment_url.
@@ -256,7 +332,7 @@ export async function POST(request: Request) {
         session,
         checkout,
         checkout.payment,
-        paymentData,
+        [],
       );
       const orderId = data.order_id
         ? String(data.order_id)

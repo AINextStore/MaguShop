@@ -7,11 +7,6 @@ import {
   PaymentLogo,
   ShippingLogo,
 } from "@/components/checkout/method-logos";
-import {
-  StripeCardForm,
-  StripeCheckoutProvider,
-  useStripePaymentMethod,
-} from "@/components/checkout/stripe-card-form";
 import { Button } from "@/components/ui/button";
 import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { useCart } from "@/hooks/use-cart";
@@ -39,7 +34,6 @@ type CheckoutOptionsResponse = {
   rates?: ShippingRateOption[];
   paymentMethods?: PaymentMethodOption[];
   selectedShippingRateId?: string | null;
-  stripePublishableKey?: string | null;
   totals?: StoreCheckoutTotals;
   error?: string;
   warning?: string;
@@ -69,9 +63,6 @@ export function CheckoutForm() {
   const [storeTotals, setStoreTotals] = useState<StoreCheckoutTotals | null>(
     null,
   );
-  const [stripePublishableKey, setStripePublishableKey] = useState<
-    string | null
-  >(null);
   const [hydrating, setHydrating] = useState(true);
   const [shippingRateId, setShippingRateId] = useState("");
   const [payment, setPayment] = useState("");
@@ -180,9 +171,6 @@ export function CheckoutForm() {
     setShippingRates(rates);
     setPaymentMethods(methods);
     if (data.totals) setStoreTotals(data.totals);
-    if (data.stripePublishableKey !== undefined) {
-      setStripePublishableKey(data.stripePublishableKey);
-    }
 
     if (rates.length) {
       setShippingRateId((current) => {
@@ -265,9 +253,6 @@ export function CheckoutForm() {
         : "Izberite način dostave.";
     }
     if (!payment) return "Izberite način plačila.";
-    if (stripeSelected && !stripePublishableKey) {
-      return "Stripe ni pripravljen. Preverite WooCommerce → Stripe nastavitve.";
-    }
     return null;
   }
 
@@ -288,38 +273,32 @@ export function CheckoutForm() {
   }
 
   return (
-    <StripeCheckoutProvider
-      enabled={stripeSelected}
-      publishableKey={stripePublishableKey}
-    >
-      <CheckoutFormInner
-        cart={cart}
-        refreshCart={refreshCart}
-        formData={formData}
-        updateField={updateField}
-        validate={validate}
-        status={status}
-        setStatus={setStatus}
-        errorMessage={errorMessage}
-        setErrorMessage={setErrorMessage}
-        shippingRates={shippingRates}
-        paymentMethods={paymentMethods}
-        hydrating={hydrating}
-        shippingRateId={shippingRateId}
-        selectShipping={selectShipping}
-        payment={payment}
-        setPayment={setPayment}
-        selectedRate={selectedRate}
-        stripeSelected={stripeSelected}
-        paypalSelected={paypalSelected}
-        qualifiesFreeShipping={qualifiesFreeShipping}
-        subtotal={subtotal}
-        shippingPrice={shippingPrice}
-        fees={fees}
-        total={total}
-        stripePublishableKey={stripePublishableKey}
-      />
-    </StripeCheckoutProvider>
+    <CheckoutFormInner
+      cart={cart}
+      refreshCart={refreshCart}
+      formData={formData}
+      updateField={updateField}
+      validate={validate}
+      status={status}
+      setStatus={setStatus}
+      errorMessage={errorMessage}
+      setErrorMessage={setErrorMessage}
+      shippingRates={shippingRates}
+      paymentMethods={paymentMethods}
+      hydrating={hydrating}
+      shippingRateId={shippingRateId}
+      selectShipping={selectShipping}
+      payment={payment}
+      setPayment={setPayment}
+      selectedRate={selectedRate}
+      stripeSelected={stripeSelected}
+      paypalSelected={paypalSelected}
+      qualifiesFreeShipping={qualifiesFreeShipping}
+      subtotal={subtotal}
+      shippingPrice={shippingPrice}
+      fees={fees}
+      total={total}
+    />
   );
 }
 
@@ -348,7 +327,6 @@ function CheckoutFormInner({
   shippingPrice,
   fees,
   total,
-  stripePublishableKey,
 }: {
   cart: ReturnType<typeof useCart>["cart"];
   refreshCart: () => Promise<void>;
@@ -374,10 +352,7 @@ function CheckoutFormInner({
   shippingPrice: number;
   fees: number;
   total: number;
-  stripePublishableKey: string | null;
 }) {
-  const stripePm = useStripePaymentMethod();
-
   async function handleSubmit() {
     const error = validate();
     if (error) {
@@ -390,27 +365,6 @@ function CheckoutFormInner({
     setErrorMessage("");
 
     try {
-      let stripePaymentMethodId: string | undefined;
-
-      if (stripeSelected) {
-        if (!stripePm?.ready) {
-          throw new Error(
-            "Stripe ni pripravljen. Počakajte, da se naloži kartično polje.",
-          );
-        }
-        const pmId = await stripePm.createPaymentMethod({
-          name: `${formData.firstName} ${formData.lastName}`.trim(),
-          email: formData.email,
-          phone: formData.phone,
-        });
-        if (!pmId) {
-          throw new Error(
-            stripePm.error ?? "Vnesite veljavne podatke kartice.",
-          );
-        }
-        stripePaymentMethodId = pmId;
-      }
-
       const res = await fetch("/api/wc/checkout/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -418,7 +372,6 @@ function CheckoutFormInner({
           ...formData,
           shippingRateId,
           payment,
-          stripePaymentMethodId,
         }),
       });
 
@@ -434,12 +387,12 @@ function CheckoutFormInner({
         );
       }
 
-      await refreshCart();
-
       if (data.redirectUrl) {
         window.location.href = data.redirectUrl;
         return;
       }
+
+      await refreshCart();
     } catch (error) {
       setStatus("error");
       setErrorMessage(
@@ -626,15 +579,10 @@ function CheckoutFormInner({
           </div>
 
           {stripeSelected && (
-            <div className="mt-4">
-              {stripePublishableKey ? (
-                <StripeCardForm />
-              ) : (
-                <div className="rounded-[16px] border border-[var(--color-warning)]/30 bg-[var(--color-warning)]/5 p-4 text-sm">
-                  Nalagam Stripe konfiguracijo iz WooCommerce…
-                </div>
-              )}
-            </div>
+            <p className="mt-4 rounded-[14px] bg-[var(--color-background-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
+              Po oddaji vas preusmerimo na varno Stripe stran, kjer potrdite
+              plačilo s kartico.
+            </p>
           )}
 
           {paypalSelected && (
@@ -659,10 +607,14 @@ function CheckoutFormInner({
           {status === "loading"
             ? paypalSelected
               ? "Preusmerjam na PayPal…"
-              : "Oddajam naročilo…"
+              : stripeSelected
+                ? "Preusmerjam na plačilo…"
+                : "Oddajam naročilo…"
             : paypalSelected
               ? "Nadaljuj na PayPal"
-              : "Kupi zdaj"}
+              : stripeSelected
+                ? "Nadaljuj na plačilo"
+                : "Kupi zdaj"}
         </Button>
       </div>
 
