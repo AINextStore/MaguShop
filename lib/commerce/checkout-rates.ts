@@ -1,20 +1,26 @@
+import {
+  FREE_SHIPPING_THRESHOLD,
+  STANDARD_SHIPPING_COST,
+} from "@/config/shipping";
 import type { ShippingRateOption } from "@/lib/woocommerce/types";
 
-/** @deprecated Preview rates invent prices — checkout must wait for Store API. */
-export function getInstantShippingRates(
-  _subtotal: number,
-): ShippingRateOption[] {
-  return [];
+/** Shown immediately. WooCommerce still picks its matching rate when the order is placed. */
+export const LOCAL_SHIPPING_RATE_ID = "local-delivery";
+
+export function singleShippingOption(subtotal: number): ShippingRateOption {
+  const free = subtotal >= FREE_SHIPPING_THRESHOLD;
+  return {
+    rateId: LOCAL_SHIPPING_RATE_ID,
+    packageId: 0,
+    name: "Dostava",
+    description: free
+      ? "Brezplačno nad 50 €"
+      : "Dostava po Sloveniji",
+    price: free ? 0 : STANDARD_SHIPPING_COST,
+    currency: "EUR",
+  };
 }
 
-/** Pass-through: never rewrite WooCommerce shipping prices. */
-export function filterRatesByThreshold(
-  rates: ShippingRateOption[],
-  _subtotal: number,
-): ShippingRateOption[] {
-  return rates;
-}
-
-export function isPreviewRateId(rateId: string) {
-  return rateId.startsWith("preview-");
+export function isLocalShippingRateId(rateId?: string) {
+  return !rateId || rateId === LOCAL_SHIPPING_RATE_ID || rateId.startsWith("preview-");
 }

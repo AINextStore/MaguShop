@@ -6,6 +6,7 @@ import {
   createStripeCheckoutSession,
   lineItemsFromStoreCart,
 } from "@/lib/stripe-server";
+import { isLocalShippingRateId } from "@/lib/commerce/checkout-rates";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import { createRestOrder } from "@/lib/woocommerce/rest-orders";
 import type { CheckoutRequest } from "@/lib/woocommerce/types";
@@ -197,7 +198,9 @@ export async function POST(request: Request) {
       items,
       checkout,
       readWcSession(cookieStore.get(WC_SESSION_COOKIE)?.value),
-      checkout.shippingRateId,
+      isLocalShippingRateId(checkout.shippingRateId)
+        ? undefined
+        : checkout.shippingRateId,
     );
 
     const rates = extractShippingRates(storeCart);

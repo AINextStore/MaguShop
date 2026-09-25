@@ -724,15 +724,20 @@ export function pickShippingRate(
   shippingMethod?: string,
   shippingRateId?: string,
 ): { packageId: number; rateId: string } | null {
-  if (shippingRateId) {
+  if (shippingRateId && !shippingRateId.startsWith("local-") && !shippingRateId.startsWith("preview-")) {
     for (const pkg of storeCart.shipping_rates ?? []) {
       const rate = pkg.shipping_rates?.find((r) => r.rate_id === shippingRateId);
       if (rate) {
         return { packageId: pkg.package_id, rateId: rate.rate_id };
       }
     }
-    // Rate disappeared after cart rebuild — do not guess package_id.
-    return null;
+  }
+
+  for (const pkg of storeCart.shipping_rates ?? []) {
+    const selected = pkg.shipping_rates?.find((rate) => rate.selected);
+    if (selected) {
+      return { packageId: pkg.package_id, rateId: selected.rate_id };
+    }
   }
 
   const packages = storeCart.shipping_rates ?? [];

@@ -10,12 +10,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { FREE_SHIPPING_THRESHOLD, PAYMENT_METHODS } from "@/config/shipping";
 import { useCart } from "@/hooks/use-cart";
-import { isPreviewRateId } from "@/lib/commerce/checkout-rates";
-import type {
-  PaymentMethodOption,
-  ShippingRateOption,
-  StoreCheckoutTotals,
-} from "@/lib/woocommerce/types";
+import {
+  LOCAL_SHIPPING_RATE_ID,
+  singleShippingOption,
+} from "@/lib/commerce/checkout-rates";
+import type { PaymentMethodOption } from "@/lib/woocommerce/types";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
 import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
@@ -31,12 +30,7 @@ type FormData = {
 };
 
 type CheckoutOptionsResponse = {
-  rates?: ShippingRateOption[];
   paymentMethods?: PaymentMethodOption[];
-  selectedShippingRateId?: string | null;
-  totals?: StoreCheckoutTotals;
-  error?: string;
-  warning?: string;
 };
 
 function isStripeMethod(id: string) {
@@ -66,15 +60,9 @@ export function CheckoutForm() {
 
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [shippingRates, setShippingRates] = useState<ShippingRateOption[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodOption[]>(
     configuredPaymentMethods,
   );
-  const [storeTotals, setStoreTotals] = useState<StoreCheckoutTotals | null>(
-    null,
-  );
-  const [ratesLoading, setRatesLoading] = useState(true);
-  const [shippingRateId, setShippingRateId] = useState("");
   const [payment, setPayment] = useState("");
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
@@ -86,28 +74,16 @@ export function CheckoutForm() {
     city: "",
   });
 
-  const selectedRate = shippingRates.find((r) => r.rateId === shippingRateId);
+  const shipping = singleShippingOption(cart.subtotal);
   const selectedPayment = paymentMethods.find((m) => m.id === payment);
   const stripeSelected = isStripeMethod(payment);
   const paypalSelected = isPayPalMethod(payment);
 
-  const subtotal = storeTotals?.subtotal ?? cart.subtotal;
-  const totalsMatchRate =
-    !selectedRate ||
-    !storeTotals ||
-    Math.abs(storeTotals.shipping - selectedRate.price) < 0.001;
-  const shippingPrice = totalsMatchRate
-    ? (storeTotals?.shipping ?? selectedRate?.price ?? 0)
-    : selectedRate.price;
-  const fees =
-    storeTotals && storeTotals.fees > 0
-      ? storeTotals.fees
-      : (selectedPayment?.surcharge ?? 0);
-  const total =
-    totalsMatchRate && storeTotals
-      ? storeTotals.total
-      : subtotal + shippingPrice + fees;
-  const qualifiesFreeShipping = shippingPrice <= 0 && shippingRates.length > 0;
+  const subtotal = cart.subtotal;
+  const shippingPrice = shipping.price;
+  const fees = selectedPayment?.surcharge ?? 0;
+  const total = subtotal + shippingPrice + fees;
+  const qualifiesFreeShipping = shippingPrice <= 0;
 
   // Gateways only — does not wait for the Store API cart rebuild.
   useEffect(() => {
@@ -134,98 +110,6 @@ export function CheckoutForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per cart size
   }, [cart.itemCount]);
 
-  useEffect(() => {
-    if (cart.items.length === 0) return;
-    let cancelled = false;
-
-    let hadCache = false;
-    try {
-      const raw = sessionStorage.getItem("magushop_checkout_rates");
-      if (raw) {
-        const cached = JSON.parse(raw) as {
-          rates?: ShippingRateOption[];
-          totals?: StoreCheckoutTotals;
-          rateId?: string;
-        };
-        if (cached.rates?.length) {
-          hadCache = true;
-          setRatesLoading(false);
-          setShippingRates(cached.rates);
-          if (cached.totals) setStoreTotals(cached.totals);
-          if (cached.rateId) setShippingRateId(cached.rateId);
-        }
-      }
-    } catch {
-      // Ignore a broken cache.
-    }
-
-    async function hydrate() {
-      if (!hadCache) setRatesLoading(true);
-      try {
-        const res = await fetch("/api/wc/checkout-options/", {
-          cache: "no-store",
-        });
-        const data = (await res.json()) as CheckoutOptionsResponse;
-        if (cancelled) return;
-
-        if (!res.ok) {
-          setErrorMessage(
-            data.error ?? "Ni bilo mogoče naložiti možnosti naročila.",
-          );
-          return;
-        }
-
-        applyOptions(data);
-      } catch {
-        if (!cancelled) {
-          setErrorMessage("Napaka pri povezavi z WooCommerce.");
-        }
-      } finally {
-        if (!cancelled) setRatesLoading(false);
-      }
-    }
-
-    void hydrate();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- cart identity only
-  }, [cart.subtotal, cart.itemCount]);
-
-  // Re-sync only when shipping zone inputs change (not on every name/email keystroke).
-  useEffect(() => {
-    const addressReady =
-      formData.address.trim().length > 3 &&
-      formData.postcode.trim().length >= 4 &&
-      formData.city.trim().length > 1;
-
-    if (!addressReady || ratesLoading) return;
-
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        const res = await fetch("/api/wc/checkout-options/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...formData,
-            shippingRateId: shippingRateId || undefined,
-          }),
-        });
-        const data = (await res.json()) as CheckoutOptionsResponse;
-        if (!cancelled && res.ok) applyOptions(data);
-      } catch {
-        // Keep current options.
-      }
-    }, 800);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- zone fields only
-  }, [formData.address, formData.postcode, formData.city]);
-
   function applyPayments(methods: PaymentMethodOption[]) {
     setPaymentMethods(methods);
     setPayment((current) => {
@@ -243,66 +127,6 @@ export function CheckoutForm() {
       const cod = methods.find((m) => m.id === "cod");
       return cod?.id ?? methods[0]?.id ?? "";
     });
-  }
-
-  function applyOptions(data: CheckoutOptionsResponse) {
-    const rates = data.rates ?? [];
-    const methods = data.paymentMethods ?? [];
-
-    setShippingRates(rates);
-    if (methods.length) applyPayments(methods);
-    if (data.totals) setStoreTotals(data.totals);
-    try {
-      sessionStorage.setItem(
-        "magushop_checkout_rates",
-        JSON.stringify({
-          rates,
-          totals: data.totals ?? null,
-          rateId: data.selectedShippingRateId ?? rates[0]?.rateId ?? "",
-        }),
-      );
-    } catch {
-      // Private mode can reject storage.
-    }
-
-    if (rates.length) {
-      setShippingRateId((current) => {
-        if (
-          data.selectedShippingRateId &&
-          rates.some((r) => r.rateId === data.selectedShippingRateId)
-        ) {
-          return data.selectedShippingRateId;
-        }
-        if (current && rates.some((r) => r.rateId === current)) return current;
-        return rates[0].rateId;
-      });
-    }
-
-  }
-
-  async function selectShipping(rateId: string) {
-    setShippingRateId(rateId);
-    if (isPreviewRateId(rateId)) return;
-
-    setErrorMessage("");
-    try {
-      const rate = shippingRates.find((item) => item.rateId === rateId);
-      const res = await fetch("/api/wc/checkout-options/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          shippingRateId: rateId,
-          packageId: rate?.packageId,
-          rateOnly: true,
-        }),
-      });
-      const data = (await res.json()) as CheckoutOptionsResponse;
-      if (!res.ok) return;
-      applyOptions(data);
-    } catch {
-      // Keep current selection.
-    }
   }
 
   function updateField(name: keyof FormData, value: string) {
@@ -326,11 +150,6 @@ export function CheckoutForm() {
       !formData.city.trim()
     ) {
       return "Vnesite celoten naslov za dostavo.";
-    }
-    if (!shippingRateId || isPreviewRateId(shippingRateId)) {
-      return ratesLoading
-        ? "Počakajte trenutek – nalagam možnosti dostave."
-        : "Izberite način dostave.";
     }
     if (!payment) return "Izberite način plačila.";
     return null;
@@ -363,14 +182,10 @@ export function CheckoutForm() {
       setStatus={setStatus}
       errorMessage={errorMessage}
       setErrorMessage={setErrorMessage}
-      shippingRates={shippingRates}
+      shipping={shipping}
       paymentMethods={paymentMethods}
-      ratesLoading={ratesLoading}
-      shippingRateId={shippingRateId}
-      selectShipping={selectShipping}
       payment={payment}
       setPayment={setPayment}
-      selectedRate={selectedRate}
       stripeSelected={stripeSelected}
       paypalSelected={paypalSelected}
       qualifiesFreeShipping={qualifiesFreeShipping}
@@ -392,14 +207,10 @@ function CheckoutFormInner({
   setStatus,
   errorMessage,
   setErrorMessage,
-  shippingRates,
+  shipping,
   paymentMethods,
-  ratesLoading,
-  shippingRateId,
-  selectShipping,
   payment,
   setPayment,
-  selectedRate,
   stripeSelected,
   paypalSelected,
   qualifiesFreeShipping,
@@ -417,14 +228,10 @@ function CheckoutFormInner({
   setStatus: (s: "idle" | "loading" | "error") => void;
   errorMessage: string;
   setErrorMessage: (m: string) => void;
-  shippingRates: ShippingRateOption[];
+  shipping: ReturnType<typeof singleShippingOption>;
   paymentMethods: PaymentMethodOption[];
-  ratesLoading: boolean;
-  shippingRateId: string;
-  selectShipping: (id: string) => void;
   payment: string;
   setPayment: (id: string) => void;
-  selectedRate?: ShippingRateOption;
   stripeSelected: boolean;
   paypalSelected: boolean;
   qualifiesFreeShipping: boolean;
@@ -450,7 +257,7 @@ function CheckoutFormInner({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
-          shippingRateId,
+          shippingRateId: LOCAL_SHIPPING_RATE_ID,
           payment,
         }),
       });
@@ -541,79 +348,34 @@ function CheckoutFormInner({
         </section>
 
         <section className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 md:p-7">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-              Način dostave
-            </h2>
-            {ratesLoading && (
-              <span className="text-[11px] font-medium text-[var(--color-text-secondary)]">
-                Posodabljam…
-              </span>
-            )}
-          </div>
+          <h2 className="text-lg font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
+            Dostava
+          </h2>
 
           {qualifiesFreeShipping ? (
             <p className="mt-3 rounded-[14px] bg-[var(--color-accent)]/8 px-4 py-3 text-sm font-medium text-[var(--color-accent)]">
               Dostava je brezplačna.
             </p>
-          ) : subtotal < FREE_SHIPPING_THRESHOLD ? (
+          ) : (
             <p className="mt-3 text-sm text-[var(--color-text-secondary)]">
               Še {formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} do
               brezplačne dostave.
             </p>
-          ) : null}
+          )}
 
-          <div className="mt-4 space-y-2.5">
-            {shippingRates.length === 0 ? (
-              ratesLoading ? (
-                <div className="space-y-2.5" aria-busy="true" aria-live="polite">
-                  <p className="text-sm text-[var(--color-text-secondary)]">
-                    Nalagam možnosti dostave…
-                  </p>
-                  <div className="h-16 animate-pulse rounded-[16px] bg-[var(--color-background-subtle)]" />
-                  <div className="h-16 animate-pulse rounded-[16px] bg-[var(--color-background-subtle)]" />
-                </div>
-              ) : (
-                <p className="text-sm text-[var(--color-text-secondary)]">
-                  Ni možnosti dostave. Preverite cone dostave v WooCommerce.
-                </p>
-              )
-            ) : (
-              shippingRates.map((rate) => (
-                <label
-                  key={rate.rateId}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-4 rounded-[16px] border-[0.5px] p-4 transition-colors",
-                    shippingRateId === rate.rateId
-                      ? "border-[var(--color-accent)] bg-[var(--color-accent)]/5"
-                      : "border-[var(--color-border)] hover:border-[var(--color-accent)]/40",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="shipping"
-                    value={rate.rateId}
-                    checked={shippingRateId === rate.rateId}
-                    onChange={() => selectShipping(rate.rateId)}
-                    className="sr-only"
-                  />
-                  <ShippingLogo id={rate.rateId} name={rate.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-[var(--color-text-primary)]">
-                      {rate.name}
-                    </p>
-                    {rate.description && (
-                      <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
-                        {rate.description}
-                      </p>
-                    )}
-                  </div>
-                  <span className="shrink-0 text-sm font-bold text-[var(--color-accent)]">
-                    {rate.price <= 0 ? "Brezplačno" : formatPrice(rate.price)}
-                  </span>
-                </label>
-              ))
-            )}
+          <div className="mt-4 flex items-center gap-4 rounded-[16px] border-[0.5px] border-[var(--color-accent)] bg-[var(--color-accent)]/5 p-4">
+            <ShippingLogo id={shipping.rateId} name={shipping.name} />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-[var(--color-text-primary)]">
+                {shipping.name}
+              </p>
+              <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
+                {shipping.description}
+              </p>
+            </div>
+            <span className="shrink-0 text-sm font-bold text-[var(--color-accent)]">
+              {shipping.price <= 0 ? "Brezplačno" : formatPrice(shipping.price)}
+            </span>
           </div>
         </section>
 
@@ -624,9 +386,7 @@ function CheckoutFormInner({
           <div className="mt-4 space-y-2.5">
             {paymentMethods.length === 0 ? (
               <p className="text-sm text-[var(--color-text-secondary)]">
-                {ratesLoading
-                  ? "Nalagam načine plačila…"
-                  : "Ni omogočenih načinov plačila. Preverite WooCommerce → Plačila."}
+                Ni omogočenih načinov plačila. Preverite WooCommerce → Plačila.
               </p>
             ) : (
               paymentMethods.map((method) => (
@@ -689,7 +449,7 @@ function CheckoutFormInner({
         <Button
           fullWidth
           size="lg"
-          disabled={status === "loading" || ratesLoading}
+          disabled={status === "loading"}
           onClick={() => void handleSubmit()}
         >
           {status === "loading"
@@ -748,11 +508,7 @@ function CheckoutFormInner({
             <div className="flex justify-between text-[var(--color-text-secondary)]">
               <dt>Dostava</dt>
               <dd className="font-semibold text-[var(--color-accent)]">
-                {selectedRate || storeTotalsReady(shippingRates)
-                  ? shippingPrice <= 0
-                    ? "Brezplačno"
-                    : formatPrice(shippingPrice)
-                  : "—"}
+                {shippingPrice <= 0 ? "Brezplačno" : formatPrice(shippingPrice)}
               </dd>
             </div>
             {fees > 0 && (
@@ -787,10 +543,6 @@ function CheckoutFormInner({
       </div>
     </div>
   );
-}
-
-function storeTotalsReady(rates: ShippingRateOption[]) {
-  return rates.length > 0;
 }
 
 function TrustCheck() {
