@@ -129,10 +129,14 @@ export async function createRestOrder(params: {
 export async function updateRestOrderStatus(
   orderId: number,
   status: string,
+  transactionId?: string,
 ): Promise<void> {
   const body: Record<string, unknown> = { status };
   if (status === "processing") {
     body.set_paid = true;
+  }
+  if (transactionId) {
+    body.transaction_id = transactionId;
   }
 
   await wcAdminFetch(`orders/${orderId}`, {

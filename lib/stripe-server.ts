@@ -6,11 +6,16 @@
  * the card, and the webhook marks the WooCommerce order paid.
  */
 import Stripe from "stripe";
+import { getStripeSecretKey } from "@/lib/woocommerce/payment-gateways";
 import type { StoreCart } from "@/lib/woocommerce/types";
 
-function getStripeServer(): Stripe {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+export async function getStripeServer(): Promise<Stripe> {
+  const key = await getStripeSecretKey();
+  if (!key) {
+    throw new Error(
+      "Stripe skrivni ključ ni na voljo. Vpišite ga v WooCommerce → Plačila → Stripe.",
+    );
+  }
   return new Stripe(key);
 }
 
@@ -128,10 +133,35 @@ export function lineItemsFromStoreCart(storeCart: StoreCart): LineItemParam[] {
   return payable;
 }
 
+export async function createStripePaymentIntent(params: {
+  orderId: number;
+  amount: number;
+  currency: string;
+  customerEmail: string;
+  description: string;
+}): Promise<Stripe.PaymentIntent> {
+  const stripe = await getStripeServer();
+  return stripe.paymentIntents.create({
+    amount: params.amount,
+    currency: params.currency,
+    receipt_email: params.customerEmail,
+    description: params.description.slice(0, 200),
+    metadata: { wc_order_id: String(params.orderId) },
+    payment_method_types: ["card"],
+  });
+}
+
+export async function retrieveStripePaymentIntent(
+  paymentIntentId: string,
+): Promise<Stripe.PaymentIntent> {
+  const stripe = await getStripeServer();
+  return stripe.paymentIntents.retrieve(paymentIntentId);
+}
+
 export async function createStripeCheckoutSession(
   params: CreateSessionParams,
 ): Promise<Stripe.Checkout.Session> {
-  const stripe = getStripeServer();
+  const stripe = await getStripeServer();
   return stripe.checkout.sessions.create({
     mode: "payment",
     line_items: params.lineItems,
@@ -147,12 +177,12 @@ export async function createStripeCheckoutSession(
  * Verifies a Stripe webhook signature and constructs the event.
  * Must be called with the raw request body string (not parsed JSON).
  */
-export function constructStripeEvent(
+export async function constructStripeEvent(
   rawBody: string,
   signature: string,
-): Stripe.Event {
+): Promise<Stripe.Event> {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret) throw new Error("STRIPE_WEBHOOK_SECRET is not set");
-  const stripe = getStripeServer();
+  const stripe = await getStripeServer();
   return stripe.webhooks.constructEvent(rawBody, signature, secret);
 }

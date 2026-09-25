@@ -6,11 +6,17 @@ import type Stripe from "stripe";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const EVENT_TO_WC_STATUS: Partial<Record<Stripe.Event["type"], string>> = {
+const SESSION_STATUS: Partial<Record<Stripe.Event["type"], string>> = {
   "checkout.session.completed": "processing",
   "checkout.session.async_payment_succeeded": "processing",
   "checkout.session.async_payment_failed": "failed",
   "checkout.session.expired": "cancelled",
+};
+
+const INTENT_STATUS: Partial<Record<Stripe.Event["type"], string>> = {
+  "payment_intent.succeeded": "processing",
+  "payment_intent.payment_failed": "failed",
+  "payment_intent.canceled": "cancelled",
 };
 
 async function handleSessionEvent(
@@ -47,6 +53,31 @@ async function handleSessionEvent(
   return null;
 }
 
+async function handlePaymentIntent(
+  intent: Stripe.PaymentIntent,
+  targetStatus: string,
+): Promise<NextResponse | null> {
+  const orderId = Number(intent.metadata?.wc_order_id);
+  if (!orderId) return null;
+
+  const status =
+    targetStatus === "processing" && intent.status !== "succeeded"
+      ? "on-hold"
+      : targetStatus;
+
+  try {
+    await updateRestOrderStatus(orderId, status, intent.id);
+  } catch (err) {
+    console.error(`[stripe webhook] failed to update WC order ${orderId}:`, err);
+    return NextResponse.json(
+      { error: "Failed to update WooCommerce order status. Will retry." },
+      { status: 500 },
+    );
+  }
+
+  return null;
+}
+
 export async function POST(req: Request): Promise<NextResponse> {
   const rawBody = await req.text();
   const sig = req.headers.get("stripe-signature");
@@ -60,7 +91,7 @@ export async function POST(req: Request): Promise<NextResponse> {
 
   let event: Stripe.Event;
   try {
-    event = constructStripeEvent(rawBody, sig);
+    event = await constructStripeEvent(rawBody, sig);
   } catch (err) {
     console.error("[stripe webhook] signature verification failed:", err);
     return NextResponse.json(
@@ -69,10 +100,17 @@ export async function POST(req: Request): Promise<NextResponse> {
     );
   }
 
-  const handled = EVENT_TO_WC_STATUS[event.type];
-  if (handled) {
+  const sessionStatus = SESSION_STATUS[event.type];
+  if (sessionStatus) {
     const session = event.data.object as Stripe.Checkout.Session;
-    const errResponse = await handleSessionEvent(session, handled);
+    const errResponse = await handleSessionEvent(session, sessionStatus);
+    if (errResponse) return errResponse;
+  }
+
+  const intentStatus = INTENT_STATUS[event.type];
+  if (intentStatus) {
+    const intent = event.data.object as Stripe.PaymentIntent;
+    const errResponse = await handlePaymentIntent(intent, intentStatus);
     if (errResponse) return errResponse;
   }
 

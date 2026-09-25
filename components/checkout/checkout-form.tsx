@@ -2,11 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   PaymentLogo,
   ShippingLogo,
 } from "@/components/checkout/method-logos";
+import {
+  StripeCardField,
+  type StripeCardHandle,
+} from "@/components/checkout/stripe-card-field";
 import { Button } from "@/components/ui/button";
 import { FREE_SHIPPING_THRESHOLD, PAYMENT_METHODS } from "@/config/shipping";
 import { useCart } from "@/hooks/use-cart";
@@ -31,6 +35,7 @@ type FormData = {
 
 type CheckoutOptionsResponse = {
   paymentMethods?: PaymentMethodOption[];
+  stripePublishableKey?: string | null;
 };
 
 function isStripeMethod(id: string) {
@@ -64,6 +69,10 @@ export function CheckoutForm() {
     configuredPaymentMethods,
   );
   const [payment, setPayment] = useState("");
+  const [stripePublishableKey, setStripePublishableKey] = useState<string | null>(
+    null,
+  );
+  const [paymentsLoaded, setPaymentsLoaded] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -99,8 +108,13 @@ export function CheckoutForm() {
         if (!cancelled && res.ok && data.paymentMethods?.length) {
           applyPayments(data.paymentMethods);
         }
+        if (!cancelled && data.stripePublishableKey) {
+          setStripePublishableKey(data.stripePublishableKey);
+        }
       } catch {
         // Configured methods stay visible.
+      } finally {
+        if (!cancelled) setPaymentsLoaded(true);
       }
     })();
 
@@ -187,6 +201,8 @@ export function CheckoutForm() {
       payment={payment}
       setPayment={setPayment}
       stripeSelected={stripeSelected}
+      stripePublishableKey={stripePublishableKey}
+      paymentsLoaded={paymentsLoaded}
       paypalSelected={paypalSelected}
       qualifiesFreeShipping={qualifiesFreeShipping}
       subtotal={subtotal}
@@ -212,6 +228,8 @@ function CheckoutFormInner({
   payment,
   setPayment,
   stripeSelected,
+  stripePublishableKey,
+  paymentsLoaded,
   paypalSelected,
   qualifiesFreeShipping,
   subtotal,
@@ -233,6 +251,8 @@ function CheckoutFormInner({
   payment: string;
   setPayment: (id: string) => void;
   stripeSelected: boolean;
+  stripePublishableKey: string | null;
+  paymentsLoaded: boolean;
   paypalSelected: boolean;
   qualifiesFreeShipping: boolean;
   subtotal: number;
@@ -240,6 +260,8 @@ function CheckoutFormInner({
   fees: number;
   total: number;
 }) {
+  const stripeRef = useRef<StripeCardHandle>(null);
+
   async function handleSubmit() {
     const error = validate();
     if (error) {
@@ -264,6 +286,8 @@ function CheckoutFormInner({
 
       const data = (await res.json()) as {
         redirectUrl?: string;
+        clientSecret?: string;
+        orderId?: string;
         error?: string;
         message?: string;
       };
@@ -272,6 +296,42 @@ function CheckoutFormInner({
         throw new Error(
           data.error ?? data.message ?? "Napaka pri oddaji naročila.",
         );
+      }
+
+      if (data.clientSecret && data.orderId) {
+        if (!stripeRef.current) {
+          throw new Error("Vnesite podatke kartice.");
+        }
+        const confirmed = await stripeRef.current.confirm(data.clientSecret, {
+          name: `${formData.firstName} ${formData.lastName}`.trim(),
+          email: formData.email,
+          phone: formData.phone,
+          address: {
+            line1: formData.address,
+            postal_code: formData.postcode,
+            city: formData.city,
+            country: "SI",
+          },
+        });
+        const done = await fetch("/api/wc/stripe-complete/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: data.orderId,
+            paymentIntentId: confirmed.paymentIntentId,
+          }),
+        });
+        const doneData = (await done.json()) as {
+          redirectUrl?: string;
+          error?: string;
+        };
+        if (!done.ok) {
+          throw new Error(doneData.error ?? "Plačilo ni bilo potrjeno.");
+        }
+        window.location.href =
+          doneData.redirectUrl ??
+          `/narocilo-uspesno/?order=${encodeURIComponent(data.orderId)}`;
+        return;
       }
 
       if (data.redirectUrl) {
@@ -426,12 +486,19 @@ function CheckoutFormInner({
             )}
           </div>
 
-          {stripeSelected && (
-            <p className="mt-4 rounded-[14px] bg-[var(--color-background-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
-              Po oddaji vas preusmerimo na varno Stripe stran, kjer potrdite
-              plačilo s kartico.
-            </p>
-          )}
+          {stripeSelected &&
+            (stripePublishableKey ? (
+              <StripeCardField
+                ref={stripeRef}
+                publishableKey={stripePublishableKey}
+              />
+            ) : (
+              <p className="mt-4 rounded-[14px] bg-[var(--color-background-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
+                {paymentsLoaded
+                  ? "V WooCommerce manjka Stripe publishable key, zato vnos kartice ni na voljo."
+                  : "Nalagam vnos kartice…"}
+              </p>
+            ))}
 
           {paypalSelected && (
             <p className="mt-4 rounded-[14px] bg-[var(--color-background-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
@@ -456,13 +523,11 @@ function CheckoutFormInner({
             ? paypalSelected
               ? "Preusmerjam na PayPal…"
               : stripeSelected
-                ? "Preusmerjam na plačilo…"
+                ? "Plačujem…"
                 : "Oddajam naročilo…"
             : paypalSelected
               ? "Nadaljuj na PayPal"
-              : stripeSelected
-                ? "Nadaljuj na plačilo"
-                : "Kupi zdaj"}
+              : "Kupi zdaj"}
         </Button>
       </div>
 

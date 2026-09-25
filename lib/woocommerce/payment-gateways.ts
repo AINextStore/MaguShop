@@ -172,6 +172,41 @@ export async function getStripePublishableKey(
   }
 }
 
+function stripeGateway(gateways: WCPaymentGateway[]): WCPaymentGateway | undefined {
+  return gateways.find(
+    (gateway) =>
+      gateway.enabled &&
+      (gateway.id === "stripe" ||
+        gateway.id.includes("stripe") ||
+        gateway.id === "woocommerce_payments"),
+  );
+}
+
+function usableSecret(value: string): string | null {
+  const key = value.trim();
+  if (key.startsWith("sk_") || key.startsWith("rk_")) return key;
+  return null;
+}
+
+/** Secret key from env, otherwise the key saved on the WooCommerce Stripe gateway. */
+export async function getStripeSecretKey(): Promise<string | null> {
+  const fromEnv = usableSecret(process.env.STRIPE_SECRET_KEY ?? "");
+  if (fromEnv) return fromEnv;
+  if (!isWooCommerceConfigured()) return null;
+
+  try {
+    const gateways = await getPaymentGatewaysCached();
+    const gateway = stripeGateway(gateways);
+    if (!gateway) return null;
+    const testMode = settingValue(gateway.settings, "testmode") === "yes";
+    const testKey = settingValue(gateway.settings, "test_secret_key");
+    const liveKey = settingValue(gateway.settings, "secret_key");
+    return usableSecret(testMode ? testKey || liveKey : liveKey || testKey);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Build payment method options.
  * Prefer Store API IDs when present; if Store API returns none (common headless),

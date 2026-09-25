@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
   getFallbackPaymentMethods,
+  getPaymentGatewaysCached,
   getPaymentMethodOptions,
+  stripePublishableKeyFromGateways,
 } from "@/lib/woocommerce/payment-gateways";
 
 export const dynamic = "force-dynamic";
@@ -16,8 +18,14 @@ export async function GET() {
       });
     }
 
-    const paymentMethods = await getPaymentMethodOptions([]);
-    return NextResponse.json({ paymentMethods });
+    const [paymentMethods, gateways] = await Promise.all([
+      getPaymentMethodOptions([]),
+      getPaymentGatewaysCached(),
+    ]);
+    return NextResponse.json({
+      paymentMethods,
+      stripePublishableKey: stripePublishableKeyFromGateways(gateways),
+    });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Payment methods failed";

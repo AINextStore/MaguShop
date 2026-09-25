@@ -100,6 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           });
           if (res.ok) {
             const data = (await res.json()) as Cart;
+            cartRef.current = data;
             setCart(data);
           } else {
             await refreshCart();
@@ -144,10 +145,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         })();
 
       if (snapshot) {
-        setCart(addToLocalCartFast(cartRef.current, snapshot, quantity));
+        const next = addToLocalCartFast(cartRef.current, snapshot, quantity);
+        cartRef.current = next;
+        setCart(next);
       }
 
-      void syncMutation("POST", {
+      return syncMutation("POST", {
         productId,
         quantity,
         product: snapshot,
@@ -158,16 +161,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const updateItem = useCallback(
     async (key: string, quantity: number) => {
-      setCart(updateLocalCartItem(cartRef.current, key, quantity));
-      void syncMutation("PATCH", { key, quantity });
+      const next = updateLocalCartItem(cartRef.current, key, quantity);
+      cartRef.current = next;
+      setCart(next);
+      return syncMutation("PATCH", { key, quantity });
     },
     [syncMutation],
   );
 
   const removeItem = useCallback(
     async (key: string) => {
-      setCart(removeLocalCartItem(cartRef.current, key));
-      void syncMutation("DELETE", { key });
+      const next = removeLocalCartItem(cartRef.current, key);
+      cartRef.current = next;
+      setCart(next);
+      return syncMutation("DELETE", { key });
     },
     [syncMutation],
   );

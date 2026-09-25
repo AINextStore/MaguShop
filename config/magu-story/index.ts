@@ -14,6 +14,7 @@ export { maguStories } from "./catalog";
 
 import { maguStories } from "./catalog";
 import { productCanonicalSlugs, productSlugAliases } from "../product-aliases";
+import { stoneBraceletStories } from "./stone-bracelets";
 import type { MaguProductStoryContent } from "./types";
 
 /**
@@ -21,14 +22,25 @@ import type { MaguProductStoryContent } from "./types";
  * Tries the slug as-is, then its canonical form, then its WC alias —
  * so both `/product/[canonical]` and legacy WC slugs resolve to the same story.
  */
+function lookupStory(slug: string): MaguProductStoryContent | undefined {
+  return maguStories[slug] ?? stoneBraceletStories[slug];
+}
+
 export function getMaguStory(slug: string): MaguProductStoryContent | null {
-  if (maguStories[slug]) return maguStories[slug];
+  const direct = lookupStory(slug);
+  if (direct) return direct;
 
   const canonical = productCanonicalSlugs[slug];
-  if (canonical && maguStories[canonical]) return maguStories[canonical];
+  if (canonical) {
+    const story = lookupStory(canonical);
+    if (story) return story;
+  }
 
   const wcAlias = productSlugAliases[slug];
-  if (wcAlias && maguStories[wcAlias]) return maguStories[wcAlias];
+  if (wcAlias) {
+    const story = lookupStory(wcAlias);
+    if (story) return story;
+  }
 
   return null;
 }
