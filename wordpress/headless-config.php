@@ -64,6 +64,95 @@ function magu_send_revalidate_request(string $tag, string $path): void
     wp_remote_post($url, ['timeout' => 5, 'blocking' => false]);
 }
 
+/**
+ * Doplačilo 1,99 € za plačilo po povzetju — Store API / klasični checkout.
+ * (Headless Next.js tudi doda fee_lines prek REST API.)
+ */
+add_action('plugins_loaded', function () {
+    if (!class_exists('WooCommerce') || !class_exists('WC_Order_Item_Fee')) {
+        return;
+    }
+
+    $has_cod_fee = static function ($order): bool {
+        foreach ($order->get_fees() as $fee) {
+            if (stripos($fee->get_name(), 'povzetj') !== false) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    $add_cod_fee = static function ($order) use ($has_cod_fee): void {
+        if (!$order instanceof WC_Order) {
+            return;
+        }
+        if ($order->get_payment_method() !== 'cod' || $has_cod_fee($order)) {
+            return;
+        }
+
+        $amount = 1.99;
+        $fee = new WC_Order_Item_Fee();
+        $fee->set_name('Doplačilo po povzetju');
+        $fee->set_amount($amount);
+        $fee->set_total($amount);
+        $fee->set_tax_status('none');
+        $order->add_item($fee);
+        $order->calculate_totals(false);
+    };
+
+    add_action(
+        'woocommerce_store_api_checkout_update_order_from_request',
+        function ($order, $request) use ($add_cod_fee) {
+            $payment = is_object($request) && method_exists($request, 'get_param')
+                ? (string) $request->get_param('payment_method')
+                : (is_array($request) ? (string) ($request['payment_method'] ?? '') : '');
+            if ($payment === 'cod' && $order instanceof WC_Order) {
+                $order->set_payment_method('cod');
+                $add_cod_fee($order);
+            }
+        },
+        10,
+        2
+    );
+
+    add_action('woocommerce_checkout_create_order', $add_cod_fee, 20, 1);
+});
+
+/**
+ * Pošlje kodo NOVICE20 na e-pošto. Koda ni v odgovoru za brskalnik.
+ * Klic iz Next.js z WooCommerce Basic auth (ck_/cs_).
+ */
+add_action('rest_api_init', function () {
+    register_rest_route('magu/v1', '/newsletter', [
+        'methods' => 'POST',
+        'permission_callback' => function () {
+            return current_user_can('manage_woocommerce');
+        },
+        'callback' => function (WP_REST_Request $request) {
+            $email = sanitize_email((string) $request->get_param('email'));
+            if (!is_email($email)) {
+                return new WP_Error('magu_bad_email', 'Neveljaven e-naslov.', ['status' => 400]);
+            }
+
+            $subject = sanitize_text_field((string) $request->get_param('subject'));
+            $message = (string) $request->get_param('message');
+            if ($subject === '') {
+                $subject = 'Vaša koda — Magu Shop';
+            }
+            if ($message === '' || stripos($message, 'NOVICE20') === false) {
+                $message = "Hvala za prijavo na novice Magu Shop.\n\nVaša koda: NOVICE20\n\nVpišite jo ob zaključku naročila.\n";
+            }
+
+            $sent = wp_mail($email, $subject, $message);
+            if (!$sent) {
+                return new WP_Error('magu_mail_failed', 'E-pošte ni bilo mogoče poslati.', ['status' => 502]);
+            }
+
+            return ['ok' => true];
+        },
+    ]);
+});
+
 // Preusmeritev javnega WP frontenda (opcijsko – aktivirajte po zagonu Next.js)
 // add_action('template_redirect', function () {
 //     if (is_admin() || wp_doing_ajax() || defined('REST_REQUEST')) {

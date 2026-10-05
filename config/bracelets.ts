@@ -15,20 +15,48 @@ export const BRACELET_SLUG_ORDER: string[] = [
 ];
 
 /** Short purpose labels — most specific patterns first. */
-const WHY_BY_PATTERN: Array<{ pattern: RegExp; label: string }> = [
-  { pattern: /ametist/, label: "Za spanje" },
-  { pattern: /labradorit/, label: "Umirjenost" },
-  { pattern: /hematit/, label: "Stabilnost" },
-  { pattern: /bakrena|baker/, label: "Za sklepe" },
-  { pattern: /energij|terapevtska/, label: "Splošno olajšanje" },
+const WHY_BY_PATTERN: Array<{ pattern: RegExp; label: string; text: string }> = [
+  {
+    pattern: /ametist/,
+    label: "Za spanje",
+    text: "Vijolični ametist za konec dneva. Opomnik, da dan odložite — ni uspavalo.",
+  },
+  {
+    pattern: /labradorit/,
+    label: "Umirjenost",
+    text: "Siv kamen, ki v svetlobi zabliska. Za dneve, ko je vse preglasno.",
+  },
+  {
+    pattern: /hematit/,
+    label: "Stabilnost",
+    text: "Težji, temen kamen. Tradicionalno ga nosijo, ko želijo občutek, da stojijo trdno.",
+  },
+  {
+    pattern: /bakrena|baker/,
+    label: "Za sklepe",
+    text: "Baker in magneti za občutek opore ob sklepih, ki jih čez dan bolj obremenjujete.",
+  },
+  {
+    pattern: /energij|terapevtska/,
+    label: "Splošno olajšanje",
+    text: "Jeklena zapestnica za dneve za računalnikom. Pod rokavom je skoraj nevidna.",
+  },
 ];
 
-export function getBraceletWhyLabel(slug: string, name: string): string {
+function matchWhy(slug: string, name: string) {
   const hay = `${slug} ${name}`.toLowerCase();
-  for (const { pattern, label } of WHY_BY_PATTERN) {
-    if (pattern.test(hay)) return label;
-  }
-  return "Za vsakodnevno udobje";
+  return WHY_BY_PATTERN.find((item) => item.pattern.test(hay));
+}
+
+export function getBraceletWhyLabel(slug: string, name: string): string {
+  return matchWhy(slug, name)?.label ?? "Za vsakodnevno udobje";
+}
+
+export function getBraceletWhyText(slug: string, name: string): string {
+  return (
+    matchWhy(slug, name)?.text ??
+    "Diskretna zapestnica za vsakodnevno nošenje in občutek opore."
+  );
 }
 
 export function braceletSortIndex(slug: string): number {

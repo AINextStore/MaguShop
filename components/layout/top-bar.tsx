@@ -1,30 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { shopFeatures } from "@/config/top-bar";
+import { NEWSLETTER_OPEN_EVENT } from "@/config/newsletter";
 import { siteConfig } from "@/config/site";
-import { cn } from "@/lib/utils/cn";
-
-const INTERVAL_MS = 4000;
 
 export function TopBar() {
-  const [active, setActive] = useState(0);
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    const timer = setInterval(() => {
-      setVisible(false);
-      timeout = setTimeout(() => {
-        setActive((prev) => (prev + 1) % shopFeatures.length);
-        setVisible(true);
-      }, 280);
-    }, INTERVAL_MS);
-    return () => {
-      clearInterval(timer);
-      clearTimeout(timeout);
-    };
-  }, []);
+  function openNewsletter() {
+    window.dispatchEvent(new CustomEvent(NEWSLETTER_OPEN_EVENT));
+  }
 
   return (
     <div className="bg-[var(--color-text-primary)]">
@@ -41,23 +23,13 @@ export function TopBar() {
 
         <div className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden />
 
-        <div
-          className="relative h-10 min-w-0 flex-1 overflow-hidden"
-          aria-live="polite"
+        <button
+          type="button"
+          onClick={openNewsletter}
+          className="min-w-0 flex-1 truncate text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-white/90 transition-colors hover:text-white"
         >
-          <div
-            className={cn(
-              "absolute inset-0 flex items-center justify-center transition-all duration-500 ease-out",
-              visible
-                ? "translate-y-0 opacity-100"
-                : "translate-y-2 opacity-0",
-            )}
-          >
-            <p className="truncate text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-white/90">
-              {shopFeatures[active].label}
-            </p>
-          </div>
-        </div>
+          Prijavite se na novice — kodo prejmete po e-pošti
+        </button>
 
         <div className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden />
 

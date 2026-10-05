@@ -599,7 +599,7 @@ function CheckoutFormInner({
             </div>
             {fees > 0 && (
               <div className="flex justify-between text-[var(--color-text-secondary)]">
-                <dt>Doplačilo</dt>
+                <dt>Doplačilo po povzetju</dt>
                 <dd>{formatPrice(fees)}</dd>
               </div>
             )}

@@ -1,8 +1,5 @@
 import type { Category, Product } from "./types";
 
-const PLACEHOLDER_IMAGE =
-  "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80";
-
 export const fallbackProducts: Product[] = [
   {
     id: 1,
@@ -29,7 +26,7 @@ export const fallbackProducts: Product[] = [
     images: [
       {
         id: 1,
-        src: PLACEHOLDER_IMAGE,
+        src: "/signature/gel-kapa.jpg",
         alt: "Gel kapa za migreno",
         name: "gel-kapa",
       },
@@ -64,7 +61,7 @@ export const fallbackProducts: Product[] = [
     images: [
       {
         id: 2,
-        src: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&q=80",
+        src: "/signature/zapestnica.webp",
         alt: "Terapevtska zapestnica z energijo",
         name: "zapestnica",
       },
@@ -81,7 +78,64 @@ export const fallbackProducts: Product[] = [
       "Naravna terapija",
     ],
   },
+  braceletFallback(
+    101,
+    "Bakrena magnetna zapestnica MAGU",
+    "bakrena-magnetna-zapestnica-magu",
+    17.99,
+    "/signature/baker.webp",
+  ),
+  braceletFallback(
+    102,
+    "Hematit zapestnica MAGU",
+    "hematit-zapestnica-magu",
+    19.99,
+    "/signature/hematit.webp",
+  ),
+  braceletFallback(
+    103,
+    "Ametist zapestnica MAGU",
+    "ametist-zapestnica-magu",
+    14.99,
+    "/signature/ametist.webp",
+  ),
+  braceletFallback(
+    104,
+    "Labradorit zapestnica MAGU",
+    "labradorit-zapestnica-magu",
+    14.99,
+    "/signature/labradorit.webp",
+  ),
 ];
+
+function braceletFallback(
+  id: number,
+  name: string,
+  slug: string,
+  price: number,
+  image: string,
+): Product {
+  return {
+    id,
+    name,
+    slug,
+    description: "",
+    shortDescription: "",
+    sku: slug,
+    price,
+    regularPrice: price,
+    salePrice: price,
+    onSale: false,
+    averageRating: 4.8,
+    ratingCount: 4,
+    images: [{ id, src: image, alt: name, name: slug }],
+    categories: [
+      { id: 1, name: "Splošno / pripomočki", slug: "splosno-pripomocki" },
+    ],
+    inStock: true,
+    stockQuantity: 8,
+  };
+}
 
 export const fallbackCategories: Category[] = [
   {

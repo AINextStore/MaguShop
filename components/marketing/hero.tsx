@@ -1,148 +1,159 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MaguLogo } from "@/components/brand/magu-logo";
-import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { InlineIcon } from "@/components/ui/inline-icons";
-import { ProductGrid } from "@/components/product/product-grid";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
-import { siteConfig } from "@/config/site";
+import { GEL_CAP_SLUG } from "@/lib/commerce/homepage-products";
 import { formatPrice } from "@/lib/utils/format-price";
+import { cn } from "@/lib/utils/cn";
 import type { Product } from "@/lib/woocommerce/types";
 
-const FALLBACK_FEATURED = {
+const FALLBACK_BRACELET = {
   slug: PRIMARY_BRACELET_SLUG,
   name: "Terapevtska zapestnica z energijo",
   price: 19.99,
   image:
-    "https://magushop.si/wp-content/uploads/2022/05/Terapevska-zapestnica-z-energijo-1.webp",
+    "/signature/zapestnica.webp",
+  eyebrow: "Za zapestje",
+  lead: "Nosite jo čez dan. Diskretna pod rokavom, nastavljiva, za občutek opore med delom.",
+  points: ["Celodnevno nošenje", "Nastavljiva zaponka", "Brez polnjenja"],
+  cta: "Oglej",
+};
+
+const FALLBACK_CAP = {
+  slug: GEL_CAP_SLUG,
+  name: "Gel kapa za migreno",
+  price: 19.99,
+  image:
+    "/signature/gel-kapa.jpg",
+  eyebrow: "Za migreno",
+  lead: "Zamrznete jo in nadenete ob prvih znakih. Hlad na čelu in sencih, brez tablet.",
+  points: ["Hladna terapija", "Prilega se glavi", "Tudi kratka toplota"],
+  cta: "Oglej",
 };
 
 interface HeroProps {
-  featured?: Product | null;
-  showcase?: Product[];
+  bracelet?: Product | null;
+  gelCap?: Product | null;
 }
 
-export function Hero({ featured = null, showcase = [] }: HeroProps) {
-  const heroImage =
-    featured?.images[0]?.src ?? FALLBACK_FEATURED.image;
-  const heroSlug = featured?.slug ?? FALLBACK_FEATURED.slug;
-  const heroName = featured?.name ?? FALLBACK_FEATURED.name;
+export function Hero({ bracelet = null, gelCap = null }: HeroProps) {
+  return (
+    <section className="bg-[var(--color-background)]">
+      <Container className="pb-6 pt-10 md:pb-8 md:pt-16">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="section-label text-[var(--color-accent)]">
+            Dva podpisna izdelka
+          </p>
+          <h1 className="mt-3 text-[2.35rem] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--color-text-primary)] md:text-5xl lg:text-[3.25rem]">
+            Zapestnica za dan.
+            <span className="mt-1 block text-[var(--color-accent)]">
+              Kapa za migreno.
+            </span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-lg text-base leading-[1.7] text-[var(--color-text-secondary)] md:text-lg">
+            Dva izdelka, ki ju kupci izberejo najpogosteje. Oba sta pripravljena
+            za naročilo — dostava v 1–2 dneh, 14 dni časa za vračilo.
+          </p>
+        </div>
+      </Container>
 
-  const rail =
-    showcase.length > 0
-      ? showcase
-      : featured
-        ? [featured]
-        : [];
+      <Container className="pb-12 md:pb-16">
+        <div className="grid grid-cols-2 gap-3 md:gap-6">
+          <SignatureCard
+            product={bracelet}
+            fallback={FALLBACK_BRACELET}
+            tone="warm"
+            priority
+          />
+          <SignatureCard
+            product={gelCap}
+            fallback={FALLBACK_CAP}
+            tone="cool"
+            priority
+          />
+        </div>
+
+        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-secondary)]">
+          <li>Dostava v 1–2 dneh</li>
+          <li>14-dnevno vračilo</li>
+          <li>Varno plačilo</li>
+        </ul>
+      </Container>
+    </section>
+  );
+}
+
+function SignatureCard({
+  product,
+  fallback,
+  tone,
+  priority,
+}: {
+  product: Product | null;
+  fallback: typeof FALLBACK_BRACELET;
+  tone: "warm" | "cool";
+  priority?: boolean;
+}) {
+  const slug = product?.slug ?? fallback.slug;
+  const name = product?.name ?? fallback.name;
+  const price = product?.price ?? fallback.price;
+  const image = product?.images[0]?.src ?? fallback.image;
+  const href = `/product/${slug}/`;
 
   return (
-    <section className="relative overflow-hidden bg-[var(--color-background)]">
-      {/* ── Emotional hero ── */}
-      <div className="relative grid lg:min-h-[min(86vh,760px)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        <div
-          className="pointer-events-none absolute inset-0 lg:right-1/2"
-          aria-hidden
-          style={{
-            background:
-              "linear-gradient(165deg, color-mix(in srgb, var(--color-accent) 7%, #fff) 0%, #fff 42%, color-mix(in srgb, var(--color-background-subtle) 80%, #fff) 100%)",
-          }}
+    <article className="flex h-full flex-col overflow-hidden rounded-[28px] border border-[var(--color-border)] bg-white">
+      <Link
+        href={href}
+        className={cn(
+          "group relative block aspect-[3/4] overflow-hidden md:aspect-[4/5]",
+          tone === "warm" ? "bg-[#f4f1eb]" : "bg-[#eef3f1]",
+        )}
+        aria-label={`Ogled: ${name}`}
+      >
+        <Image
+          src={image}
+          alt={name}
+          fill
+          priority={priority}
+          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          sizes="(max-width: 640px) 100vw, 50vw"
         />
+        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-primary)]">
+          {fallback.eyebrow}
+        </span>
+      </Link>
 
-        <div className="relative flex flex-col justify-center px-4 py-14 sm:px-6 md:py-16 lg:px-8 lg:py-20 xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
-          <div className="mx-auto w-full max-w-xl lg:mx-0">
-            <MaguLogo href={null} className="[&_img]:h-7 [&_img]:w-auto" />
-
-            <h1 className="mt-5 text-[2.4rem] font-bold leading-[1.05] tracking-[-0.03em] text-[var(--color-text-primary)] md:text-5xl lg:text-[3.35rem]">
-              Zapestnica za vsak dan.
-              <br />
-              <span className="text-[var(--color-accent)]">
-                {formatPrice(featured?.price ?? FALLBACK_FEATURED.price)}
-              </span>
-            </h1>
-
-            <p className="mt-5 max-w-md text-base leading-[1.7] text-[var(--color-text-secondary)] md:text-lg">
-              Pet modelov, ena izbira. {heroName} je pripravljena za naročilo —
-              dostava v 1–2 dneh, 14 dni časa, da jo preizkusite.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href={`/product/${heroSlug}/`}>
-                <Button size="lg" className="w-full sm:w-auto">
-                  Kupi zdaj
-                </Button>
-              </Link>
-              <Link href="/zapestnice/">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full sm:w-auto"
-                >
-                  Primerjaj zapestnice
-                </Button>
-              </Link>
-            </div>
-
-            <p className="mt-8 max-w-sm text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              <span className="mr-2 inline-flex align-middle text-[var(--color-accent)]" aria-hidden>
-                {[...Array(5)].map((_, i) => (
-                  <InlineIcon key={i} name="star" size={11} filled />
-                ))}
-              </span>
-              &ldquo;Zapestnico nosim vsak dan – pri računalniku mi res olajša
-              občutek v zapestju.&rdquo;
-              <span className="mt-1 block text-[11px] font-semibold text-[var(--color-text-primary)]">
-                Tjaša P. · {siteConfig.stats.customers} zadovoljnih kupcev
-              </span>
-            </p>
-          </div>
+      <div className="flex flex-1 flex-col px-3 py-4 sm:px-5 sm:py-6 md:px-7 md:py-7">
+        <h2 className="text-base font-bold leading-[1.15] tracking-[-0.03em] text-[var(--color-text-primary)] sm:text-xl md:text-[1.75rem]">
+          <Link href={href} className="hover:text-[var(--color-accent)]">
+            {name}
+          </Link>
+        </h2>
+        <p className="mt-2 hidden text-sm leading-relaxed text-[var(--color-text-secondary)] sm:block md:text-[0.95rem]">
+          {fallback.lead}
+        </p>
+        <ul className="mt-4 hidden flex-wrap gap-2 md:flex">
+          {fallback.points.map((point) => (
+            <li
+              key={point}
+              className="rounded-full bg-[var(--color-background-subtle)] px-3 py-1 text-xs font-medium text-[var(--color-text-primary)]"
+            >
+              {point}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex items-center justify-between gap-2 md:mt-6 md:gap-4">
+          <p className="text-sm font-bold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-xl">
+            {formatPrice(price)}
+          </p>
+          <Link
+            href={href}
+            className="inline-flex h-9 items-center justify-center rounded-full bg-[var(--color-accent)] px-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-hover)] sm:h-11 sm:px-5 sm:text-sm"
+          >
+            {fallback.cta}
+          </Link>
         </div>
-
-        <Link
-          href={`/product/${heroSlug}/`}
-          className="group relative block min-h-[320px] overflow-hidden sm:min-h-[420px] lg:min-h-full"
-          aria-label={`Ogled: ${heroName}`}
-        >
-          <Image
-            src={heroImage}
-            alt={heroName}
-            fill
-            priority
-            className="object-cover object-[center_20%] transition-transform duration-[1.1s] ease-out group-hover:scale-[1.03]"
-            sizes="(max-width: 1024px) 100vw, 54vw"
-          />
-          <div
-            className="pointer-events-none absolute inset-y-0 left-0 hidden w-20 bg-gradient-to-r from-[var(--color-background)] to-transparent lg:block"
-            aria-hidden
-          />
-        </Link>
       </div>
-
-      {/* ── Product rail (same cards as homepage spotlight) ── */}
-      {rail.length > 0 && (
-        <div className="border-t border-[var(--color-border)] bg-[var(--color-background-subtle)]">
-          <Container className="py-10 md:py-12">
-            <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="section-label text-[var(--color-accent)]">
-                  Izstopajoči izdelki
-                </p>
-                <h2 className="section-title mt-3 text-2xl md:text-3xl">
-                  Terapevtske zapestnice &amp; več
-                </h2>
-              </div>
-              <Link
-                href="/zapestnice/"
-                className="shrink-0 text-sm font-semibold text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
-              >
-                Vse zapestnice →
-              </Link>
-            </div>
-
-            <ProductGrid products={rail} size="compact" />
-          </Container>
-        </div>
-      )}
-    </section>
+    </article>
   );
 }

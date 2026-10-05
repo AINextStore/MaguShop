@@ -1,3 +1,4 @@
+import { COD_SURCHARGE } from "@/config/shipping";
 import type { Cart, CheckoutRequest } from "@/lib/woocommerce/types";
 
 interface RestOrderResponse {
@@ -36,10 +37,21 @@ async function wcAdminFetch<T>(
   return res.json() as Promise<T>;
 }
 
+function codFeeLines(paymentMethod: string) {
+  if (paymentMethod !== "cod" || COD_SURCHARGE <= 0) return [];
+  return [
+    {
+      name: "Doplačilo po povzetju",
+      total: COD_SURCHARGE.toFixed(2),
+      // Fixed 1,99 € incl. VAT — do not let WC add tax on top.
+      tax_status: "none" as const,
+    },
+  ];
+}
+
 /**
  * Create an order via WooCommerce REST API (admin).
- * Used as fallback for COD when Store API wrongly reports the gateway as disabled
- * even though COD is enabled in WP admin.
+ * Used for COD (with surcharge fee), PayPal, and Stripe order creation.
  */
 export async function createRestOrder(params: {
   cart: Cart;
@@ -81,6 +93,8 @@ export async function createRestOrder(params: {
     ? shipping.rateId.split(":")[0]
     : shipping.rateId;
 
+  const fee_lines = codFeeLines(paymentMethod);
+
   const order = await wcAdminFetch<RestOrderResponse>("orders", {
     method: "POST",
     body: JSON.stringify({
@@ -110,6 +124,7 @@ export async function createRestOrder(params: {
           total: shipping.price.toFixed(2),
         },
       ],
+      ...(fee_lines.length > 0 ? { fee_lines } : {}),
       meta_data: [
         {
           key: "_magushop_source",

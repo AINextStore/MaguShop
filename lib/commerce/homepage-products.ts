@@ -57,6 +57,18 @@ function matchesCategory(product: Product, slug: string) {
 
 /** Featured hero product + companion strip in the product rail. */
 export const HERO_FEATURED_SLUG = PRIMARY_BRACELET_SLUG;
+export const GEL_CAP_SLUG = "gel-kapa-za-migreno";
+
+/** The two products the homepage leads with. */
+export function pickSignatureProducts(products: Product[]) {
+  const bracelet = findPrimaryBracelet(products);
+  const gelCap =
+    products.find((p) => p.slug === GEL_CAP_SLUG) ??
+    products.find((p) => /gel-kapa|migren/i.test(p.slug)) ??
+    null;
+
+  return { bracelet, gelCap };
+}
 
 function hasProductImage(product: Product) {
   return Boolean(product.images[0]?.src);

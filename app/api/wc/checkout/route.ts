@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { PAYMENT_METHODS } from "@/config/shipping";
+import { getPaymentSurcharge } from "@/lib/commerce/shipping";
 import { createStripePaymentIntent } from "@/lib/stripe-server";
 import { resolveCartToStoreProducts } from "@/lib/woocommerce/resolve-cart-products";
 import { isLocalShippingRateId } from "@/lib/commerce/checkout-rates";
@@ -225,17 +226,49 @@ export async function POST(request: Request) {
       ));
     }
 
-    // Totals always from Store API cart after shipping selection — never local math.
+    // Store API cart totals + local payment surcharge (COD fee is not in the cart).
     const storeTotals = mapStoreCartTotals(storeCart);
     const shippingPrice =
       selectedRateMeta?.price ?? storeTotals.shipping;
+    const paymentSurcharge = getPaymentSurcharge(checkout.payment);
     const totals = {
       subtotal: storeTotals.subtotal,
       shipping: storeTotals.shipping,
-      paymentSurcharge: storeTotals.fees,
-      total: storeTotals.total,
+      paymentSurcharge,
+      total: storeTotals.total + paymentSurcharge,
       hasFreeShipping: storeTotals.shipping <= 0,
     };
+
+    // COD via REST so the 1,99 € fee is on the WooCommerce order (admin + email).
+    if (checkout.payment === "cod") {
+      const order = await createRestOrder({
+        cart,
+        checkout,
+        shipping: {
+          rateId: shippingRate.rateId,
+          name: selectedRateMeta?.name ?? "Dostava",
+          price: shippingPrice,
+        },
+        paymentMethod: "cod",
+        paymentTitle: paymentTitle("cod"),
+      });
+
+      const orderId = String(order.id);
+      const response = NextResponse.json({
+        orderId,
+        redirectUrl: `/narocilo-uspesno/?order=${encodeURIComponent(orderId)}`,
+        totals,
+        via: "rest-cod",
+      });
+      response.cookies.set(CART_COOKIE, JSON.stringify(emptyCart()), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 0,
+      });
+      return rememberSession(response, session);
+    }
 
     if (isStripeMethod(checkout.payment)) {
       const amount = parseInt(storeCart.totals.total_price || "0", 10);
