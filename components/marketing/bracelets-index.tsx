@@ -1,10 +1,10 @@
 import { MaguLogo } from "@/components/brand/magu-logo";
 import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
+import { PriceDisplay } from "@/components/product/price-display";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import { formatPrice } from "@/lib/utils/format-price";
 import type { Product } from "@/lib/woocommerce/types";
 
 interface BraceletsIndexProps {
@@ -58,9 +58,13 @@ export function BraceletsIndex({ bracelets }: BraceletsIndexProps) {
                   <h2 className="text-base font-semibold leading-snug tracking-[-0.01em] text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
                     {product.name.replace(/\s+MAGU$/i, "")}
                   </h2>
-                  <p className="mt-auto pt-4 text-lg font-bold text-[var(--color-accent)]">
-                    {formatPrice(product.price)}
-                  </p>
+                  <PriceDisplay
+                    price={product.price}
+                    regularPrice={product.regularPrice}
+                    onSale={product.onSale}
+                    size="sm"
+                    className="mt-auto pt-4"
+                  />
                   <span className="mt-3 text-sm font-semibold text-[var(--color-text-primary)]">
                     Ogled izdelka →
                   </span>

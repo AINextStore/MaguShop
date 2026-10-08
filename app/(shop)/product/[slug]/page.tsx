@@ -190,8 +190,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
             name: maguStory?.displayName ?? product.name,
             slug: product.slug,
             price: product.price,
+            regularPrice: product.regularPrice,
             image: product.images[0]?.src ?? "",
           }}
+          catalog={allProducts.map((item) => ({
+            slug: item.slug,
+            price: item.price,
+            regularPrice: item.regularPrice,
+          }))}
         />
       </Container>
     </div>

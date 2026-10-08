@@ -12,14 +12,13 @@ interface PriceDisplayProps {
 export function PriceDisplay({
   price,
   regularPrice,
-  onSale,
   size = "sm",
   className,
 }: PriceDisplayProps) {
   const isLarge = size === "lg";
 
   return (
-    <div className={cn("flex items-baseline gap-2", className)}>
+    <div className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
       <span
         className={cn(
           "font-bold tracking-[-0.01em] text-[var(--color-accent)]",
@@ -28,7 +27,7 @@ export function PriceDisplay({
       >
         {formatPrice(price)}
       </span>
-      {onSale && regularPrice > price && (
+      {regularPrice > price && (
         <span
           className={cn(
             "font-medium text-[var(--color-text-secondary)] line-through",

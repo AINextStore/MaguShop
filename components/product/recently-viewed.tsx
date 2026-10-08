@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
-import { formatPrice } from "@/lib/utils/format-price";
+import { PriceDisplay } from "@/components/product/price-display";
 
 const STORAGE_KEY = "magushop_recently_viewed";
 const MAX_ITEMS = 8;
@@ -14,6 +14,7 @@ interface ViewedProduct {
   name: string;
   slug: string;
   price: number;
+  regularPrice?: number;
   image: string;
 }
 
@@ -28,12 +29,24 @@ function readStorage(): ViewedProduct[] {
   }
 }
 
+function priceFor(
+  item: ViewedProduct,
+  catalog: Array<Pick<ViewedProduct, "slug" | "price" | "regularPrice">>,
+) {
+  const live = catalog.find((product) => product.slug === item.slug);
+  const price = live?.price ?? item.price;
+  const regularPrice = live?.regularPrice ?? item.regularPrice ?? price;
+  return { price, regularPrice };
+}
+
 interface RecentlyViewedProps {
   /** Current product – gets recorded and excluded from the list. */
   current: ViewedProduct;
+  /** Live prices, so older saved visits still show a discount. */
+  catalog?: Array<Pick<ViewedProduct, "slug" | "price" | "regularPrice">>;
 }
 
-export function RecentlyViewed({ current }: RecentlyViewedProps) {
+export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
   const [items, setItems] = useState<ViewedProduct[]>([]);
 
   useEffect(() => {
@@ -59,7 +72,9 @@ export function RecentlyViewed({ current }: RecentlyViewedProps) {
         Nazadnje ogledano
       </h2>
       <div className="mt-8 grid grid-cols-2 gap-[14px] lg:grid-cols-4">
-        {items.map((item) => (
+        {items.map((item) => {
+          const prices = priceFor(item, catalog);
+          return (
           <Link
             key={item.id}
             href={`/product/${item.slug}/`}
@@ -83,12 +98,16 @@ export function RecentlyViewed({ current }: RecentlyViewedProps) {
               <h3 className="truncate text-sm font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
                 {item.name}
               </h3>
-              <p className="mt-1 text-sm font-bold text-[var(--color-accent)]">
-                {formatPrice(item.price)}
-              </p>
+              <PriceDisplay
+                price={prices.price}
+                regularPrice={prices.regularPrice}
+                size="sm"
+                className="mt-1"
+              />
             </div>
           </Link>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

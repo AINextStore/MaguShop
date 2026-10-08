@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
-import { formatPrice } from "@/lib/utils/format-price";
+import { PriceDisplay } from "@/components/product/price-display";
 import type { Product } from "@/lib/woocommerce/types";
 
 interface OtherBraceletsSectionProps {
@@ -65,9 +65,13 @@ export function OtherBraceletsSection({ bracelets }: OtherBraceletsSectionProps)
                   <p className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
                     {product.name.replace(/\s+MAGU$/i, "")}
                   </p>
-                  <p className="mt-auto pt-3 text-sm font-bold text-[var(--color-accent)]">
-                    {formatPrice(product.price)}
-                  </p>
+                  <PriceDisplay
+                    price={product.price}
+                    regularPrice={product.regularPrice}
+                    onSale={product.onSale}
+                    size="sm"
+                    className="mt-auto pt-3"
+                  />
                 </div>
               </Link>
             </li>

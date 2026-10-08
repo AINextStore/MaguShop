@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getBraceletWhyLabel, getBraceletWhyText } from "@/config/bracelets";
+import { PriceDisplay } from "@/components/product/price-display";
 import { ProductCardCart } from "@/components/product/product-card-cart";
 import { Container } from "@/components/ui/container";
-import { formatPrice } from "@/lib/utils/format-price";
 import type { Product } from "@/lib/woocommerce/types";
 
 export function HomeBracelets({ bracelets }: { bracelets: Product[] }) {
@@ -68,9 +68,12 @@ export function HomeBracelets({ bracelets }: { bracelets: Product[] }) {
                       {text}
                     </p>
                     <div className="mt-auto flex flex-col gap-3 pt-4">
-                      <p className="text-sm font-bold text-[var(--color-text-primary)]">
-                        {formatPrice(product.price)}
-                      </p>
+                      <PriceDisplay
+                        price={product.price}
+                        regularPrice={product.regularPrice}
+                        onSale={product.onSale}
+                        size="sm"
+                      />
                       <ProductCardCart
                         productId={product.id}
                         productName={product.name}
