@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getBraceletWhyLabel, getBraceletWhyText } from "@/config/bracelets";
+import { ProductCardCart } from "@/components/product/product-card-cart";
 import { Container } from "@/components/ui/container";
 import { formatPrice } from "@/lib/utils/format-price";
 import type { Product } from "@/lib/woocommerce/types";
@@ -39,36 +40,56 @@ export function HomeBracelets({ bracelets }: { bracelets: Product[] }) {
             const text = getBraceletWhyText(product.slug, product.name);
             return (
               <li key={product.id}>
-                <Link
-                  href={`/product/${product.slug}/`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--color-border)] bg-white"
-                >
-                  <span className="relative block aspect-square bg-[#f6f4f0]">
+                <article className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--color-border)] bg-white">
+                  <Link
+                    href={`/product/${product.slug}/`}
+                    className="relative block aspect-square overflow-hidden bg-white"
+                  >
                     {image ? (
-                      <Image
-                        src={image.src}
-                        alt={image.alt || product.name}
-                        fill
-                        className="object-contain p-6 transition-transform duration-500 group-hover:scale-[1.04]"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      />
+                      <span className="absolute inset-0 origin-center scale-[1.72] transition-transform duration-500 group-hover:scale-[1.8]">
+                        <Image
+                          src={image.src}
+                          alt={image.alt || product.name}
+                          fill
+                          className="object-cover object-center"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        />
+                      </span>
                     ) : null}
-                  </span>
-                  <span className="flex flex-1 flex-col px-5 pb-5 pt-4">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-accent)]">
+                  </Link>
+                  <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-accent)]">
                       {why}
-                    </span>
-                    <span className="mt-2 text-lg font-bold leading-snug tracking-[-0.02em] text-[var(--color-text-primary)]">
-                      {product.name.replace(/\s+MAGU$/i, "")}
-                    </span>
-                    <span className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                    </p>
+                    <Link href={`/product/${product.slug}/`}>
+                      <h3 className="mt-2 text-lg font-bold leading-snug tracking-[-0.02em] text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
+                        {product.name.replace(/\s+MAGU$/i, "")}
+                      </h3>
+                    </Link>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                       {text}
-                    </span>
-                    <span className="mt-4 text-sm font-bold text-[var(--color-text-primary)]">
-                      {formatPrice(product.price)}
-                    </span>
-                  </span>
-                </Link>
+                    </p>
+                    <div className="mt-auto flex flex-col gap-3 pt-4">
+                      <p className="text-sm font-bold text-[var(--color-text-primary)]">
+                        {formatPrice(product.price)}
+                      </p>
+                      <ProductCardCart
+                        productId={product.id}
+                        productName={product.name}
+                        inStock={product.inStock}
+                        compact
+                        product={{
+                          id: product.id,
+                          name: product.name,
+                          slug: product.slug,
+                          price: product.price,
+                          regularPrice: product.regularPrice,
+                          image: image?.src ?? "",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </article>
               </li>
             );
           })}

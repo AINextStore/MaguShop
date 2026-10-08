@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AddToCartButton } from "@/components/product/add-to-cart-button";
 import { Container } from "@/components/ui/container";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
 import { GEL_CAP_SLUG } from "@/lib/commerce/homepage-products";
@@ -110,14 +111,16 @@ function SignatureCard({
         )}
         aria-label={`Ogled: ${name}`}
       >
-        <Image
-          src={image}
-          alt={name}
-          fill
-          priority={priority}
-          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-          sizes="(max-width: 640px) 100vw, 50vw"
-        />
+        <span className="absolute inset-0 origin-center transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+          <Image
+            src={image}
+            alt={name}
+            fill
+            priority={priority}
+            className="object-cover object-center"
+            sizes="(max-width: 640px) 100vw, 50vw"
+          />
+        </span>
         <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-primary)]">
           {fallback.eyebrow}
         </span>
@@ -142,16 +145,42 @@ function SignatureCard({
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex items-center justify-between gap-2 md:mt-6 md:gap-4">
+        <div className="mt-4 flex flex-col gap-3 md:mt-6">
           <p className="text-sm font-bold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-xl">
             {formatPrice(price)}
           </p>
-          <Link
-            href={href}
-            className="inline-flex h-9 items-center justify-center rounded-full bg-[var(--color-accent)] px-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-hover)] sm:h-11 sm:px-5 sm:text-sm"
-          >
-            {fallback.cta}
-          </Link>
+          {product ? (
+            <AddToCartButton
+              productId={product.id}
+              productName={name}
+              disabled={!product.inStock}
+              size="sm"
+              fullWidth
+              product={{
+                id: product.id,
+                name: product.name,
+                slug: product.slug,
+                price: product.price,
+                regularPrice: product.regularPrice,
+                image,
+              }}
+              label={
+                <>
+                  <span className="sm:hidden">V košarico</span>
+                  <span className="hidden sm:inline">Dodaj v košarico</span>
+                </>
+              }
+              addedLabel="✓ Dodano"
+              className="!rounded-full !shadow-none"
+            />
+          ) : (
+            <Link
+              href={href}
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[var(--color-accent)] px-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-accent-hover)] sm:h-11 sm:px-5 sm:text-sm"
+            >
+              {fallback.cta}
+            </Link>
+          )}
         </div>
       </div>
     </article>
