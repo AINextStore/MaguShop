@@ -4,11 +4,13 @@ import type { ProductLook } from "@/config/product-looks";
 export function ProductEditorial({
   name,
   look,
+  images,
 }: {
   name: string;
   look: ProductLook;
+  images: Array<{ src: string; alt: string }>;
 }) {
-  const [primary, ...rest] = look.images;
+  const [primary, ...rest] = images.filter((image) => image.src);
 
   return (
     <section className="mt-16 overflow-hidden rounded-[28px] border-[0.5px] border-[var(--color-border)] bg-white md:mt-20">

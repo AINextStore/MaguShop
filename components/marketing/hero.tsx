@@ -5,7 +5,6 @@ import { Container } from "@/components/ui/container";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
 import { GEL_CAP_SLUG } from "@/lib/commerce/homepage-products";
 import { formatPrice } from "@/lib/utils/format-price";
-import { cn } from "@/lib/utils/cn";
 import type { Product } from "@/lib/woocommerce/types";
 
 const FALLBACK_BRACELET = {
@@ -63,13 +62,11 @@ export function Hero({ bracelet = null, gelCap = null }: HeroProps) {
           <SignatureCard
             product={bracelet}
             fallback={FALLBACK_BRACELET}
-            tone="warm"
             priority
           />
           <SignatureCard
             product={gelCap}
             fallback={FALLBACK_CAP}
-            tone="cool"
             priority
           />
         </div>
@@ -87,12 +84,10 @@ export function Hero({ bracelet = null, gelCap = null }: HeroProps) {
 function SignatureCard({
   product,
   fallback,
-  tone,
   priority,
 }: {
   product: Product | null;
   fallback: typeof FALLBACK_BRACELET;
-  tone: "warm" | "cool";
   priority?: boolean;
 }) {
   const slug = product?.slug ?? fallback.slug;
@@ -105,22 +100,17 @@ function SignatureCard({
     <article className="flex h-full flex-col overflow-hidden rounded-[28px] border border-[var(--color-border)] bg-white">
       <Link
         href={href}
-        className={cn(
-          "group relative block aspect-[3/4] overflow-hidden md:aspect-[4/5]",
-          tone === "warm" ? "bg-[#f4f1eb]" : "bg-[#eef3f1]",
-        )}
+        className="group relative block aspect-square overflow-hidden bg-white"
         aria-label={`Ogled: ${name}`}
       >
-        <span className="absolute inset-0 origin-center transition-transform duration-700 ease-out group-hover:scale-[1.04]">
-          <Image
-            src={image}
-            alt={name}
-            fill
-            priority={priority}
-            className="object-cover object-center"
-            sizes="(max-width: 640px) 100vw, 50vw"
-          />
-        </span>
+        <Image
+          src={image}
+          alt={name}
+          fill
+          priority={priority}
+          className="object-contain object-center"
+          sizes="(max-width: 640px) 100vw, 50vw"
+        />
         <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-primary)]">
           {fallback.eyebrow}
         </span>

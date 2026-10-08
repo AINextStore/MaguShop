@@ -72,17 +72,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const maguStory = getMaguStory(slug);
   const look = getProductLook(product.slug, maguStory?.displayName ?? product.name);
-  const galleryImages = [
-    ...product.images,
-    ...look.images
-      .filter((image) => !product.images.some((existing) => existing.src === image.src))
-      .map((image, index) => ({
-        id: 88000 + index,
-        src: image.src,
-        alt: image.alt,
-        name: "zascitna-fotografija",
-      })),
-  ];
   const demo = getProductDemo(slug);
   const facts = getProductFacts(product.slug);
   const allProducts = await getProducts();
@@ -135,7 +124,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-2 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
             <ProductGallery
-              images={galleryImages}
+              images={product.images}
               productName={maguStory?.displayName ?? product.name}
             />
           </div>
@@ -150,6 +139,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <ProductEditorial
           name={maguStory?.displayName ?? product.name}
           look={look}
+          images={product.images}
         />
 
         {demo && (

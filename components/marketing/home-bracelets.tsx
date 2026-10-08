@@ -46,15 +46,13 @@ export function HomeBracelets({ bracelets }: { bracelets: Product[] }) {
                     className="relative block aspect-square overflow-hidden bg-white"
                   >
                     {image ? (
-                      <span className="absolute inset-0 origin-center scale-[1.72] transition-transform duration-500 group-hover:scale-[1.8]">
-                        <Image
-                          src={image.src}
-                          alt={image.alt || product.name}
-                          fill
-                          className="object-cover object-center"
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        />
-                      </span>
+                      <Image
+                        src={image.src}
+                        alt={image.alt || product.name}
+                        fill
+                        className="object-contain object-center"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      />
                     ) : null}
                   </Link>
                   <div className="flex flex-1 flex-col px-5 pb-5 pt-4">

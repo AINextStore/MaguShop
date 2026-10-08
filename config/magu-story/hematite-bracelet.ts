@@ -154,27 +154,18 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
       meta: "Ljubljana · preverjen nakup",
       rating: 5,
       text: "Iskala sem nekaj temnega, ne srebrnega. Hematit se poda k črni uri in ne izgleda kot »zdravilni« pripomoček – kar je bil zame plus.",
-      images: [
-        "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&q=80",
-      ],
     },
     {
       name: "Andrej T.",
       meta: "Maribor · preverjen nakup",
       rating: 5,
       text: "Veliko tipkam. Po treh dneh sem pozabil, da jo imam – to je dober znak. Teža je prijetna, ne moti tipkovnice.",
-      images: [
-        "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=600&q=80",
-      ],
     },
     {
       name: "Petra N.",
       meta: "Celje · preverjen nakup",
       rating: 4,
       text: "Lep kamen, lepo brušen. Edino opozorilo: snemite pred tušem – elastična vrvica bo dlje zdržala. Sicer sem zadovoljna.",
-      images: [
-        "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&q=80",
-      ],
     },
     {
       name: "Sara V.",
