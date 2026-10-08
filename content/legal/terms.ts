@@ -3,6 +3,7 @@ import {
   FREE_SHIPPING_THRESHOLD,
   PAYMENT_METHODS,
   STANDARD_SHIPPING_COST,
+  type PaymentMethodId,
 } from "@/config/shipping";
 import type { LegalPageContent } from "@/lib/legal/types";
 import { formatPrice } from "@/lib/utils/format-price";
@@ -11,13 +12,19 @@ const codSurcharge = formatPrice(COD_SURCHARGE);
 const shippingCost = formatPrice(STANDARD_SHIPPING_COST);
 const freeShippingFrom = formatPrice(FREE_SHIPPING_THRESHOLD);
 
+function paymentPhrase(id: PaymentMethodId) {
+  switch (id) {
+    case "stripe":
+      return "plačilo s kartico prek Stripe";
+    case "paypal":
+      return "plačilo prek PayPal";
+    case "cod":
+      return "plačilo po povzetju";
+  }
+}
+
 function paymentMethodsSentence() {
-  const phrases = PAYMENT_METHODS.map((method) => {
-    if (method.id === "stripe") return "plačilo s kartico prek Stripe";
-    if (method.id === "paypal") return "plačilo prek PayPal";
-    if (method.id === "cod") return "plačilo po povzetju";
-    return method.label;
-  });
+  const phrases = PAYMENT_METHODS.map((method) => paymentPhrase(method.id));
   if (phrases.length <= 1) return phrases[0] ?? "";
   return `${phrases.slice(0, -1).join(", ")} in ${phrases[phrases.length - 1]}`;
 }
