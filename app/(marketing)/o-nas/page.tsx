@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SectionHeader } from "@/components/ui/section-header";
 import { JsonLd } from "@/components/seo/json-ld";
+import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { siteConfig } from "@/config/site";
+import { formatPrice } from "@/lib/utils/format-price";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd, organizationJsonLd } from "@/lib/seo/schema";
 
@@ -30,7 +32,7 @@ const values = [
   },
   {
     title: "Hitra dostava",
-    text: "Pošiljamo v 1–2 delovnih dneh po Sloveniji; brezplačna dostava nad 50 €.",
+    text: `Pošiljamo v 1–2 delovnih dneh po Sloveniji; brezplačna dostava nad ${formatPrice(FREE_SHIPPING_THRESHOLD)}.`,
   },
 ];
 

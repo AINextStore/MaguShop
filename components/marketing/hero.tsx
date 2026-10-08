@@ -13,9 +13,9 @@ const FALLBACK_BRACELET = {
   price: 19.99,
   image:
     "/signature/zapestnica.webp",
-  eyebrow: "Za zapestje",
-  lead: "Nosite jo čez dan. Diskretna pod rokavom, nastavljiva, za občutek opore med delom.",
-  points: ["Celodnevno nošenje", "Nastavljiva zaponka", "Brez polnjenja"],
+  eyebrow: "Za počutje",
+  lead: "Nosite jo čez dan. Diskretna je pod rokavom in daje občutek opore med delom.",
+  points: ["Celodnevno", "Nastavljiva", "Brez polnjenja"],
   cta: "Oglej",
 };
 
@@ -26,8 +26,8 @@ const FALLBACK_CAP = {
   image:
     "/signature/gel-kapa.jpg",
   eyebrow: "Za migreno",
-  lead: "Zamrznete jo in nadenete ob prvih znakih. Hlad na čelu in sencih, brez tablet.",
-  points: ["Hladna terapija", "Prilega se glavi", "Tudi kratka toplota"],
+  lead: "Nadenete jo ob znakih. Hlad na čelu in sencih, brez tablet in brez priprave.",
+  points: ["Hladna", "Za glavo", "Tudi toplota"],
   cta: "Oglej",
 };
 
@@ -117,25 +117,25 @@ function SignatureCard({
       </Link>
 
       <div className="flex flex-1 flex-col px-3 py-4 sm:px-5 sm:py-6 md:px-7 md:py-7">
-        <h2 className="text-base font-bold leading-[1.15] tracking-[-0.03em] text-[var(--color-text-primary)] sm:text-xl md:text-[1.75rem]">
+        <h2 className="line-clamp-2 min-h-[2.3em] text-base font-bold leading-[1.15] tracking-[-0.03em] text-[var(--color-text-primary)] sm:min-h-[2.3em] sm:text-xl md:min-h-[2.3em] md:text-[1.75rem]">
           <Link href={href} className="hover:text-[var(--color-accent)]">
             {name}
           </Link>
         </h2>
-        <p className="mt-2 hidden text-sm leading-relaxed text-[var(--color-text-secondary)] sm:block md:text-[0.95rem]">
+        <p className="mt-2 hidden min-h-[3.4em] text-sm leading-relaxed text-[var(--color-text-secondary)] sm:block md:text-[0.95rem]">
           {fallback.lead}
         </p>
-        <ul className="mt-4 hidden flex-wrap gap-2 md:flex">
+        <ul className="mt-4 hidden grid-cols-3 gap-2 md:grid">
           {fallback.points.map((point) => (
             <li
               key={point}
-              className="rounded-full bg-[var(--color-background-subtle)] px-3 py-1 text-xs font-medium text-[var(--color-text-primary)]"
+              className="flex min-h-8 items-center justify-center rounded-full bg-[var(--color-background-subtle)] px-2 py-1 text-center text-xs font-medium text-[var(--color-text-primary)]"
             >
               {point}
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-col gap-3 md:mt-6">
+        <div className="mt-auto flex flex-col gap-3 pt-4 md:pt-6">
           <p className="text-sm font-bold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-xl">
             {formatPrice(price)}
           </p>

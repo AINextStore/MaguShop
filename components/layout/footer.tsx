@@ -4,7 +4,18 @@ import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 import { footerNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
-export function Footer() {
+export function Footer({
+  shopCategories = [],
+}: {
+  shopCategories?: Array<{ name: string; slug: string }>;
+}) {
+  const shopLinks = [
+    ...footerNav.shop,
+    ...shopCategories.map((category) => ({
+      label: category.name,
+      href: `/product-category/${category.slug}/`,
+    })),
+  ];
   return (
     <footer className="relative bg-midnight text-white">
       <div
@@ -39,7 +50,7 @@ export function Footer() {
           <FooterColumn
             className="lg:col-span-2"
             title="Trgovina"
-            links={footerNav.shop}
+            links={shopLinks}
           />
           <FooterColumn
             className="lg:col-span-2"

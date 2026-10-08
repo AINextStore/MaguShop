@@ -9,13 +9,11 @@ import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
 import { OtherBraceletsSection } from "@/components/product/other-bracelets-section";
 import { ProductCarousel } from "@/components/product/product-carousel";
-import { ProductUsagePresentation } from "@/components/product/product-usage-presentation";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/container";
 import { getMaguStory } from "@/config/magu-story";
 import { getProductLook } from "@/config/product-looks";
-import { getProductDemo } from "@/config/product-demos";
 import { getProductFacts } from "@/config/product-facts";
 import { siteConfig } from "@/config/site";
 import { buildProductMetadata } from "@/lib/seo/metadata";
@@ -32,6 +30,7 @@ import {
   getProductBySlug,
   getProductSlugs,
   getProducts,
+  pickRelatedProducts,
 } from "@/lib/woocommerce/products";
 
 interface ProductPageProps {
@@ -72,10 +71,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const maguStory = getMaguStory(slug);
   const look = getProductLook(product.slug, maguStory?.displayName ?? product.name);
-  const demo = getProductDemo(slug);
   const facts = getProductFacts(product.slug);
   const allProducts = await getProducts();
-  const related = allProducts.filter((p) => p.id !== product.id);
+  const related = pickRelatedProducts(product, allProducts);
   const otherBracelets = isBraceletProduct(product)
     ? getOtherBracelets(allProducts, product.slug)
     : [];
@@ -121,15 +119,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <Breadcrumbs items={breadcrumbs} className="mb-8" />
 
         {/* 1. HERO */}
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-2 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="min-w-0">
             <ProductGallery
               images={product.images}
               productName={maguStory?.displayName ?? product.name}
+              caption={maguStory?.highlights?.[0]}
             />
           </div>
 
-          <ProductPurchasePanel product={product} maguStory={maguStory} />
+          <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+            <ProductPurchasePanel product={product} maguStory={maguStory} />
+          </div>
         </div>
 
         {otherBracelets.length > 0 && (
@@ -142,21 +143,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
           images={product.images}
         />
 
-        {demo && (
-          <ProductUsagePresentation
-            demo={demo}
-            productImage={product.images[0]?.src}
-          />
-        )}
-
-        <ProductFacts facts={facts} />
-
-        {/* 2–10. MAGU story sections (or plain WC description) */}
         {maguStory ? (
           <MaguProductStory
             story={maguStory}
             productPrice={product.price}
-            omit={["benefits", "materials", "timeline", "comparison", "value"]}
+            omit={["materials", "timeline", "value"]}
           />
         ) : (
           product.description && (
@@ -171,6 +162,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
           )
         )}
+
+        <ProductFacts facts={facts} />
 
         {related.length > 0 && (
           <section className="mt-16">

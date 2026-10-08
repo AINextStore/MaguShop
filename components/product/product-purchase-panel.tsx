@@ -1,7 +1,6 @@
 "use client";
 
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
-import { DispatchCountdown } from "@/components/product/dispatch-countdown";
 import { PriceDisplay } from "@/components/product/price-display";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { StickyAddToCart } from "@/components/product/sticky-add-to-cart";
@@ -79,26 +78,26 @@ export function ProductPurchasePanel({
           </p>
         ) : null}
 
-        {maguStory && maguStory.benefits.length > 0 && (
-          <ul className="mt-5 space-y-2">
-            {maguStory.benefits.slice(0, 3).map((benefit) => (
-              <li
-                key={benefit.title}
-                className="flex items-start gap-2 text-sm text-[var(--color-text-primary)]"
-              >
-                <InlineIcon
-                  name="check"
-                  size={15}
-                  strokeWidth={2.25}
-                  className="mt-0.5 text-[var(--color-accent)]"
-                />
-                <span>
-                  <span className="font-semibold">{benefit.title}.</span>{" "}
-                  {benefit.text}
-                </span>
-              </li>
-            ))}
-          </ul>
+        {maguStory?.highlights?.length === 4 && (
+          <div className="mt-5">
+            <p className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Na kratko:
+            </p>
+            <ul className="mt-2 space-y-1.5">
+              {maguStory.highlights.map((line) => (
+                <li
+                  key={line}
+                  className="flex items-start gap-2 text-sm leading-5 text-[var(--color-text-primary)]"
+                >
+                  <span
+                    className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]"
+                    aria-hidden
+                  />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {product.ratingCount > 0 && (
@@ -135,7 +134,6 @@ export function ProductPurchasePanel({
                   {formatLowStockLabel(lowStock)}
                 </p>
               )}
-              <DispatchCountdown />
             </>
           )}
         </div>
@@ -212,11 +210,9 @@ export function ProductPurchasePanel({
             className="mt-0.5 text-[var(--color-accent)]"
           />
           <p className="text-sm leading-[1.6] text-[var(--color-text-primary)]">
-            <strong className="font-semibold">
-              14-dnevna garancija zadovoljstva.
-            </strong>{" "}
-            Če izdelek ne izpolni pričakovanj, ga vrnete in dobite denar nazaj
-            – brez vprašanj.
+            <strong className="font-semibold">14-dnevni odstop od pogodbe.</strong>{" "}
+            Izdelek lahko vrnete brez navedbe razloga. Strošek vračila krijete
+            vi.
           </p>
         </div>
       </div>

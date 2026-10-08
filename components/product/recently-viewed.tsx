@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
 import { formatPrice } from "@/lib/utils/format-price";
 
 const STORAGE_KEY = "magushop_recently_viewed";
@@ -74,6 +75,9 @@ export function RecentlyViewed({ current }: RecentlyViewedProps) {
                   sizes="(max-width: 1024px) 50vw, 25vw"
                 />
               ) : null}
+              {`${item.slug} ${item.name}`.toLowerCase().includes("zapestnic") && (
+                <BraceletPurposeBadge slug={item.slug} name={item.name} />
+              )}
             </div>
             <div className="p-4">
               <h3 className="truncate text-sm font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">

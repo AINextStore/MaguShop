@@ -11,18 +11,6 @@ export const footerNav = {
   shop: [
     { label: "Vsi izdelki", href: "/trgovina/" },
     { label: "Zapestnice", href: "/zapestnice/" },
-    {
-      label: "Splošno / pripomočki",
-      href: "/product-category/splosno-pripomocki/",
-    },
-    { label: "Vrat in ramena", href: "/product-category/vrat-in-ramena/" },
-    { label: "Hrbet", href: "/product-category/hrbet/" },
-    {
-      label: "Sprostitev in napetost",
-      href: "/product-category/sprostitev-in-napetost/",
-    },
-    { label: "Noge in stopala", href: "/product-category/noge-in-stopala/" },
-    { label: "Glava", href: "/product-category/glava/" },
   ],
   company: [
     { label: "O nas", href: "/o-nas/" },

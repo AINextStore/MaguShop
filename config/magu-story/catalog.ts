@@ -17,6 +17,12 @@ const braceletStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Diskretna vsakodnevna opora za zapestje – zasnovana za udobje, ki ga lahko nosite ves dan.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Nerjavno jeklo z nastavljivo zaponko",
+    "Namestite na zapestje in nosite čez dan",
+    "Mnogi poročajo o sproščenosti zapestja",
+    "Nastavljiva, brez orodja",
+  ],
   benefits: [
     {
       icon: "heart",
@@ -187,6 +193,12 @@ const copperBraceletStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Klasična kombinacija bakra in magnetov v eleganten zapestnici, ki jo lahko nosite vsak dan.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Bakrena zlitina s toplim sijajem",
+    "Odprite, namestite, prilagodite obseg",
+    "Klasična kombinacija bakra in magnetov",
+    "Nastavljiva, nosite jo vsak dan",
+  ],
   benefits: [
     {
       icon: "heart",
@@ -341,6 +353,12 @@ const gelCapStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Hladilna (in po želji topla) gel kapa za trenutke, ko potrebujete premor za glavo.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Elastičen tekstil z gel polnilom",
+    "Zamrznite, namestite in počivajte",
+    "Za lokalno hladno ali toplo terapijo",
+    "Elastična, za večino velikosti glave",
+  ],
   benefits: [
     {
       icon: "leaf",
@@ -489,6 +507,12 @@ const eyeMaskStory: MaguProductStoryContent = defineStory({
   displayName: "Senčilna maska za oči z gel obkladkom MAGU",
   subtitle: "Zatemni pogled in ohladi predel oči – za mirnejši spanec in počitek utrujenih oči.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Mehka maska z odstranljivim gelom",
+    "Ohladite vložek in namestite masko",
+    "Zatemni pogled, za počitek oči",
+    "Nastavljiv trak za obseg glave",
+  ],
   benefits: [
     {
       icon: "shield",
@@ -641,6 +665,12 @@ const icePackStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Prilagodljiv gel obkladek za hitro hlajenje po športu, aktivnostih ali napornem dnevu.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Gel, ki ostane mehak tudi zamrznjen",
+    "Zamrznite in položite na mesto",
+    "Za hlajenje po športu ali naporu",
+    "Univerzalna velikost, večkratna raba",
+  ],
   benefits: [
     {
       icon: "bolt",
@@ -788,6 +818,12 @@ const neckMagnetBeltStory: MaguProductStoryContent = defineStory({
   displayName: "Magnetni pas za vrat MAGU",
   subtitle: "Podpora pri napetosti in nelagodju v vratu – naravna, nefarmakološka pomoč.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Tekstilni pas z vgrajenimi magneti",
+    "Ovijte okoli vratu in prilagodite",
+    "Za lokalno podporo pri napetosti vratu",
+    "Nastavljiv obseg, mehak ob koži",
+  ],
   benefits: [
     {
       icon: "heart",
@@ -931,6 +967,12 @@ const evaNeckPillowStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Oblikovana opora za vrat za trenutke počitka doma, v pisarni, avtu ali na poti.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "EVA pena z ergonomsko krivino",
+    "Namestite pod vrat in se sprostite",
+    "Za počitek doma, v pisarni ali avtu",
+    "Snemljiva, pralna prevleka",
+  ],
   benefits: [
     {
       icon: "heart",
@@ -1079,6 +1121,12 @@ const neckBackMassagerStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Gnetoč masažer z rotacijskimi glavami za sprostitev vratu, ramen in hrbta po napornem dnevu.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Gnetoče glave z dodatno toploto",
+    "Pritrdite trakove in vklopite",
+    "Za vrat, ramena in hrbet po dnevu",
+    "Nastavljiva intenzivnost, na baterijo",
+  ],
   benefits: [
     {
       icon: "bolt",
@@ -1231,6 +1279,12 @@ const stretcherStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Oblikovan pripomoček z akupresurnimi točkami za razteg in sprostitev vratu ter zgornjega dela hrbta.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "3D tiskan, z akupresurnimi točkami",
+    "Lezite nanj in sprostite vrat",
+    "Za razteg vratu in zgornjega hrbta",
+    "Brez elektrike, kompaktna oblika",
+  ],
   benefits: [
     {
       icon: "leaf",
@@ -1379,6 +1433,12 @@ const postureBeltStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Nosljiv opomnik, ki z rahlo vibracijo opozori, ko se sključite – za bolj vzravnano držo skozi dan.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Elastičen trak z vibracijskim opomnikom",
+    "Namestite pas in kalibrirajte držo",
+    "Opozori z vibracijo, ko se sključite",
+    "Nastavljiva občutljivost, na baterijo",
+  ],
   benefits: [
     {
       icon: "bolt",
@@ -1531,6 +1591,12 @@ const sciaticaBeltStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Kompresijski pas za spodnji del hrbta in bok, namenjen dodatni oporni pri občutku napetosti vzdolž išiasa.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Kompresijski pas z žepom za gel",
+    "Namestite na hrbet in nastavite pritisk",
+    "Za oporo pri občutku napetosti",
+    "Nastavljivi trakovi, dihajoč material",
+  ],
   benefits: [
     {
       icon: "shield",
@@ -1683,6 +1749,12 @@ const wristBraceStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Stabilizacijska opornica za zapestje – za dodatno oporo pri vsakodnevnih obremenitvah ali po napornejšem dnevu.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Elastičen material z odstranljivo oporo",
+    "Namestite in prilagodite trakove",
+    "Za dodatno oporo zapestja čez dan",
+    "Nastavljiv pritisk, univerzalna izvedba",
+  ],
   benefits: [
     {
       icon: "shield",
@@ -1826,6 +1898,12 @@ const ankleGelBraceStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Kompresijska opornica z gel vložkom za dodatno oporo in hlajenje gležnja.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Kompresijska pletenina z gel vložkom",
+    "Navlecite in prilagodite trakove",
+    "Za oporo in hlajenje gležnja",
+    "Nedrseč rob, primerna za šport",
+  ],
   benefits: [
     {
       icon: "shield",
@@ -1978,6 +2056,12 @@ const kneeSupportStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Kompresijski opornik za koleno z oporo za pogačico – za dodatno stabilnost pri športu in vsakodnevni aktivnosti.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Kompresijska pletenina z obročem",
+    "Navlecite in preverite prileganje",
+    "Za stabilnost pri športu in hoji",
+    "Nedrseč rob, enostavno oblačenje",
+  ],
   benefits: [
     {
       icon: "shield",
@@ -2126,6 +2210,12 @@ const footMassagerStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Ročni valjčni masažer z akupresurnimi točkami za sprostitev stopal po dolgem dnevu na nogah.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "3D tiskan valjček z reliefnimi točkami",
+    "Postavite na tla in kotalite stopalo",
+    "Za sprostitev stopal po dnevu",
+    "Brez baterij, kompaktna oblika",
+  ],
   benefits: [
     {
       icon: "leaf",
@@ -2274,6 +2364,12 @@ const archSupportStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Ortotski vložek, ki nudi oporo loku stopala za bolj udobno stojo in hojo skozi dan.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Vložek z oporo za lok stopala",
+    "Vstavite v čevelj namesto vložka",
+    "Za udobnejšo stojo in hojo",
+    "Prilega se večini čevljev",
+  ],
   benefits: [
     {
       icon: "shield",
@@ -2417,6 +2513,12 @@ const woodenFingerMassagerStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Majhen leseni pripomoček za nežno masažo prstov in dlani – priročen spremljevalec za pisarno ali dom.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Poliran les z oblikovanimi utori",
+    "Drsite počasi po prstih in dlani",
+    "Za nežno masažo prstov in dlani",
+    "Žepna velikost, brez elektrike",
+  ],
   benefits: [
     {
       icon: "leaf",
@@ -2565,6 +2667,12 @@ const triggerPointToolStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Ergonomsko oblikovano orodje za samostojno pritiskanje na napete točke v mišicah hrbta, ramen in vratu.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Zaobljeni vrhovi in ergonomski ročaj",
+    "Pritisnite na napeto točko in zadržite",
+    "Za hrbet, ramena in vrat",
+    "Brez baterij, trpežna izdelava",
+  ],
   benefits: [
     {
       icon: "shield",
@@ -2713,6 +2821,12 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Komplet vrtljivih prstanov za mirnejše roke in bolj osredotočen um v trenutkih nemira ali stresa.",
   socialProofLabel: "2000+ zadovoljnih strank",
+  highlights: [
+    "Nerjavno jeklo, vrtljiv zunanji obroč",
+    "Nataknite prstan in ga zavrtite",
+    "Za trenutke nemira, diskreten nakit",
+    "Set več velikosti, hipoalergeno jeklo",
+  ],
   benefits: [
     {
       icon: "leaf",

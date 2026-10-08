@@ -8,13 +8,13 @@ export const SHIPPING_METHODS = [
   {
     id: "posta",
     label: "Pošta Slovenije",
-    description: "Dostava naslednji delovni dan (naročilo do 14:00)",
+    description: "Odprema v 1–2 delovnih dneh",
     logo: "posta",
   },
   {
     id: "gls",
     label: "GLS",
-    description: "Dostava naslednji delovni dan (naročilo do 14:00)",
+    description: "Odprema v 1–2 delovnih dneh",
     logo: "gls",
   },
 ] as const;

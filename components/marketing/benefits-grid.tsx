@@ -1,3 +1,5 @@
+import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
+import { formatPrice } from "@/lib/utils/format-price";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Section } from "@/components/ui/section";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
@@ -25,7 +27,7 @@ const benefits: Array<{
   {
     icon: "truck",
     title: "Pri vas v 1–2 dneh",
-    description: "Hitro pošiljanje iz Slovenije, brezplačno nad 50 €.",
+    description: `Hitro pošiljanje iz Slovenije, brezplačno nad ${formatPrice(FREE_SHIPPING_THRESHOLD)}.`,
   },
 ];
 

@@ -11,6 +11,12 @@ const amethystStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Vijolični ametist v zapestnici za večerni čas — tradicionalno povezan z umirjanjem, brez tablet in brez obljub o spanju.",
   socialProofLabel: "Za večerni ritual",
+  highlights: [
+    "Brušene kroglice naravnega ametista",
+    "Nadenite jo zvečer na zapestje",
+    "Tradicionalno povezan z umirjanjem",
+    "Elastična nit za večino zapestij",
+  ],
   benefits: [
     {
       icon: "star",
@@ -113,6 +119,12 @@ const labradoriteStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Siv kamen z modro-zlatim prelivom, tradicionalno povezan z občutkom umirjenosti — tih nakit za dneve, ko želite manj hrupa.",
   socialProofLabel: "Tih spremljevalec dneva",
+  highlights: [
+    "Labradorit z modro-zlatim prelivom",
+    "Nadenite zjutraj in nosite čez dan",
+    "Tradicionalno povezan z umirjenostjo",
+    "Elastična izvedba, lahka pod rokavom",
+  ],
   benefits: [
     {
       icon: "star",

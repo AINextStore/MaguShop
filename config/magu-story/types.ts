@@ -48,10 +48,15 @@ export interface MaguFaqItem {
   answer: string;
 }
 
+/** Exactly four short fragments for the purchase panel. */
+export type ProductHighlights = readonly [string, string, string, string];
+
 export interface MaguProductStoryContent {
   displayName: string;
   subtitle: string;
   socialProofLabel: string;
+  /** Four one-line fragments. Omit when the product has no source text for all four. */
+  highlights?: ProductHighlights;
   benefits: MaguBenefit[];
   materials: MaguMaterial[];
   timeline: MaguTimelineStep[];
@@ -80,12 +85,12 @@ export const sharedShippingFaq: MaguFaqItem[] = [
   {
     question: "Kako hitro prejmem naročilo?",
     answer:
-      "Pošiljamo v 1–2 delovnih dneh po Sloveniji. Naročila oddana do 14:00 ob delavniku običajno odpošljemo še isti dan.",
+      "Pošiljamo v 1–2 delovnih dneh po Sloveniji.",
   },
   {
     question: "Ali lahko izdelek vrnem?",
     answer:
-      "Da. Imate 14 dni za premislek – če vam ne ustreza, ga vrnete in dobite denar nazaj, v skladu s splošnimi pogoji.",
+      "Da. V 14 dneh od prevzema lahko odstopite od pogodbe, ne da bi navedli razlog. Strošek vračila krijete vi, v skladu s splošnimi pogoji.",
   },
 ];
 
@@ -93,7 +98,7 @@ export function guaranteeFor(productLabel: string) {
   return {
     returnDays: 14,
     delivery: "Dostava v 1–2 delovnih dneh po Sloveniji",
-    note: `Če ${productLabel} ne izpolni pričakovanj, ga v 14 dneh vrnete – brez zapletov.`,
+    note: `${productLabel} lahko v 14 dneh od prevzema vrnete brez navedbe razloga. Strošek vračila krijete vi.`,
   };
 }
 

@@ -10,7 +10,9 @@ export function ProductEditorial({
   look: ProductLook;
   images: Array<{ src: string; alt: string }>;
 }) {
-  const [primary, ...rest] = images.filter((image) => image.src);
+  const photos = images.filter((image) => image.src);
+  const primary = photos[0];
+  const rest = photos.slice(1, 3);
 
   return (
     <section className="mt-16 overflow-hidden rounded-[28px] border-[0.5px] border-[var(--color-border)] bg-white md:mt-20">

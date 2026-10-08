@@ -180,9 +180,9 @@ function countProductsInCategory(products: Product[], slug: string) {
 }
 
 /**
- * Featured categories first, then any other WC category that has products
- * (e.g. Darila). Counts are taken from the loaded product list so the shop
- * sidebar stays accurate even when WC category counts lag.
+ * Featured categories first, then any other category that has products.
+ * Counts come from the loaded product list, so empty categories stay hidden
+ * even when WooCommerce still reports a stale count.
  */
 function buildShopCategories(
   fromApi: WCCategoryRow[],
@@ -193,9 +193,10 @@ function buildShopCategories(
   const result: Category[] = [];
 
   for (const [index, featured] of featuredCategories.entries()) {
-    const match = bySlug.get(featured.slug);
     const count = countProductsInCategory(products, featured.slug);
     seen.add(featured.slug);
+    if (count === 0) continue;
+    const match = bySlug.get(featured.slug);
     result.push({
       id: match?.id ?? index + 1,
       name: match?.name ?? featured.name,
@@ -209,14 +210,14 @@ function buildShopCategories(
   for (const cat of fromApi) {
     if (seen.has(cat.slug) || cat.slug === "uncategorized") continue;
     const count = countProductsInCategory(products, cat.slug);
-    if (count === 0 && cat.count === 0) continue;
+    if (count === 0) continue;
     seen.add(cat.slug);
     result.push({
       id: cat.id,
       name: cat.name,
       slug: cat.slug,
       description: cat.description,
-      count: count || cat.count,
+      count,
       image: cat.image,
     });
   }
@@ -283,4 +284,29 @@ export async function getProductsByCategory(
   return products.filter((p) =>
     p.categories.some((c) => c.slug === categorySlug),
   );
+}
+
+const RELATED_SAME_CATEGORY_LIMIT = 8;
+const RELATED_MIN = 4;
+
+/** Same-category products first. Mix in others only when that list is short. */
+export function pickRelatedProducts(
+  product: Product,
+  products: Product[],
+): Product[] {
+  const others = products.filter((item) => item.id !== product.id);
+  const slugs = new Set(product.categories.map((category) => category.slug));
+  const sameCategory =
+    slugs.size === 0
+      ? []
+      : others.filter((item) =>
+          item.categories.some((category) => slugs.has(category.slug)),
+        );
+  const picked = sameCategory.slice(0, RELATED_SAME_CATEGORY_LIMIT);
+
+  if (picked.length >= RELATED_MIN) return picked;
+
+  const pickedIds = new Set(picked.map((item) => item.id));
+  const extras = others.filter((item) => !pickedIds.has(item.id));
+  return [...picked, ...extras].slice(0, RELATED_MIN);
 }

@@ -149,7 +149,7 @@ export const guideArticles: GuideArticle[] = [
     takeaways: [
       "Gre za udobje in oporo – ne za zdravljenje.",
       "Pravilna velikost = udobje skozi ves dan.",
-      "14-dnevno vračilo omogoča preizkus brez tveganja.",
+      "V 14 dneh lahko odstopite od pogodbe; strošek vračila krije kupec.",
     ],
   },
   {

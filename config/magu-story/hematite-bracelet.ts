@@ -15,6 +15,12 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
   subtitle:
     "Naraven hematit, tradicionalno povezan z občutkom stabilnosti in ravnotežja – v magnetni izvedbi, na isti osnovi kot naša najbolj priljubljena zapestnica, le v naravnem kamnu.",
   socialProofLabel: "Naraven kamen · magnetna izvedba",
+  highlights: [
+    "Naravni hematit v elastičnem traku",
+    "Potisnite čez dlan na zapestje",
+    "Tradicionalno povezan s stabilnostjo",
+    "Snemite pred tušem in bazenom",
+  ],
   benefits: [
     {
       icon: "star",

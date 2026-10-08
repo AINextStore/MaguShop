@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fira_Sans } from "next/font/google";
 import { AppShell } from "@/components/layout/app-shell";
+import { getCategories, getProducts } from "@/lib/woocommerce/products";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
@@ -20,11 +21,13 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const products = await getProducts();
+  const categories = await getCategories(products);
   const orgSchema = organizationJsonLd();
   const siteSchema = websiteJsonLd();
 
@@ -39,7 +42,14 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-full flex-col overflow-x-hidden antialiased">
         <CartProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell
+            shopCategories={categories.map((category) => ({
+              name: category.name,
+              slug: category.slug,
+            }))}
+          >
+            {children}
+          </AppShell>
         </CartProvider>
       </body>
     </html>

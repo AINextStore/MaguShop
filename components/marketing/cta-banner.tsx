@@ -40,7 +40,7 @@ export function CTABanner() {
           </span>
           <span className="flex items-center gap-2">
             <InlineIcon name="return" size={15} />
-            14-dnevna garancija
+            14-dnevni odstop
           </span>
           <span className="flex items-center gap-2">
             <InlineIcon name="lock" size={15} />

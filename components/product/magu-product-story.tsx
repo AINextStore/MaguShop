@@ -33,12 +33,12 @@ export function MaguProductStory({
   return (
     <div className="mt-16 space-y-16 md:mt-20 md:space-y-20">
       {!skip.has("benefits") && <BenefitsSection benefits={story.benefits} />}
-      {!skip.has("materials") && <MaterialsSection materials={story.materials} />}
-      {!skip.has("timeline") && <TimelineSection timeline={story.timeline} />}
-      {!skip.has("howTo") && <HowToSection steps={story.howTo} />}
       {!skip.has("comparison") && (
         <ComparisonSection comparison={story.comparison} />
       )}
+      {!skip.has("howTo") && <HowToSection steps={story.howTo} />}
+      {!skip.has("materials") && <MaterialsSection materials={story.materials} />}
+      {!skip.has("timeline") && <TimelineSection timeline={story.timeline} />}
       {!skip.has("reviews") && <ReviewsSection reviews={story.reviews} />}
       {!skip.has("value") && (
         <ValueSection value={story.value} productPrice={productPrice} />
@@ -102,24 +102,27 @@ function BenefitsSection({
   return (
     <section>
       <SectionHeading
-        label="Ključne prednosti"
-        title="Zakaj jo izberejo kupci"
-        description="Kratke, konkretne prednosti – brez pretiranih obljub."
+        label="Prednosti"
+        title="Zakaj jo kupiti"
+        description="Za kaj se uporablja in kaj od nje dobite – na prvi pogled."
       />
-      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
         {benefits.map((b) => (
-          <li key={b.title}>
-            <Card className="h-full">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
-                <InlineIcon name={b.icon as InlineIconName} size={20} />
-              </span>
-              <h3 className="mt-4 text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
+          <li
+            key={b.title}
+            className="flex gap-4 rounded-[20px] border border-[var(--color-accent)]/15 bg-[var(--brand-50)] p-5"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-white">
+              <InlineIcon name="check" size={16} strokeWidth={2.75} />
+            </span>
+            <div>
+              <h3 className="text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
                 {b.title}
               </h3>
-              <p className="mt-2 text-sm leading-[1.7] text-[var(--color-text-secondary)]">
+              <p className="mt-1.5 text-sm leading-[1.65] text-[var(--color-text-secondary)]">
                 {b.text}
               </p>
-            </Card>
+            </div>
           </li>
         ))}
       </ul>
@@ -249,53 +252,33 @@ function HowToSection({
 }: {
   steps: MaguProductStoryContent["howTo"];
 }) {
-  const [active, setActive] = useState(0);
-
   return (
     <section>
       <SectionHeading
-        label="Navodila"
-        title="Kako uporabljati – korak za korakom"
-        description="Vizualni potek: izberite korak ali sledite zaporedju."
+        label="Uporaba"
+        title="Namestitev v nekaj korakih"
+        description="Enostavno: namestite in nosite čez dan."
       />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map((step, i) => {
-          const isActive = i === active;
-          return (
-            <button
-              key={step.title}
-              type="button"
-              onClick={() => setActive(i)}
-              className={cn(
-                "rounded-[18px] border-[0.5px] p-6 text-left shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-colors md:p-7",
-                isActive
-                  ? "border-[var(--color-accent)] bg-[var(--color-accent)]/5"
-                  : "border-[var(--color-border)] bg-white hover:border-[var(--color-accent)]/35",
-              )}
-            >
-              <span
-                className={cn(
-                  "text-3xl font-bold tracking-[-0.02em]",
-                  isActive
-                    ? "text-[var(--color-accent)]"
-                    : "text-[var(--color-accent)]/25",
-                )}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-3 text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
+      <ol className="mt-8 grid gap-3 sm:grid-cols-2">
+        {steps.map((step, i) => (
+          <li
+            key={step.title}
+            className="flex gap-4 rounded-[20px] border-[0.5px] border-[var(--color-border)] bg-white p-5"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-100)] text-sm font-bold text-[var(--color-accent)]">
+              {i + 1}
+            </span>
+            <div>
+              <h3 className="text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
                 {step.title}
               </h3>
-              <p className="mt-2 text-sm leading-[1.7] text-[var(--color-text-secondary)]">
+              <p className="mt-1.5 text-sm leading-[1.65] text-[var(--color-text-secondary)]">
                 {step.text}
               </p>
-              {isActive && (
-                <span className="mt-4 block h-1 w-12 rounded-full bg-[var(--color-accent)]" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -308,79 +291,92 @@ function ComparisonSection({
   return (
     <section>
       <SectionHeading
-        label="Primerjava"
-        title={`${comparison.maguLabel} proti navadni`}
-        description="Jasna razlika – brez marketinških floskul."
+        label="Plusi in minusi"
+        title="Kaj dobite – in česa navadna izbira nima"
+        description="Zelena kljukica je vključeno. Rdeči križec pomeni, da tega ni."
       />
-      <div className="mt-10 overflow-hidden rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-        <div className="grid grid-cols-[1.2fr_1fr_1fr] border-b border-[var(--color-border)] bg-[var(--color-background-subtle)] text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-secondary)]">
-          <div className="p-4 md:p-5">Lastnost</div>
-          <div className="p-4 text-[var(--color-accent)] md:p-5">
+      <div className="mt-8 grid gap-4 lg:grid-cols-2">
+        <article className="rounded-[24px] bg-[var(--color-accent)] p-6 text-white shadow-[0_16px_40px_rgba(61,107,92,0.22)] md:p-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
+            Plusi
+          </p>
+          <h3 className="mt-2 text-2xl font-bold tracking-[-0.02em]">
             {comparison.maguLabel}
-          </div>
-          <div className="p-4 md:p-5">{comparison.ordinaryLabel}</div>
-        </div>
-        <ul>
-          {comparison.rows.map((row) => (
-            <li
-              key={row.label}
-              className="grid grid-cols-[1.2fr_1fr_1fr] border-b border-[var(--color-border)] last:border-b-0"
-            >
-              <div className="p-4 text-sm font-medium text-[var(--color-text-primary)] md:p-5">
-                {row.label}
-              </div>
-              <div className="flex items-center p-4 md:p-5">
-                <CompareCell value={row.magu} positive />
-              </div>
-              <div className="flex items-center p-4 md:p-5">
-                <CompareCell value={row.ordinary} />
-              </div>
-            </li>
-          ))}
-        </ul>
+          </h3>
+          <ul className="mt-6 space-y-2.5">
+            {comparison.rows.map((row) => (
+              <li
+                key={row.label}
+                className="flex items-start gap-3 rounded-2xl bg-white/10 px-3.5 py-3"
+              >
+                <OutcomeMark positive />
+                <div>
+                  <p className="text-sm font-semibold leading-snug">{row.label}</p>
+                  {typeof row.magu === "string" && (
+                    <p className="mt-1 text-sm leading-snug text-white/75">
+                      {row.magu}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article className="rounded-[24px] border border-[#eadfdb] bg-[#fbf7f6] p-6 md:p-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-warning)]">
+            Minusi
+          </p>
+          <h3 className="mt-2 text-2xl font-bold tracking-[-0.02em] text-[var(--color-text-primary)]">
+            {comparison.ordinaryLabel}
+          </h3>
+          <ul className="mt-6 space-y-2.5">
+            {comparison.rows.map((row) => (
+              <li
+                key={row.label}
+                className="flex items-start gap-3 rounded-2xl bg-white px-3.5 py-3"
+              >
+                <OutcomeMark />
+                <div>
+                  <p className="text-sm font-semibold leading-snug text-[var(--color-text-primary)]">
+                    {row.label}
+                  </p>
+                  <p className="mt-1 text-sm leading-snug text-[var(--color-warning)]">
+                    {row.ordinary === false ? "Ni vključeno" : row.ordinary}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </article>
       </div>
     </section>
   );
 }
 
-function CompareCell({
-  value,
-  positive = false,
-}: {
-  value: boolean | string;
-  positive?: boolean;
-}) {
-  if (typeof value === "string") {
-    return (
-      <span
-        className={cn(
-          "text-sm leading-snug",
-          positive
-            ? "font-medium text-[var(--color-text-primary)]"
-            : "text-[var(--color-text-secondary)]",
-        )}
-      >
-        {value}
-      </span>
-    );
-  }
-  if (value) {
-    return (
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
-        <InlineIcon name="check" size={14} strokeWidth={2.5} />
-      </span>
-    );
-  }
+function OutcomeMark({ positive = false }: { positive?: boolean }) {
   return (
-    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-background-subtle)] text-[var(--color-text-secondary)]">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden>
-        <path
-          d="M6 6l12 12M18 6L6 18"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-      </svg>
+    <span
+      className={cn(
+        "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
+        positive
+          ? "bg-white text-[var(--color-accent)]"
+          : "bg-[var(--color-warning)] text-white",
+      )}
+      aria-hidden
+    >
+      {positive ? (
+        <InlineIcon name="check" size={14} strokeWidth={2.75} />
+      ) : (
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            stroke="currentColor"
+            strokeWidth="2.75"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
     </span>
   );
 }
@@ -662,7 +658,7 @@ function GuaranteeSection({
           </span>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">
-              Garancija zadovoljstva
+              Odstop od pogodbe
             </p>
             <h2 className="mt-1 text-xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
               {guarantee.returnDays}-dnevno vračilo
