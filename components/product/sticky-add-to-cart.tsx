@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
-import { formatPrice } from "@/lib/utils/format-price";
+import { PriceDisplay } from "@/components/product/price-display";
 import { cn } from "@/lib/utils/cn";
 import type { CartProductSnapshot } from "@/lib/commerce/local-cart";
 import {
@@ -72,9 +72,11 @@ export function StickyAddToCart({
           <p className="truncate text-xs font-medium text-[var(--color-text-secondary)] sm:text-sm sm:font-semibold sm:text-[var(--color-text-primary)]">
             {productName}
           </p>
-          <p className="text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)] sm:text-lg">
-            {formatPrice(price)}
-          </p>
+          <PriceDisplay
+            price={price}
+            regularPrice={product.regularPrice}
+            size="sm"
+          />
         </div>
         <AddToCartButton
           productId={product.id}

@@ -7,6 +7,7 @@ import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { Button } from "@/components/ui/button";
 import { InlineIcon } from "@/components/ui/inline-icons";
 import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
+import { PriceDisplay } from "@/components/product/price-display";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
@@ -161,9 +162,12 @@ export function CartDrawer() {
                     >
                       {item.name}
                     </Link>
-                    <p className="mt-0.5 text-sm font-bold text-[var(--color-accent)]">
-                      {formatPrice(item.price)}
-                    </p>
+                    <PriceDisplay
+                      price={item.price}
+                      regularPrice={item.regularPrice}
+                      size="sm"
+                      className="mt-0.5"
+                    />
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <div className="flex items-center rounded-lg border border-[var(--color-border)] bg-white">
                         <button

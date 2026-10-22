@@ -1,5 +1,5 @@
 /**
- * When false, every price surface shows only the current price.
- * Sale badges and struck-through regular prices stay hidden.
+ * When true, a lower current price shows the previous price struck through
+ * and the discount badge. Products without a discount stay on the current price.
  */
-export const SHOW_STRIKETHROUGH_PRICES = false;
+export const SHOW_STRIKETHROUGH_PRICES = true;

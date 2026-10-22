@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { PriceDisplay } from "@/components/product/price-display";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/utils/format-price";
 
@@ -51,9 +52,11 @@ export default function CartPage() {
                     >
                       {item.name}
                     </Link>
-                    <p className="text-sm text-brand-500">
-                      {formatPrice(item.price)}
-                    </p>
+                    <PriceDisplay
+                      price={item.price}
+                      regularPrice={item.regularPrice}
+                      size="sm"
+                    />
                     <div className="mt-auto flex items-center gap-3 pt-3">
                       <button
                         type="button"
