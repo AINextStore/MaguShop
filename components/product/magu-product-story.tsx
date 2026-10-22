@@ -32,7 +32,7 @@ export function MaguProductStory({
 }: MaguProductStoryProps) {
   const skip = new Set(omit);
   return (
-    <div className="mt-16 space-y-16 md:mt-20 md:space-y-20">
+    <div className="mt-10 space-y-10 md:mt-16 md:space-y-16">
       {!skip.has("benefits") && <BenefitsSection benefits={story.benefits} />}
       {!skip.has("comparison") && (
         <ComparisonSection comparison={story.comparison} />

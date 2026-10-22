@@ -13,7 +13,7 @@ export function OtherBraceletsSection({ bracelets }: OtherBraceletsSectionProps)
 
   return (
     <section
-      className="mt-10 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-[#F5F6F3] px-4 py-8 sm:px-6 md:py-10"
+      className="mt-10 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-[#F5F6F3] px-4 py-8 sm:px-6 md:mt-16 md:py-10"
       aria-labelledby="other-bracelets-title"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

@@ -8,7 +8,7 @@ export function ProductFacts({ facts }: { facts: ProductFactSheet }) {
 
   return (
     <section
-      className="mt-16 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 md:p-10"
+      className="mt-10 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 md:mt-16 md:p-10"
       aria-labelledby="product-facts-heading"
     >
       <p className="section-label text-[var(--color-accent)]">Dejstva</p>

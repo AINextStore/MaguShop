@@ -67,7 +67,7 @@ export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-16">
+    <section className="mt-10 md:mt-16">
       <h2 className="text-2xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
         Nazadnje ogledano
       </h2>

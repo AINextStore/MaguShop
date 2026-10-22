@@ -163,7 +163,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           />
         ) : (
           product.description && (
-            <div className="mt-16 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-10">
+            <div className="mt-10 rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:mt-16 md:p-10">
               <h2 className="text-2xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
                 Podrobnosti izdelka
               </h2>
@@ -178,7 +178,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <ProductFacts facts={facts} />
 
         {related.length > 0 && (
-          <section className="mt-16">
+          <section className="mt-10 md:mt-16">
             <div className="flex items-end justify-between">
               <h2 className="text-2xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
                 Morda vam bo všeč tudi
