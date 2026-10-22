@@ -13,6 +13,7 @@ import { RecentlyViewed } from "@/components/product/recently-viewed";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/container";
 import { getMaguStory } from "@/config/magu-story";
+import { programHrefForProduct, programs } from "@/lib/programs";
 import { getProductLook } from "@/config/product-looks";
 import { getProductFacts } from "@/config/product-facts";
 import { siteConfig } from "@/config/site";
@@ -77,6 +78,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const otherBracelets = isBraceletProduct(product)
     ? getOtherBracelets(allProducts, product.slug)
     : [];
+  const programHref = programHrefForProduct(programs, product);
 
   const breadcrumbs = [
     { label: "Domov", href: "/" },
@@ -130,6 +132,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <ProductPurchasePanel product={product} maguStory={maguStory} />
+            {programHref && (
+              <p className="mt-4">
+                <Link
+                  href={programHref}
+                  className="inline-flex min-h-12 items-center text-sm font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
+                >
+                  Poglej programe
+                </Link>
+              </p>
+            )}
           </div>
         </div>
 
