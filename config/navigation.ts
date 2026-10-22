@@ -15,7 +15,6 @@ export const footerNav = {
   ],
   company: [
     { label: "O nas", href: "/o-nas/" },
-    { label: "Programi", href: "/programi/" },
     { label: "Nasveti", href: "/nasveti/" },
     { label: "Mnenja", href: "/mnenja/" },
     { label: "Kontakt", href: "/kontakt/" },

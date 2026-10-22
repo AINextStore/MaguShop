@@ -159,35 +159,17 @@ function FrameImage({
   priority?: boolean;
   sizes: string;
 }) {
-  const [natural, setNatural] = useState<{ w: number; h: number } | null>(
-    image.width && image.height ? { w: image.width, h: image.height } : null,
-  );
+  if (!image.src) return null;
 
   return (
-    <span className="absolute inset-0 flex items-center justify-center">
-      <Image
-        src={image.src}
-        alt={alt}
-        width={image.width && image.width > 0 ? image.width : 800}
-        height={image.height && image.height > 0 ? image.height : 800}
-        priority={priority}
-        sizes={sizes}
-        className="object-contain"
-        style={{
-          width: "auto",
-          height: "auto",
-          maxWidth: natural ? `min(100%, ${natural.w}px)` : "100%",
-          maxHeight: natural ? `min(100%, ${natural.h}px)` : "100%",
-        }}
-        onLoad={(event) => {
-          if (natural) return;
-          const img = event.currentTarget;
-          if (img.naturalWidth > 0) {
-            setNatural({ w: img.naturalWidth, h: img.naturalHeight });
-          }
-        }}
-      />
-    </span>
+    <Image
+      src={image.src}
+      alt={alt}
+      fill
+      priority={priority}
+      sizes={sizes}
+      className="object-contain"
+    />
   );
 }
 

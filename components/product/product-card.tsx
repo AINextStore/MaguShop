@@ -21,9 +21,10 @@ export function ProductCard({
   className,
 }: ProductCardProps) {
   const image = product.images[0];
-  const discount = product.onSale
-    ? calcDiscountPercent(product.regularPrice, product.price)
-    : 0;
+  const discount =
+    product.regularPrice > product.price
+      ? calcDiscountPercent(product.regularPrice, product.price)
+      : 0;
   const category = product.categories[0]?.name;
   const isCompact = size === "compact";
   const isBracelet = isBraceletProduct(product);

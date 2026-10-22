@@ -1,16 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/product/add-to-cart-button";
+import { PriceDisplay } from "@/components/product/price-display";
+import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
 import { GEL_CAP_SLUG } from "@/lib/commerce/homepage-products";
-import { formatPrice } from "@/lib/utils/format-price";
+import { calcDiscountPercent } from "@/lib/utils/format-price";
 import type { Product } from "@/lib/woocommerce/types";
 
 const FALLBACK_BRACELET = {
   slug: PRIMARY_BRACELET_SLUG,
   name: "Terapevtska zapestnica z energijo",
   price: 19.99,
+  regularPrice: 39.99,
   image:
     "/signature/zapestnica.webp",
   eyebrow: "Za počutje",
@@ -23,6 +26,7 @@ const FALLBACK_CAP = {
   slug: GEL_CAP_SLUG,
   name: "Gel kapa za migreno",
   price: 19.99,
+  regularPrice: 39.99,
   image:
     "/signature/gel-kapa.jpg",
   eyebrow: "Za migreno",
@@ -93,6 +97,9 @@ function SignatureCard({
   const slug = product?.slug ?? fallback.slug;
   const name = product?.name ?? fallback.name;
   const price = product?.price ?? fallback.price;
+  const regularPrice = product?.regularPrice ?? fallback.regularPrice;
+  const discount =
+    regularPrice > price ? calcDiscountPercent(regularPrice, price) : 0;
   const image = product?.images[0]?.src ?? fallback.image;
   const href = `/product/${slug}/`;
 
@@ -111,7 +118,7 @@ function SignatureCard({
           className="object-contain object-center"
           sizes="(max-width: 640px) 100vw, 50vw"
         />
-        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-primary)]">
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-text-primary)] sm:left-4 sm:top-4">
           {fallback.eyebrow}
         </span>
       </Link>
@@ -136,9 +143,10 @@ function SignatureCard({
           ))}
         </ul>
         <div className="mt-auto flex flex-col gap-3 pt-4 md:pt-6">
-          <p className="text-sm font-bold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-xl">
-            {formatPrice(price)}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <PriceDisplay price={price} regularPrice={regularPrice} size="sm" />
+            {discount > 0 && <Badge variant="sale">−{discount}%</Badge>}
+          </div>
           {product ? (
             <AddToCartButton
               productId={product.id}

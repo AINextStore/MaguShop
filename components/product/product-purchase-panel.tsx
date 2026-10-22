@@ -34,9 +34,10 @@ export function ProductPurchasePanel({
   const [quantity, setQuantity] = useState(1);
   const buyBoxRef = useRef<HTMLDivElement>(null);
 
-  const discount = product.onSale
-    ? calcDiscountPercent(product.regularPrice, product.price)
-    : 0;
+  const discount =
+    product.regularPrice > product.price
+      ? calcDiscountPercent(product.regularPrice, product.price)
+      : 0;
 
   const title = maguStory?.displayName ?? product.name;
   const subtitle = maguStory?.subtitle;
