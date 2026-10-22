@@ -1,5 +1,5 @@
-/** Show scarcity only when WC returns a real managed quantity. */
-export const LOW_STOCK_THRESHOLD = 8;
+/** Show a stock count only when WooCommerce manages a quantity of 5 or less. */
+export const LOW_STOCK_THRESHOLD = 5;
 
 export function getLowStockCount(stockQuantity: number | null | undefined) {
   if (stockQuantity == null || stockQuantity <= 0) return null;
@@ -8,8 +8,8 @@ export function getLowStockCount(stockQuantity: number | null | undefined) {
 }
 
 export function formatLowStockLabel(count: number) {
-  if (count === 1) return "Samo še 1 kos na zalogi";
-  if (count === 2) return "Samo še 2 kosa na zalogi";
-  if (count === 3 || count === 4) return `Samo še ${count} kosi na zalogi`;
-  return `Samo še ${count} kosov na zalogi`;
+  if (count === 1) return "Na zalogi 1 kos";
+  if (count === 2) return "Na zalogi 2 kosa";
+  if (count === 3 || count === 4) return `Na zalogi ${count} kosi`;
+  return `Na zalogi ${count} kosov`;
 }

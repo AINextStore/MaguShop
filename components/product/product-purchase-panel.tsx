@@ -132,7 +132,7 @@ export function ProductPurchasePanel({
                 Na zalogi – pošljemo v 1–2 delovnih dneh
               </p>
               {lowStock != null && (
-                <p className="mt-1.5 text-sm font-semibold text-[var(--color-warning)]">
+                <p className="mt-1.5 text-sm font-medium text-[var(--color-text-secondary)]">
                   {formatLowStockLabel(lowStock)}
                 </p>
               )}
