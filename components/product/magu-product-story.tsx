@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
+import { InlineIcon } from "@/components/ui/inline-icons";
 import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import type { MaguProductStoryContent } from "@/config/magu-story";
 import {

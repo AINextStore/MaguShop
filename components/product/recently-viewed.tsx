@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
 import { PriceDisplay } from "@/components/product/price-display";
 
@@ -18,15 +18,40 @@ interface ViewedProduct {
   image: string;
 }
 
-function readStorage(): ViewedProduct[] {
+const RECENT_EVENT = "magu-recent-viewed";
+
+function subscribeRecent(onStoreChange: () => void) {
+  window.addEventListener(RECENT_EVENT, onStoreChange);
+  window.addEventListener("storage", onStoreChange);
+  return () => {
+    window.removeEventListener(RECENT_EVENT, onStoreChange);
+    window.removeEventListener("storage", onStoreChange);
+  };
+}
+
+function readRecentRaw() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
+    return localStorage.getItem(STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function parseRecent(raw: string): ViewedProduct[] {
+  if (!raw) return [];
+  try {
     const parsed = JSON.parse(raw) as ViewedProduct[];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
+}
+
+function withoutCurrent(items: ViewedProduct[], current: ViewedProduct) {
+  return items.filter(
+    (item) =>
+      String(item.id) !== String(current.id) && item.slug !== current.slug,
+  );
 }
 
 function priceFor(
@@ -47,25 +72,23 @@ interface RecentlyViewedProps {
 }
 
 export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
-  const [items, setItems] = useState<ViewedProduct[]>([]);
+  const raw = useSyncExternalStore(subscribeRecent, readRecentRaw, () => "");
+  const items = withoutCurrent(parseRecent(raw), current).slice(0, 4);
 
   useEffect(() => {
-    const stored = readStorage();
-    const others = stored.filter(
-      (item) =>
-        String(item.id) !== String(current.id) && item.slug !== current.slug,
-    );
-    setItems(others.slice(0, 4));
-
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify([current, ...others].slice(0, MAX_ITEMS)),
-      );
+      const stored = parseRecent(localStorage.getItem(STORAGE_KEY) ?? "");
+      const others = withoutCurrent(stored, current);
+      const next = JSON.stringify([current, ...others].slice(0, MAX_ITEMS));
+      if ((localStorage.getItem(STORAGE_KEY) ?? "") === next) return;
+      localStorage.setItem(STORAGE_KEY, next);
+      window.dispatchEvent(new Event(RECENT_EVENT));
     } catch {
       // Storage unavailable (private mode) – skip silently.
     }
-  }, [current]);
+  }, [
+    current,
+  ]);
 
   if (items.length === 0) return null;
 
