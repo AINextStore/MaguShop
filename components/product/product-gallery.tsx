@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { WCImage } from "@/lib/woocommerce/types";
 
@@ -28,32 +28,8 @@ export function ProductGallery({
   productName,
   caption,
 }: ProductGalleryProps) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const count = images.length;
-
-  const stepSize = () => {
-    const el = scrollerRef.current;
-    const child = el?.querySelector("button");
-    if (!el || !child) return el?.clientWidth ?? 1;
-    return child.getBoundingClientRect().width + 8;
-  };
-
-  const onScroll = useCallback(() => {
-    const el = scrollerRef.current;
-    if (!el || window.matchMedia("(min-width: 768px)").matches) return;
-    const step = stepSize();
-    if (step <= 0) return;
-    const index = Math.round(el.scrollLeft / step);
-    setActive(Math.min(count - 1, Math.max(0, index)));
-  }, [count]);
-
-  const scrollTo = (index: number) => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    el.scrollTo({ left: index * stepSize(), behavior: "smooth" });
-  };
 
   if (count === 0) {
     return (
@@ -66,27 +42,24 @@ export function ProductGallery({
 
   return (
     <>
-      <div className="min-w-0">
+      <div className="min-w-0 w-full">
         <div
-          ref={scrollerRef}
-          onScroll={onScroll}
           className={cn(
-            "flex snap-x snap-mandatory gap-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-            "md:grid md:snap-none md:overflow-visible",
-            count === 1 ? "md:grid-cols-1" : "md:grid-cols-2",
+            "grid w-full gap-2",
+            count === 1 ? "grid-cols-1" : "grid-cols-2",
           )}
         >
           {images.map((image, index) => {
             const extra = count > 4 && index === 3 ? count - 4 : 0;
             return (
               <button
-                key={`${image.id}-${index}`}
+                key={`${image.src}-${index}`}
                 type="button"
                 onClick={() => setLightbox(index)}
                 className={cn(
-                  "relative aspect-square w-full shrink-0 snap-center overflow-hidden rounded-[18px] bg-[var(--color-background-subtle)]",
-                  count > 4 && index >= 4 && "md:hidden",
-                  count === 3 && index === 0 && "md:col-span-2",
+                  "relative aspect-square w-full min-w-0 overflow-hidden rounded-[18px] bg-[var(--color-background-subtle)]",
+                  count > 4 && index >= 4 && "hidden",
+                  count === 3 && index === 0 && "col-span-2",
                 )}
                 aria-label={
                   extra > 0
@@ -105,7 +78,7 @@ export function ProductGallery({
                   }
                 />
                 {extra > 0 && (
-                  <span className="absolute inset-0 hidden items-center justify-center bg-black/45 text-3xl font-semibold tracking-[-0.03em] text-white md:flex">
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-3xl font-semibold tracking-[-0.03em] text-white">
                     +{extra}
                   </span>
                 )}
@@ -113,25 +86,6 @@ export function ProductGallery({
             );
           })}
         </div>
-
-        {count > 1 && (
-          <div className="mt-3 flex justify-center gap-1.5 md:hidden">
-            {images.map((image, index) => (
-              <button
-                key={`dot-${image.id}-${index}`}
-                type="button"
-                aria-label={`Slika ${index + 1}`}
-                onClick={() => scrollTo(index)}
-                className={cn(
-                  "h-1.5 rounded-full transition-all",
-                  index === active
-                    ? "w-5 bg-[var(--color-accent)]"
-                    : "w-1.5 bg-[var(--color-text-primary)]/25",
-                )}
-              />
-            ))}
-          </div>
-        )}
       </div>
 
       {lightbox != null && (
@@ -166,6 +120,7 @@ function FrameImage({
       src={image.src}
       alt={alt}
       fill
+      unoptimized
       priority={priority}
       sizes={sizes}
       className="object-contain"
@@ -271,9 +226,10 @@ function Lightbox({
             alt={imageAlt(productName, caption, index, images.length)}
             width={image.width && image.width > 0 ? image.width : 1600}
             height={image.height && image.height > 0 ? image.height : 1600}
+            unoptimized
             sizes="100vw"
             className={cn(
-              "h-auto max-h-[80vh] w-auto max-w-full object-contain transition-transform",
+              "h-auto max-h-[80vh] w-full max-w-full object-contain transition-transform",
               zoom && "max-h-none scale-150",
             )}
           />

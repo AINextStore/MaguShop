@@ -90,7 +90,7 @@ export const sharedShippingFaq: MaguFaqItem[] = [
   {
     question: "Ali lahko izdelek vrnem?",
     answer:
-      "Da. V 14 dneh od prevzema lahko odstopite od pogodbe, ne da bi navedli razlog. Strošek vračila krijete vi, v skladu s splošnimi pogoji.",
+      "Da. V 14 dneh od prevzema lahko odstopite od pogodbe, ne da bi navedli razlog.",
   },
 ];
 
@@ -98,7 +98,7 @@ export function guaranteeFor(productLabel: string) {
   return {
     returnDays: 14,
     delivery: "Dostava v 1–2 delovnih dneh po Sloveniji",
-    note: `${productLabel} lahko v 14 dneh od prevzema vrnete brez navedbe razloga. Strošek vračila krijete vi.`,
+    note: `${productLabel} lahko v 14 dneh od prevzema vrnete brez navedbe razloga.`,
   };
 }
 

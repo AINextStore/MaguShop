@@ -212,8 +212,7 @@ export function ProductPurchasePanel({
           />
           <p className="text-sm leading-[1.6] text-[var(--color-text-primary)]">
             <strong className="font-semibold">14-dnevni odstop od pogodbe.</strong>{" "}
-            Izdelek lahko vrnete brez navedbe razloga. Strošek vračila krijete
-            vi.
+            Izdelek lahko vrnete brez navedbe razloga.
           </p>
         </div>
       </div>
