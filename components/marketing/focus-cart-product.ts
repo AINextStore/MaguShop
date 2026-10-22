@@ -123,8 +123,10 @@ export function useFocusedProduct(
   image: string,
 ) {
   const { addItem, removeItem, updateItem, closeCart, cart } = useCart();
-  const [ready, setReady] = useState(false);
+  const [added, setAdded] = useState(false);
   const snapshot = toCartSnapshot(product, name, image);
+  const ready =
+    added || cart.items.some((item) => item.id === product.id);
 
   useEffect(() => {
     let active = true;
@@ -134,7 +136,7 @@ export function useFocusedProduct(
       updateItem,
       closeCart,
     }).finally(() => {
-      if (active) setReady(true);
+      if (active) setAdded(true);
     });
     return () => {
       active = false;
@@ -142,12 +144,6 @@ export function useFocusedProduct(
     // Cart actions are stable enough; re-running on identity would double-add.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id, name, image]);
-
-  useEffect(() => {
-    if (cart.items.some((item) => item.id === product.id)) {
-      setReady(true);
-    }
-  }, [cart.items, product.id]);
 
   return { ready, cart };
 }

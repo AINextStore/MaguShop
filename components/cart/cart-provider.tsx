@@ -64,7 +64,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshCart();
+    const id = window.setTimeout(() => {
+      void refreshCart();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [refreshCart]);
 
   useEffect(() => {

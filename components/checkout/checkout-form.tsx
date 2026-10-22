@@ -94,6 +94,25 @@ export function CheckoutForm() {
   const total = subtotal + shippingPrice + fees;
   const qualifiesFreeShipping = shippingPrice <= 0;
 
+  function applyPayments(methods: PaymentMethodOption[]) {
+    setPaymentMethods(methods);
+    setPayment((current) => {
+      if (current && methods.some((m) => m.id === current)) return current;
+      if (current.includes("paypal") || current.includes("ppcp")) {
+        const pp = methods.find(
+          (m) => m.id.includes("paypal") || m.id.includes("ppcp"),
+        );
+        if (pp) return pp.id;
+      }
+      if (current && isStripeMethod(current)) {
+        const stripe = methods.find((m) => isStripeMethod(m.id));
+        if (stripe) return stripe.id;
+      }
+      const cod = methods.find((m) => m.id === "cod");
+      return cod?.id ?? methods[0]?.id ?? "";
+    });
+  }
+
   // Gateways only — does not wait for the Store API cart rebuild.
   useEffect(() => {
     if (cart.items.length === 0) return;
@@ -123,25 +142,6 @@ export function CheckoutForm() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per cart size
   }, [cart.itemCount]);
-
-  function applyPayments(methods: PaymentMethodOption[]) {
-    setPaymentMethods(methods);
-    setPayment((current) => {
-      if (current && methods.some((m) => m.id === current)) return current;
-      if (current.includes("paypal") || current.includes("ppcp")) {
-        const pp = methods.find(
-          (m) => m.id.includes("paypal") || m.id.includes("ppcp"),
-        );
-        if (pp) return pp.id;
-      }
-      if (current && isStripeMethod(current)) {
-        const stripe = methods.find((m) => isStripeMethod(m.id));
-        if (stripe) return stripe.id;
-      }
-      const cod = methods.find((m) => m.id === "cod");
-      return cod?.id ?? methods[0]?.id ?? "";
-    });
-  }
 
   function updateField(name: keyof FormData, value: string) {
     setFormData((prev) => ({ ...prev, [name]: value }));
