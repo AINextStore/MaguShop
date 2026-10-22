@@ -5,6 +5,7 @@ import { PriceDisplay } from "@/components/product/price-display";
 import { QuantitySelector } from "@/components/product/quantity-selector";
 import { StickyAddToCart } from "@/components/product/sticky-add-to-cart";
 import { Badge } from "@/components/ui/badge";
+import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
 import type { MaguProductStoryContent } from "@/config/magu-story";
 import {
@@ -58,7 +59,7 @@ export function ProductPurchasePanel({
     <>
       <div className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] md:p-8">
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          {discount > 0 && (
+          {SHOW_STRIKETHROUGH_PRICES && discount > 0 && (
             <Badge variant="sale">Prihranite {discount}%</Badge>
           )}
           {maguStory && (

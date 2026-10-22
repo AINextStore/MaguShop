@@ -5,6 +5,7 @@ import { PriceDisplay } from "@/components/product/price-display";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
+import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import { GEL_CAP_SLUG } from "@/lib/commerce/homepage-products";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import type { Product } from "@/lib/woocommerce/types";
@@ -145,7 +146,9 @@ function SignatureCard({
         <div className="mt-auto flex flex-col gap-3 pt-4 md:pt-6">
           <div className="flex flex-wrap items-center gap-2">
             <PriceDisplay price={price} regularPrice={regularPrice} size="sm" />
-            {discount > 0 && <Badge variant="sale">−{discount}%</Badge>}
+            {SHOW_STRIKETHROUGH_PRICES && discount > 0 && (
+              <Badge variant="sale">−{discount}%</Badge>
+            )}
           </div>
           {product ? (
             <AddToCartButton

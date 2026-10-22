@@ -1,3 +1,4 @@
+import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
 
@@ -27,7 +28,7 @@ export function PriceDisplay({
       >
         {formatPrice(price)}
       </span>
-      {regularPrice > price && (
+      {SHOW_STRIKETHROUGH_PRICES && regularPrice > price && (
         <span
           className={cn(
             "font-medium text-[var(--color-text-secondary)] line-through",

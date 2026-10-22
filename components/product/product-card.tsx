@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
+import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import { Badge } from "@/components/ui/badge";
 import { PriceDisplay } from "@/components/product/price-display";
 import { ProductCardCart } from "@/components/product/product-card-cart";
@@ -70,7 +71,7 @@ export function ProductCard({
           <BraceletPurposeBadge slug={product.slug} name={product.name} />
         )}
 
-        {discount > 0 && (
+        {SHOW_STRIKETHROUGH_PRICES && discount > 0 && (
           <Badge variant="sale" className="absolute left-3 top-3 z-10">
             −{discount}%
           </Badge>

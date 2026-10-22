@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
+import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import type { MaguProductStoryContent } from "@/config/magu-story";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
@@ -567,7 +568,12 @@ function ValueSection({
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-text-secondary)]">
             {value.componentsLabel}
           </p>
-          <p className="mt-3 text-3xl font-bold tracking-[-0.01em] text-[var(--color-text-secondary)] line-through decoration-[var(--color-border)]">
+          <p
+            className={cn(
+              "mt-3 text-3xl font-bold tracking-[-0.01em] text-[var(--color-text-secondary)]",
+              SHOW_STRIKETHROUGH_PRICES && "line-through decoration-[var(--color-border)]",
+            )}
+          >
             {formatPrice(value.componentsPrice)}
           </p>
           <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
