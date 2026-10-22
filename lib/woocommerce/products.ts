@@ -130,11 +130,7 @@ export const getProducts = cache(async (): Promise<Product[]> => {
     return fallbackProducts;
   }
 
-  try {
-    return await getCachedProducts();
-  } catch {
-    return fallbackProducts;
-  }
+  return await getCachedProducts();
 });
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -147,26 +143,20 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     return fallback ? applyCanonicalProductSlug(fallback) : null;
   }
 
-  try {
-    const data = await wcFetch<WCProduct[]>(
-      `products?slug=${encodeURIComponent(fetchSlug)}&status=publish`,
-      {
-        next: {
-          revalidate: revalidateTimes.product,
-          tags: [cacheTags.product(fetchSlug)],
-        },
+  // A failed refresh must throw. Swallowing it and returning the one-photo
+  // placeholder was cached as a successful page, so three gallery photos
+  // disappeared after the next reload.
+  const data = await wcFetch<WCProduct[]>(
+    `products?slug=${encodeURIComponent(fetchSlug)}&status=publish`,
+    {
+      next: {
+        revalidate: revalidateTimes.product,
+        tags: [cacheTags.product(fetchSlug)],
       },
-    );
-    const product = data.find(isPublishedWCProduct);
-    return product
-      ? applyCanonicalProductSlug(mapWCProduct(product))
-      : null;
-  } catch {
-    const fallback =
-      fallbackProducts.find((p) => p.slug === slug) ??
-      fallbackProducts.find((p) => p.slug === fetchSlug);
-    return fallback ? applyCanonicalProductSlug(fallback) : null;
-  }
+    },
+  );
+  const product = data.find(isPublishedWCProduct);
+  return product ? applyCanonicalProductSlug(mapWCProduct(product)) : null;
 }
 
 export async function getProductSlugs(): Promise<string[]> {
