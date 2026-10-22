@@ -922,16 +922,6 @@ export const generatedRedirects = [
     "permanent": true
   },
   {
-    "source": "/product/magnetni-pas-za-vrat/",
-    "destination": "/",
-    "permanent": true
-  },
-  {
-    "source": "/product/magnetni-pas-za-vrat",
-    "destination": "/",
-    "permanent": true
-  },
-  {
     "source": "/product/medvedek-heart/",
     "destination": "/",
     "permanent": true

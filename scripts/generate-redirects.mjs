@@ -30,6 +30,7 @@ const KEPT = new Set([
   "/reklamacije-in-vracila/",
   "/product/gel-kapa-za-migreno/",
   "/product/terapevtska-zapestnica-z-energijo/",
+  "/product/magnetni-pas-za-vrat/",
   "/product-category/lajsanje-bolecin/",
   "/product-category/bolecine-vratu/",
   "/product-category/bolecine-hrbta/",
