@@ -63,7 +63,7 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative px-4 py-2 text-sm font-semibold tracking-[0.06em] transition-colors",
+                    "relative px-2.5 py-2 text-[13px] font-semibold tracking-[0.04em] transition-colors xl:px-3.5 xl:text-sm xl:tracking-[0.06em]",
                     active
                       ? "text-[var(--color-text-primary)]"
                       : "text-[var(--color-text-primary)]/80 hover:text-[var(--color-text-primary)]",
@@ -72,7 +72,7 @@ export function Header() {
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-[var(--color-accent)]" />
+                    <span className="absolute inset-x-2.5 -bottom-0.5 h-0.5 rounded-full bg-[var(--color-accent)] xl:inset-x-3.5" />
                   )}
                 </Link>
               );

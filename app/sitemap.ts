@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { programs } from "@/lib/programs";
 import { siteConfig } from "@/config/site";
 import { getAllGuides } from "@/content/guides/articles";
 import { getCategories, getProducts } from "@/lib/woocommerce/products";
@@ -65,6 +66,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/programi/`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${baseUrl}/nasveti/`,
       lastModified: new Date(),
       changeFrequency: "weekly",
@@ -114,6 +121,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  const programPages: MetadataRoute.Sitemap = programs.map((program) => ({
+    url: `${baseUrl}/programi/${program.slug}/`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   const guidePages: MetadataRoute.Sitemap = guides.map((guide) => ({
     url: `${baseUrl}/nasveti/${guide.slug}/`,
     lastModified: new Date(guide.dateModified ?? guide.datePublished),
@@ -137,6 +151,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
+    ...programPages,
     ...guidePages,
     ...productPages,
     ...categoryPages,
