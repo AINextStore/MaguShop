@@ -43,53 +43,23 @@ export function ProductGallery({
   return (
     <>
       <div className="min-w-0 w-full">
-        <div
-          className={cn(
-            "grid w-full gap-2",
-            count === 1 ? "grid-cols-1" : "grid-cols-2",
-          )}
-        >
-          {images.map((image, index) => {
-            const extra = count > 4 && index === 3 ? count - 4 : 0;
-            return (
-              <button
-                key={`${image.src}-${index}`}
-                type="button"
-                onClick={() => setLightbox(index)}
-                className={cn(
-                  "relative aspect-square w-full min-w-0 overflow-hidden rounded-[18px] bg-[var(--color-background-subtle)]",
-                  count > 4 && index >= 4 && "hidden",
-                  count === 3 && index === 0 && "col-span-2",
-                )}
-                aria-label={
-                  extra > 0
-                    ? `Odpri vse slike, še ${extra}`
-                    : `Povečaj sliko ${index + 1}`
-                }
-              >
-                <FrameImage
-                  image={image}
-                  alt={imageAlt(productName, caption, index, count)}
-                  priority={index === 0}
-                  sizes={
-                    count === 1 || (count === 3 && index === 0)
-                      ? "(max-width: 768px) 100vw, 576px"
-                      : "(max-width: 768px) 100vw, 284px"
-                  }
-                />
-                {extra > 0 && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-3xl font-semibold tracking-[-0.03em] text-white">
-                    +{extra}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <MobileSlider
+          images={images}
+          productName={productName}
+          caption={caption}
+          onOpen={setLightbox}
+        />
+        <DesktopGrid
+          images={images}
+          productName={productName}
+          caption={caption}
+          onOpen={setLightbox}
+        />
       </div>
 
       {lightbox != null && (
         <Lightbox
+          key={lightbox}
           images={images}
           index={lightbox}
           productName={productName}
@@ -99,6 +69,162 @@ export function ProductGallery({
         />
       )}
     </>
+  );
+}
+
+function DesktopGrid({
+  images,
+  productName,
+  caption,
+  onOpen,
+}: {
+  images: WCImage[];
+  productName: string;
+  caption?: string;
+  onOpen: (index: number) => void;
+}) {
+  const count = images.length;
+
+  return (
+    <div
+      className={cn(
+        "hidden w-full gap-2 md:grid",
+        count === 1 ? "grid-cols-1" : "grid-cols-2",
+      )}
+    >
+      {images.map((image, index) => {
+        const hidden = count > 4 && index >= 4;
+        const extra = count > 4 && index === 3 ? count - 4 : 0;
+        const spans = count === 3 && index === 0;
+        return (
+          <button
+            key={`${image.src}-${index}`}
+            type="button"
+            onClick={() => onOpen(index)}
+            className={cn(
+              "relative aspect-square w-full min-w-0 overflow-hidden rounded-[18px] bg-[var(--color-background-subtle)]",
+              hidden && "hidden",
+              spans && "col-span-2",
+            )}
+            aria-label={
+              extra > 0
+                ? `Odpri vse slike, še ${extra}`
+                : `Povečaj sliko ${index + 1}`
+            }
+          >
+            <FrameImage
+              image={image}
+              alt={imageAlt(productName, caption, index, count)}
+              priority={index === 0}
+              sizes={
+                count === 1 || spans
+                  ? "(max-width: 768px) 100vw, 576px"
+                  : "(max-width: 768px) 100vw, 284px"
+              }
+            />
+            {extra > 0 && (
+              <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-3xl font-semibold tracking-[-0.03em] text-white">
+                +{extra}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function MobileSlider({
+  images,
+  productName,
+  caption,
+  onOpen,
+}: {
+  images: WCImage[];
+  productName: string;
+  caption?: string;
+  onOpen: (index: number) => void;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const count = images.length;
+
+  if (count === 1) {
+    const image = images[0];
+    return (
+      <button
+        type="button"
+        onClick={() => onOpen(0)}
+        className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-[var(--color-background-subtle)] md:hidden"
+        aria-label="Povečaj sliko 1"
+      >
+        <FrameImage
+          image={image}
+          alt={imageAlt(productName, caption, 0, 1)}
+          priority
+          sizes="100vw"
+        />
+      </button>
+    );
+  }
+
+  function onScroll() {
+    const el = scrollerRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const index = Math.round(el.scrollLeft / el.clientWidth);
+    setActive(Math.min(count - 1, Math.max(0, index)));
+  }
+
+  function scrollTo(index: number) {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+    setActive(index);
+  }
+
+  return (
+    <div className="md:hidden">
+      <div
+        ref={scrollerRef}
+        onScroll={onScroll}
+        className="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {images.map((image, index) => (
+          <button
+            key={`${image.src}-${index}`}
+            type="button"
+            onClick={() => onOpen(index)}
+            className="relative aspect-square w-full shrink-0 snap-center overflow-hidden rounded-[18px] bg-[var(--color-background-subtle)]"
+            aria-label={`Povečaj sliko ${index + 1}`}
+          >
+            <FrameImage
+              image={image}
+              alt={imageAlt(productName, caption, index, count)}
+              priority={index === 0}
+              sizes="100vw"
+            />
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex justify-center gap-2" role="tablist" aria-label="Slike izdelka">
+        {images.map((image, index) => (
+          <button
+            key={`${image.src}-dot-${index}`}
+            type="button"
+            role="tab"
+            aria-selected={active === index}
+            aria-label={`Slika ${index + 1}`}
+            onClick={() => scrollTo(index)}
+            className={cn(
+              "h-2.5 w-2.5 rounded-full",
+              active === index
+                ? "bg-[var(--color-accent)]"
+                : "bg-[var(--color-border)]",
+            )}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -146,10 +272,6 @@ function Lightbox({
   const [zoom, setZoom] = useState(false);
   const touchX = useRef<number | null>(null);
   const image = images[index];
-
-  useEffect(() => {
-    setZoom(false);
-  }, [index]);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
