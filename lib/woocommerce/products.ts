@@ -286,27 +286,98 @@ export async function getProductsByCategory(
   );
 }
 
-const RELATED_SAME_CATEGORY_LIMIT = 8;
-const RELATED_MIN = 4;
+const RELATED_LIMIT = 4;
+const PACKAGE_PATTERN = /paket/i;
 
-/** Same-category products first. Mix in others only when that list is short. */
+const JEWELRY_SLUGS = new Set(["zapestnice", "prstani"]);
+const HEAD_SLUGS = new Set(["glava-in-migrena", "glava"]);
+const NECK_SLUGS = new Set(["vrat-in-hrbet", "vrat-in-ramena", "hrbet"]);
+const MASSAGE_SLUGS = new Set([
+  "masaza-in-sprostitev",
+  "sprostitev-in-napetost",
+]);
+
+type ProductGroup = "jewelry" | "head" | "neck" | "massage";
+
+const GROUP_CHAIN: Record<ProductGroup, ProductGroup[]> = {
+  jewelry: ["jewelry"],
+  head: ["head", "massage", "neck"],
+  neck: ["neck", "massage", "head"],
+  massage: ["massage", "neck", "head"],
+};
+
+function categorySlugSet(product: Product) {
+  return new Set(product.categories.map((category) => category.slug));
+}
+
+function matchesSlug(slugs: Set<string>, group: Set<string>) {
+  for (const slug of group) {
+    if (slugs.has(slug)) return true;
+  }
+  return false;
+}
+
+function productGroup(product: Product): ProductGroup | null {
+  const slugs = categorySlugSet(product);
+  const hay = `${product.name} ${product.slug}`.toLowerCase();
+  if (matchesSlug(slugs, JEWELRY_SLUGS)) return "jewelry";
+  if (matchesSlug(slugs, HEAD_SLUGS)) return "head";
+  if (matchesSlug(slugs, NECK_SLUGS)) return "neck";
+  if (matchesSlug(slugs, MASSAGE_SLUGS)) return "massage";
+  if (hay.includes("zapestnic") || hay.includes("prstan")) return "jewelry";
+  if (hay.includes("gel-kapa") || hay.includes("migren")) return "head";
+  return null;
+}
+
+function isPackageProduct(product: Product) {
+  return PACKAGE_PATTERN.test(product.name) || PACKAGE_PATTERN.test(product.slug);
+}
+
+function hasProductImage(product: Product) {
+  return product.images.some((image) => image.src);
+}
+
+/**
+ * Related products stay inside the shopper's category family.
+ * Do not backfill from the rest of the catalog: that is what put neck tools
+ * on a bracelet page when the same-category list was short.
+ */
 export function pickRelatedProducts(
   product: Product,
   products: Product[],
 ): Product[] {
-  const others = products.filter((item) => item.id !== product.id);
-  const slugs = new Set(product.categories.map((category) => category.slug));
-  const sameCategory =
-    slugs.size === 0
-      ? []
-      : others.filter((item) =>
-          item.categories.some((category) => slugs.has(category.slug)),
-        );
-  const picked = sameCategory.slice(0, RELATED_SAME_CATEGORY_LIMIT);
+  const eligible = products.filter(
+    (item) =>
+      item.id !== product.id &&
+      item.slug !== product.slug &&
+      !isPackageProduct(item) &&
+      hasProductImage(item),
+  );
+  const picked: Product[] = [];
+  const seen = new Set<number>();
 
-  if (picked.length >= RELATED_MIN) return picked;
+  const take = (items: Product[]) => {
+    for (const item of items) {
+      if (picked.length >= RELATED_LIMIT) return;
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      picked.push(item);
+    }
+  };
 
-  const pickedIds = new Set(picked.map((item) => item.id));
-  const extras = others.filter((item) => !pickedIds.has(item.id));
-  return [...picked, ...extras].slice(0, RELATED_MIN);
+  const group = productGroup(product);
+  if (group) {
+    for (const next of GROUP_CHAIN[group]) {
+      take(eligible.filter((item) => productGroup(item) === next));
+    }
+    return picked;
+  }
+
+  const slugs = categorySlugSet(product);
+  take(
+    eligible.filter((item) =>
+      item.categories.some((category) => slugs.has(category.slug)),
+    ),
+  );
+  return picked;
 }

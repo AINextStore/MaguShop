@@ -8,7 +8,7 @@ import { ProductEditorial } from "@/components/product/product-editorial";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchasePanel } from "@/components/product/product-purchase-panel";
 import { OtherBraceletsSection } from "@/components/product/other-bracelets-section";
-import { ProductCarousel } from "@/components/product/product-carousel";
+import { ProductCard } from "@/components/product/product-card";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/container";
@@ -190,8 +190,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 Vsi izdelki →
               </Link>
             </div>
-            <div className="mt-8">
-              <ProductCarousel products={related} size="compact" />
+            <div className="mt-8 grid grid-cols-2 gap-[14px] lg:grid-cols-4">
+              {related.map((item) => (
+                <ProductCard key={item.id} product={item} size="compact" />
+              ))}
             </div>
           </section>
         )}

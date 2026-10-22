@@ -51,7 +51,10 @@ export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
 
   useEffect(() => {
     const stored = readStorage();
-    const others = stored.filter((p) => p.id !== current.id);
+    const others = stored.filter(
+      (item) =>
+        String(item.id) !== String(current.id) && item.slug !== current.slug,
+    );
     setItems(others.slice(0, 4));
 
     try {
