@@ -4,6 +4,11 @@ import { useRef, useState } from "react";
 import { InlineIcon, type InlineIconName } from "@/components/ui/inline-icons";
 import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import type { MaguProductStoryContent } from "@/config/magu-story";
+import {
+  inclusionRows,
+  MIN_SEPARATE_INCLUSION_ROWS,
+  type InclusionRow,
+} from "@/lib/commerce/inclusion";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
 
@@ -31,22 +36,33 @@ export function MaguProductStory({
   omit = [],
 }: MaguProductStoryProps) {
   const skip = new Set(omit);
+  const rows = inclusionRows(story);
+  const showInclusion = !skip.has("comparison") && rows.length > 0;
+  const mergeInclusion =
+    showInclusion && rows.length < MIN_SEPARATE_INCLUSION_ROWS;
+
   return (
     <div className="mt-10 space-y-10 md:mt-16 md:space-y-16">
-      {!skip.has("benefits") && <BenefitsSection benefits={story.benefits} />}
-      {!skip.has("comparison") && (
-        <ComparisonSection comparison={story.comparison} />
+      {!skip.has("benefits") && (
+        <BenefitsSection
+          benefits={story.benefits}
+          extra={mergeInclusion ? rows : []}
+        />
+      )}
+      {showInclusion && !mergeInclusion && <InclusionSection rows={rows} />}
+      {showInclusion && mergeInclusion && skip.has("benefits") && (
+        <InclusionSection rows={rows} />
       )}
       {!skip.has("howTo") && <HowToSection steps={story.howTo} />}
-      {!skip.has("materials") && <MaterialsSection materials={story.materials} />}
-      {!skip.has("timeline") && <TimelineSection timeline={story.timeline} />}
       {!skip.has("reviews") && <ReviewsSection reviews={story.reviews} />}
-      {!skip.has("value") && (
-        <ValueSection value={story.value} productPrice={productPrice} />
-      )}
       {!skip.has("faq") && <FaqSection faq={story.faq} />}
       {!skip.has("guarantee") && (
         <GuaranteeSection guarantee={story.guarantee} />
+      )}
+      {!skip.has("materials") && <MaterialsSection materials={story.materials} />}
+      {!skip.has("timeline") && <TimelineSection timeline={story.timeline} />}
+      {!skip.has("value") && (
+        <ValueSection value={story.value} productPrice={productPrice} />
       )}
     </div>
   );
@@ -95,10 +111,30 @@ function Card({
   );
 }
 
+function CheckItem({ title, text }: { title: string; text: string }) {
+  return (
+    <li className="flex gap-4 rounded-[20px] border border-[var(--color-accent)]/15 bg-[var(--brand-50)] p-5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-white">
+        <InlineIcon name="check" size={16} strokeWidth={2.75} />
+      </span>
+      <div>
+        <h3 className="text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
+          {title}
+        </h3>
+        <p className="mt-1.5 text-sm leading-[1.65] text-[var(--color-text-secondary)]">
+          {text}
+        </p>
+      </div>
+    </li>
+  );
+}
+
 function BenefitsSection({
   benefits,
+  extra,
 }: {
   benefits: MaguProductStoryContent["benefits"];
+  extra: InclusionRow[];
 }) {
   return (
     <section>
@@ -109,22 +145,27 @@ function BenefitsSection({
       />
       <ul className="mt-8 grid gap-3 sm:grid-cols-2">
         {benefits.map((b) => (
-          <li
-            key={b.title}
-            className="flex gap-4 rounded-[20px] border border-[var(--color-accent)]/15 bg-[var(--brand-50)] p-5"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-white">
-              <InlineIcon name="check" size={16} strokeWidth={2.75} />
-            </span>
-            <div>
-              <h3 className="text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
-                {b.title}
-              </h3>
-              <p className="mt-1.5 text-sm leading-[1.65] text-[var(--color-text-secondary)]">
-                {b.text}
-              </p>
-            </div>
-          </li>
+          <CheckItem key={b.title} title={b.title} text={b.text} />
+        ))}
+        {extra.map((row) => (
+          <CheckItem key={row.title} title={row.title} text={row.text} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function InclusionSection({ rows }: { rows: InclusionRow[] }) {
+  return (
+    <section>
+      <SectionHeading
+        label="Sestava"
+        title="Kaj vključuje"
+        description="Materiali in odstop od pogodbe iz opisa izdelka."
+      />
+      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        {rows.map((row) => (
+          <CheckItem key={row.title} title={row.title} text={row.text} />
         ))}
       </ul>
     </section>
@@ -281,104 +322,6 @@ function HowToSection({
         ))}
       </ol>
     </section>
-  );
-}
-
-function ComparisonSection({
-  comparison,
-}: {
-  comparison: MaguProductStoryContent["comparison"];
-}) {
-  return (
-    <section>
-      <SectionHeading
-        label="Plusi in minusi"
-        title="Kaj dobite – in česa navadna izbira nima"
-        description="Zelena kljukica je vključeno. Rdeči križec pomeni, da tega ni."
-      />
-      <div className="mt-8 grid gap-4 lg:grid-cols-2">
-        <article className="rounded-[24px] bg-[var(--color-accent)] p-6 text-white shadow-[0_16px_40px_rgba(61,107,92,0.22)] md:p-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
-            Plusi
-          </p>
-          <h3 className="mt-2 text-2xl font-bold tracking-[-0.02em]">
-            {comparison.maguLabel}
-          </h3>
-          <ul className="mt-6 space-y-2.5">
-            {comparison.rows.map((row) => (
-              <li
-                key={row.label}
-                className="flex items-start gap-3 rounded-2xl bg-white/10 px-3.5 py-3"
-              >
-                <OutcomeMark positive />
-                <div>
-                  <p className="text-sm font-semibold leading-snug">{row.label}</p>
-                  {typeof row.magu === "string" && (
-                    <p className="mt-1 text-sm leading-snug text-white/75">
-                      {row.magu}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </article>
-
-        <article className="rounded-[24px] border border-[#eadfdb] bg-[#fbf7f6] p-6 md:p-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-warning)]">
-            Minusi
-          </p>
-          <h3 className="mt-2 text-2xl font-bold tracking-[-0.02em] text-[var(--color-text-primary)]">
-            {comparison.ordinaryLabel}
-          </h3>
-          <ul className="mt-6 space-y-2.5">
-            {comparison.rows.map((row) => (
-              <li
-                key={row.label}
-                className="flex items-start gap-3 rounded-2xl bg-white px-3.5 py-3"
-              >
-                <OutcomeMark />
-                <div>
-                  <p className="text-sm font-semibold leading-snug text-[var(--color-text-primary)]">
-                    {row.label}
-                  </p>
-                  <p className="mt-1 text-sm leading-snug text-[var(--color-warning)]">
-                    {row.ordinary === false ? "Ni vključeno" : row.ordinary}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </article>
-      </div>
-    </section>
-  );
-}
-
-function OutcomeMark({ positive = false }: { positive?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
-        positive
-          ? "bg-white text-[var(--color-accent)]"
-          : "bg-[var(--color-warning)] text-white",
-      )}
-      aria-hidden
-    >
-      {positive ? (
-        <InlineIcon name="check" size={14} strokeWidth={2.75} />
-      ) : (
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M6 6l12 12M18 6L6 18"
-            stroke="currentColor"
-            strokeWidth="2.75"
-            strokeLinecap="round"
-          />
-        </svg>
-      )}
-    </span>
   );
 }
 
