@@ -26,6 +26,7 @@ export const footerNav = {
       href: "/splosni-pogoji-poslovanja/",
     },
     { label: "Reklamacije in vračila", href: "/reklamacije-in-vracila/" },
+    { label: "Obrazec za reklamacije", href: "/obrazec-za-reklamacije/" },
     { label: "Pravilnik o zasebnosti", href: "/pravilnik-o-zasebnosti/" },
     { label: "Politika piškotkov", href: "/piskotki/" },
   ],

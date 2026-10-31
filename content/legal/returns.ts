@@ -13,7 +13,7 @@ export const returnsContent: LegalPageContent = {
         <p>Potrošnik (navedeno velja izključno za fizične osebe, ki pridobijo blago za namene izven svoje pridobitne dejavnosti) ima pravico, da v 14 dneh od prevzema artiklov podjetju sporoči (e-naslov: <a href="mailto:info@magushop.si">info@magushop.si</a>), da odstopa od pogodbe, ne da bi mu bilo treba navesti razlog za svojo odločitev.</p>
         <p>Rok se začne šteti en dan po datumu prevzema. Edini strošek, ki bremeni potrošnika v zvezi z odstopom od pogodbe, je strošek vračila artikla (ki se v primeru pošiljanja obračunava po ceniku dostavne službe). Artikel je potrebno vrniti prodajalcu najkasneje v roku 14 dni od oddanega sporočila o odstopu od pogodbe.</p>
         <p>Potrošnik artiklov ne sme neovirano uporabljati do odstopa od pogodbe. Potrošnik sme opraviti ogled in preizkus artiklov v obsegu, kot je to nujno potrebno za ugotovitev dejanskega stanja. Potrošnik odgovarja za zmanjšanje vrednosti blaga, če je zmanjšanje posledica ravnanja, ki ni nujno potrebno za ugotovitev narave, lastnosti in delovanja blaga.</p>
-        <p>V primeru vračila kupnine ali menjave izdelka izpolnite obrazec: <a href="https://docs.google.com/forms/d/1lWCoYkquaMwg_gzqAFSp3fxkWmMh1jKgxZmc7rqbe0U/edit" target="_blank" rel="noopener noreferrer">Obrazec za reklamacije in menjave</a>.</p>
+        <p>V primeru vračila kupnine, menjave ali reklamacije izpolnite <a href="/obrazec-za-reklamacije/">obrazec za reklamacije in vračila</a>.</p>
       `,
     },
     {

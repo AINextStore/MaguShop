@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ContactForm } from "@/components/contact/contact-form";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
@@ -80,15 +81,13 @@ export default function ContactPage() {
                 Reklamacije in vračila
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                Za vračilo ali reklamacijo uporabite naš{" "}
-                <a
-                  href="https://docs.google.com/forms/d/1lWCoYkquaMwg_gzqAFSp3fxkWmMh1jKgxZmc7rqbe0U/edit"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                Za vračilo ali reklamacijo uporabite{" "}
+                <Link
+                  href="/obrazec-za-reklamacije/"
                   className="font-semibold text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-2 hover:decoration-[var(--color-accent)]"
                 >
                   obrazec
-                </a>{" "}
+                </Link>{" "}
                 ali pišite na{" "}
                 <a
                   href={`mailto:${siteConfig.contact.email}`}

@@ -267,7 +267,7 @@ export const fallbackFaq = [
   {
     question: "Kakšna je politika vračil?",
     answer:
-      "Imate 14 dni od prevzema, da brez navedbe razloga odstopite od nakupa – dovolj je sporočilo na info@magushop.si. Izdelek nato vrnete v 14 dneh. Podrobnosti in obrazec najdete na strani Reklamacije in vračila (/reklamacije-in-vracila/).",
+      "Imate 14 dni od prevzema, da brez navedbe razloga odstopite od nakupa. Izdelek nato vrnete v 14 dneh. Podrobnosti so na strani Reklamacije in vračila, obrazec pa na strani Obrazec za reklamacije.",
   },
   {
     question: "Ali lahko uporabljam gel kapo za vročo in hladno terapijo?",

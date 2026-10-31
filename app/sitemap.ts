@@ -108,6 +108,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.3,
     },
     {
+      url: `${baseUrl}/obrazec-za-reklamacije/`,
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
       url: `${baseUrl}/pravilnik-o-zasebnosti/`,
       lastModified: new Date(),
       changeFrequency: "yearly",

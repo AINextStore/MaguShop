@@ -165,7 +165,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="relative card-premium mt-24 overflow-hidden rounded-[1.75rem] bg-[var(--color-text-primary)] p-8 text-center text-white md:p-12">
+        <div className="relative mt-24 overflow-hidden rounded-[1.75rem] bg-[var(--color-text-primary)] p-8 text-center md:p-12">
           <h2 className="section-title text-white">Imate vprašanje?</h2>
           <p className="mx-auto mt-4 max-w-lg text-white/70">
             Vprašajte o uporabi, materialih ali izbiri izdelka – odgovorimo v
