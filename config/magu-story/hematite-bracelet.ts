@@ -25,7 +25,7 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
     {
       icon: "star",
       title: "Občutek stabilnosti",
-      text: "V tradiciji nošenja kamnov velja hematit za enega od t. i. »grounding« kamnov – povezan z občutkom zasidranosti in prisotnosti v telesu.",
+      text: "V tradiciji nošenja kamnov velja hematit za kamen, povezan z občutkom zasidranosti in prisotnosti v telesu.",
     },
     {
       icon: "heart",
@@ -98,7 +98,7 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
   howTo: [
     {
       title: "Potisnite čez dlan",
-      text: "Zapestnico rahlo raztegnete in potisnete čez dlan na zapestje – kot pri klasični elastični zapestnici.",
+      text: "Zapestnico rahlo raztegnite in potisnite čez dlan na zapestje – kot pri klasični elastični zapestnici.",
     },
     {
       title: "Namestite na delovno zapestje",

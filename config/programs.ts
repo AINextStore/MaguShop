@@ -11,17 +11,17 @@ export const programs: Program[] = [
     durationMinutes: 1,
     summary: "Zapestnica, trije vdihi in ena beseda za današnji dan.",
     relatedCategorySlug: "zapestnice",
-    relatedLabel: "Ustreza tudi zapestnica",
+    relatedLabel: "Ustrezna je tudi zapestnica",
     steps: [
       {
-        text: "Nadeni zapestnico, če jo imaš. (Brez nje deluje enako.)",
+        text: "Nadenite zapestnico, če jo imate. (Brez nje deluje enako.)",
       },
       {
         text: "Trije počasni vdihi: vdih 4 sekunde, izdih 6 sekund.",
         seconds: 30,
       },
       {
-        text: "V mislih si reci eno besedo ali stavek za današnji dan.",
+        text: "V mislih si recite eno besedo ali stavek za današnji dan.",
       },
     ],
   },
@@ -33,18 +33,18 @@ export const programs: Program[] = [
     relatedCategorySlug: "vrat-in-hrbet",
     steps: [
       {
-        text: "Dvigni roke in zavrti zapestja v obe smeri (30 sekund).",
+        text: "Dvignite roke in zavrtite zapestja v obe smeri (30 sekund).",
         seconds: 30,
       },
       {
-        text: "Desetkrat stisni in spusti pesti.",
+        text: "Desetkrat stisnite in spustite pesti.",
       },
       {
-        text: "20 sekund glej stran od zaslona, v daljavo.",
+        text: "20 sekund glejte stran od zaslona, v daljavo.",
         seconds: 20,
       },
       {
-        text: "Razmigaj ramena: dvigni, spusti, zavrti nazaj (5-krat).",
+        text: "Razmigajte ramena: dvignite, spustite, zavrtite nazaj (5-krat).",
       },
     ],
   },
@@ -52,17 +52,17 @@ export const programs: Program[] = [
     slug: "vecerno-umirjanje",
     title: "Večerno umirjanje",
     durationMinutes: 5,
-    summary: "Odloži telefon, tri dobre stvari in dve minuti dihanja.",
+    summary: "Odložite telefon, tri dobre stvari in dve minuti dihanja.",
     relatedCategorySlug: "zapestnice",
     steps: [
       {
-        text: "Odloži telefon in zapestnico (če jo nosiš) na isto mesto.",
+        text: "Odložite telefon in zapestnico (če jo nosite) na isto mesto.",
       },
       {
-        text: "Zapiši ali pomisli na tri stvari, ki so bile danes dobre.",
+        text: "Zapišite ali pomislite na tri stvari, ki so bile danes dobre.",
       },
       {
-        text: "Dve minuti dihaj: vdih 4 sekunde, izdih 6.",
+        text: "Dve minuti dihajte: vdih 4 sekunde, izdih 6.",
         seconds: 120,
       },
     ],
@@ -92,17 +92,17 @@ export const programs: Program[] = [
     relatedCategorySlug: "vrat-in-hrbet",
     steps: [
       {
-        text: "Počasi nagni glavo na levo, 15 sekund. Nato na desno.",
+        text: "Počasi nagnite glavo na levo, 15 sekund. Nato na desno.",
         seconds: 30,
       },
       {
-        text: "Počasi pokimaj naprej in nazaj, 5-krat.",
+        text: "Počasi pokimajte naprej in nazaj, 5-krat.",
       },
       {
-        text: "Zavrti rame nazaj, 5-krat.",
+        text: "Zavrtite rame nazaj, 5-krat.",
       },
       {
-        text: "Če te karkoli boli, prenehaj.",
+        text: "Če vas karkoli boli, prenehajte.",
       },
     ],
   },

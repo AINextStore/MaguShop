@@ -99,7 +99,7 @@ export const productDemos: ProductDemo[] = [
       {
         label: "01",
         title: "Potisnite čez dlan",
-        text: "Rahlo raztegnete in potisnete čez dlan na zapestje.",
+        text: "Rahlo raztegnite in potisnite čez dlan na zapestje.",
         visual: "open-clasp",
       },
       {

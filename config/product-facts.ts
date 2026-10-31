@@ -50,7 +50,7 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
     timeToRelief:
       "Lokalno olajšanje se pogosto začuti v 5–15 minutah uporabe; učinek je individualen.",
     sizeFit:
-      "Elastična, univerzalna velikost za večino glav; prileganje naj bo snug, a ne boleče.",
+      "Elastična, univerzalna velikost za večino glav; prileganje naj bo tesno, a ne boleče.",
     intendedUse:
       "Podpora pri glavobolu in migreni z lokalno termoterapijo, brez zdravil.",
     disclaimer:

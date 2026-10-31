@@ -238,7 +238,7 @@ export const guideArticles: GuideArticle[] = [
     description:
       "Kako varno lajšati bolečine v hrbtu doma s premikanjem, toploto in podporo – in kdaj je nujen zdravnik.",
     directAnswer:
-      "Blage, mehanske bolečine v hrbtu pogosto olajšajo kratko gibanje, pravilna drža in lokalna toplota. Počitek v postelji več dni redko pomaga. Rdeči zastavici (nenadna šibkost, težave z mehurjem, huda nočna bolečina) zahtevajo takojšnjo medicinsko pomoč.",
+      "Blage, mehanske bolečine v hrbtu pogosto olajšajo kratko gibanje, pravilna drža in lokalna toplota. Počitek v postelji več dni redko pomaga. Rdeči zastavici (nenadna šibkost, težave z mehurjem, huda nočna bolečina) zahtevata takojšnjo medicinsko pomoč.",
     datePublished: "2026-02-27",
     readingMinutes: 6,
     tags: ["bolečine v hrbtu", "hrbet", "toplotna terapija", "doma"],
@@ -340,7 +340,7 @@ export const guideArticles: GuideArticle[] = [
       },
     ],
     takeaways: [
-      "Spuščena ramena + dihanje = takojšen mikro-reset.",
+      "Spuščena ramena in dihanje = takojšnja kratka pavza.",
       "Toplota za kronično napetost.",
       "Sevajoča bolečina = preveriti pri strokovnjaku.",
     ],
@@ -351,7 +351,7 @@ export const guideArticles: GuideArticle[] = [
     description:
       "Razlaga hladne terapije (krioterapija lokalno): učinek na občutek bolečine, migrene in varna uporaba doma.",
     directAnswer:
-      "Hladna terapija lokalno ohladi tkivo, kar lahko zmanjša občutek bolečine in nelagodja – pogosto pri migreni, sveži napetosti ali po naporu. Doma jo izvajate z gel kapo ali hladilnimi blazinami v kratkih sejaha. Ni primerna kot edino zdravljenje hudih stanj.",
+      "Hladna terapija lokalno ohladi tkivo, kar lahko zmanjša občutek bolečine in nelagodja – pogosto pri migreni, sveži napetosti ali po naporu. Doma jo izvajate z gel kapo ali hladilnimi blazinami v kratkih sejah. Ni primerna kot edino zdravljenje hudih stanj.",
     datePublished: "2025-11-03",
     readingMinutes: 5,
     tags: ["hladna terapija", "krioterapija", "migrena", "bolečina"],

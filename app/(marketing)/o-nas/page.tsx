@@ -24,7 +24,7 @@ const values = [
   },
   {
     title: "Preverjena kakovost",
-    text: "Vsak izdelek najprej preizkusimo sami: udobje, enostavnost uporabe in ali ga bi priporočili bližnjemu.",
+    text: "Vsak izdelek najprej preizkusimo sami: udobje, enostavnost uporabe in ali bi ga priporočili bližnjemu.",
   },
   {
     title: "Osebna podpora",

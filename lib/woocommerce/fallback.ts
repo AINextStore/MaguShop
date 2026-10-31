@@ -7,7 +7,7 @@ export const fallbackProducts: Product[] = [
     slug: "gel-kapa-za-migreno",
     description: `
       <h2>Naravno olajšanje migrenskih simptomov</h2>
-      <p>Migrenska kapa omogoča hladno ali vročo terapijo. Gel kapo lahko zamrznete za hladno terapijo ali segrejete v mikrovalovni pečici za segreto terapijo.</p>
+      <p>Migrenska kapa omogoča hladno ali vročo terapijo. Gel kapo lahko zamrznete za hladno terapijo ali segrejete v mikrovalovni pečici za toplotno terapijo.</p>
       <h3>Kako uporabljati</h3>
       <ul>
         <li><strong>Hladna terapija</strong> – Zamrznete za 30 minut. Hladen občutek traja 20–30 minut.</li>
@@ -198,14 +198,14 @@ export const fallbackTestimonials = [
   {
     id: 1,
     name: "Matic K.",
-    text: "Moj prijatelj je zelo zadovoljen s terapevtsko zapestnico. Videti je izjemno elegantno in pravi, da deluje. Sem jo ravnokar naročil še zase.",
+    text: "Moj prijatelj je zelo zadovoljen s terapevtsko zapestnico. Videti je izjemno elegantno in pravi, da deluje. Ravnokar sem jo naročil še zase.",
     rating: 5,
     product: "Terapevtska zapestnica",
   },
   {
     id: 2,
     name: "Andrej K.",
-    text: "Želim si, da bi to najprej videl vašo magnetno rešitev za vrat. Dela čudeže za moje bolečine v vratu. Všeč mi je.",
+    text: "Želim si, da bi vašo magnetno rešitev za vrat videl že prej. Dela čudeže za moje bolečine v vratu. Všeč mi je.",
     rating: 5,
     product: "Magnetni pas za vrat",
   },
@@ -226,7 +226,7 @@ export const fallbackTestimonials = [
   {
     id: 5,
     name: "Boštjan L.",
-    text: "Delam za računalnikom 8 ur na dan. Zapestnica ne boli, ne moti tipkanja, zvečer je zapestje manj utrujeno. Diskretna in kvalitetna.",
+    text: "Delam za računalnikom 8 ur na dan. Zapestnica ne boli, ne moti tipkanja, zvečer je zapestje manj utrujeno. Diskretna in kakovostna.",
     rating: 5,
     product: "Terapevtska zapestnica",
   },
@@ -247,7 +247,7 @@ export const fallbackTestimonials = [
   {
     id: 8,
     name: "Ana Ž.",
-    text: "Podpora po telefonu mi je pomagala izbrati pravi izdelek. Vračilo nisem potrebovala – a vedeti, da obstaja, je pomirjujoče.",
+    text: "Podpora po telefonu mi je pomagala izbrati pravi izdelek. Vračila nisem potrebovala – a vedeti, da obstaja, je pomirjujoče.",
     rating: 5,
     product: "Magu Shop",
   },

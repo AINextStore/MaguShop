@@ -20,7 +20,7 @@ const FALLBACK_BRACELET = {
   eyebrow: "Za počutje",
   lead: "Nosite jo čez dan. Diskretna je pod rokavom in daje občutek opore med delom.",
   points: ["Celodnevno", "Nastavljiva", "Brez polnjenja"],
-  cta: "Oglej",
+  cta: "Oglejte si",
 };
 
 const FALLBACK_CAP = {
@@ -31,9 +31,9 @@ const FALLBACK_CAP = {
   image:
     "/signature/gel-kapa.jpg",
   eyebrow: "Za migreno",
-  lead: "Nadenete jo ob znakih. Hlad na čelu in sencih, brez tablet in brez priprave.",
+  lead: "Nadenite jo ob znakih. Hlad na čelu in sencih, brez tablet in brez priprave.",
   points: ["Hladna", "Za glavo", "Tudi toplota"],
-  cta: "Oglej",
+  cta: "Oglejte si",
 };
 
 interface HeroProps {

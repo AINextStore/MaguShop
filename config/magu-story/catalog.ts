@@ -47,7 +47,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
     {
       icon: "star",
       title: "Elegantna za vsak dan",
-      text: "Minimalistična zasnova, ki se ujame z vsakodnevnim videzom – v pisarni, doma ali na poti.",
+      text: "Minimalistična zasnova, ki se ujema z vsakodnevnim videzom – v pisarni, doma ali na poti.",
     },
   ],
   materials: [
@@ -81,7 +81,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
     {
       period: "Prvi teden",
       title: "Rutina",
-      text: "Lahko začnete opažati občutek večje sproščenosti v zapestju, zlasti če veliko tipkate ali dvigate.",
+      text: "Lahko začnete opažati občutek večje sproščenosti v zapestju, zlasti če veliko tipkate ali dvigujete težke predmete.",
     },
     {
       period: "2–4 tedne",
@@ -191,7 +191,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
 const copperBraceletStory: MaguProductStoryContent = defineStory({
   displayName: "Bakrena magnetna zapestnica MAGU",
   subtitle:
-    "Klasična kombinacija bakra in magnetov v eleganten zapestnici, ki jo lahko nosite vsak dan.",
+    "Klasična kombinacija bakra in magnetov v elegantni zapestnici, ki jo lahko nosite vsak dan.",
   socialProofLabel: "2000+ zadovoljnih strank",
   highlights: [
     "Bakrena zlitina s toplim sijajem",
@@ -203,7 +203,7 @@ const copperBraceletStory: MaguProductStoryContent = defineStory({
     {
       icon: "heart",
       title: "Tradicionalna kombinacija",
-      text: "Baker je materija, ki se tradicionalno uporablja v zapestnicah že desetletja – tokrat v sodobni, diskretni izvedbi.",
+      text: "Baker je material, ki se tradicionalno uporablja v zapestnicah že desetletja – tokrat v sodobni, diskretni izvedbi.",
     },
     {
       icon: "bolt",
@@ -527,7 +527,7 @@ const eyeMaskStory: MaguProductStoryContent = defineStory({
     {
       icon: "bolt",
       title: "Hladno ali toplo",
-      text: "Gel vložek je primeren tako za zamrzovanje kot za rahlo segrevanje – izberete glede na trenutek.",
+      text: "Gel vložek je primeren tako za zamrzovanje kot za rahlo segrevanje – izberite glede na trenutek.",
     },
     {
       icon: "check",
@@ -542,7 +542,7 @@ const eyeMaskStory: MaguProductStoryContent = defineStory({
   ],
   materials: [
     {
-      name: "Mehak tekstilni prevleka",
+      name: "Mehka tekstilna prevleka",
       specs: "Mehka, dihajoča tkanina, prijazna do občutljive kože okoli oči.",
     },
     {
@@ -583,7 +583,7 @@ const eyeMaskStory: MaguProductStoryContent = defineStory({
   howTo: [
     {
       title: "Ohladite ali segrejte vložek",
-      text: "Gel vložek za 15–20 minut damite v zamrzovalnik, ali ga kratko segrejte, če želite toplino.",
+      text: "Gel vložek za 15–20 minut dajte v zamrzovalnik ali ga kratko segrejte, če želite toplino.",
     },
     {
       title: "Vstavite vložek",
@@ -705,7 +705,7 @@ const icePackStory: MaguProductStoryContent = defineStory({
     },
     {
       name: "Zunanja prevleka",
-      specs: "Odporna, obrisljiva prevleka, ki ščiti pred neposrednim stikom z zelo mrzlim jedrom.",
+      specs: "Odporna prevleka, ki jo lahko obrišete in ščiti pred neposrednim stikom z zelo mrzlim jedrom.",
     },
     {
       name: "Prilagodljiv obliki telesa",
@@ -1140,7 +1140,7 @@ const neckBackMassagerStory: MaguProductStoryContent = defineStory({
     },
     {
       icon: "check",
-      title: "Prilagodljiv trakovi",
+      title: "Prilagodljivi trakovi",
       text: "Nastavljivi trakovi omogočajo uporabo na vratu, ramenih, hrbtu ali stegnih.",
     },
     {
@@ -1157,7 +1157,7 @@ const neckBackMassagerStory: MaguProductStoryContent = defineStory({
   materials: [
     {
       name: "Masažne glave",
-      specs: "Rotacijske gnetoče glave iz odpornega materiala z mehkim prevlekom.",
+      specs: "Rotacijske gnetoče glave iz odpornega materiala z mehko prevleko.",
     },
     {
       name: "Grelni element",
@@ -1528,7 +1528,7 @@ const postureBeltStory: MaguProductStoryContent = defineStory({
     maguLabel: "MAGU pas za držo",
     ordinaryLabel: "Navaden pas za držo",
     rows: [
-      { label: "Vibracijski opomnik v realnem času", magu: true, ordinary: false },
+      { label: "Vibracijski opomnik sprotno med nošenjem", magu: true, ordinary: false },
       { label: "Nastavljiva občutljivost", magu: true, ordinary: false },
       { label: "Diskreten pod oblačili", magu: true, ordinary: "Odvisno" },
       { label: "Polnljiva baterija (USB)", magu: true, ordinary: false },
@@ -1589,7 +1589,7 @@ const postureBeltStory: MaguProductStoryContent = defineStory({
 const sciaticaBeltStory: MaguProductStoryContent = defineStory({
   displayName: "Pas za išias MAGU",
   subtitle:
-    "Kompresijski pas za spodnji del hrbta in bok, namenjen dodatni oporni pri občutku napetosti vzdolž išiasa.",
+    "Kompresijski pas za spodnji del hrbta in bok, namenjen dodatni opori pri občutku napetosti vzdolž išiasa.",
   socialProofLabel: "2000+ zadovoljnih strank",
   highlights: [
     "Kompresijski pas z žepom za gel",
@@ -1795,7 +1795,7 @@ const wristBraceStory: MaguProductStoryContent = defineStory({
     {
       period: "Prva uporaba",
       title: "Prilagoditev",
-      text: "Namestite opornico in prilagodite trakove, da je tesna, a ne otekli prstov.",
+      text: "Namestite opornico in prilagodite trakove, da je tesna, a prsti ne otekajo.",
     },
     {
       period: "Prvi teden",
@@ -1922,7 +1922,7 @@ const ankleGelBraceStory: MaguProductStoryContent = defineStory({
     },
     {
       icon: "star",
-      title: "Neserijska podloga",
+      title: "Nedrseča podloga",
       text: "Nedrseč silikonski trak na vrhu preprečuje zdrs opornice med gibanjem.",
     },
     {
@@ -2225,7 +2225,7 @@ const footMassagerStory: MaguProductStoryContent = defineStory({
     {
       icon: "bolt",
       title: "Akupresurne točke",
-      text: "Teksturirana površina naj bi pripomogla k lokalnemu pritisku na reflekscne točke stopala.",
+      text: "Teksturirana površina naj bi pripomogla k lokalnemu pritisku na refleksne točke stopala.",
     },
     {
       icon: "check",
@@ -2240,7 +2240,7 @@ const footMassagerStory: MaguProductStoryContent = defineStory({
     {
       icon: "star",
       title: "Ugodna cena",
-      text: "Dostopen pripomoček za redno samo-nego stopal brez stroškov obiskov.",
+      text: "Dostopen pripomoček za redno lastno nego stopal brez stroškov obiskov.",
     },
   ],
   materials: [
@@ -2275,7 +2275,7 @@ const footMassagerStory: MaguProductStoryContent = defineStory({
     },
     {
       period: "1–2 meseca",
-      title: "Del samo-nege",
+      title: "Del lastne nege",
       text: "Masažer postane preprost, ponovljiv del vsakodnevne rutine sproščanja stopal.",
     },
   ],
@@ -2780,14 +2780,14 @@ const triggerPointToolStory: MaguProductStoryContent = defineStory({
     {
       name: "Žiga M.",
       rating: 5,
-      text: "Kot rekreativni kolesar imam pogosto napete rame. Orodje mi omogoča kratko samo-masažo tudi brez partnerja.",
+      text: "Kot rekreativni kolesar imam pogosto napete rame. Orodje mi omogoča kratko samomasažo tudi brez partnerja.",
     },
   ],
   value: {
     componentsLabel: "Če bi kupili podobne komponente posebej",
     componentsPrice: 38.9,
     maguLabel: "Cena orodja za sprožilne točke MAGU",
-    note: "Vključuje trpežno orodje za samo-masažo in garancijo vračila.",
+    note: "Vključuje trpežno orodje za samomasažo in garancijo vračila.",
   },
   faq: [
     {
@@ -2817,7 +2817,7 @@ const triggerPointToolStory: MaguProductStoryContent = defineStory({
 });
 
 const fidgetRingsStory: MaguProductStoryContent = defineStory({
-  displayName: "Set fidget prstanov MAGU",
+  displayName: "Set vrtljivih prstanov MAGU",
   subtitle:
     "Komplet vrtljivih prstanov za mirnejše roke in bolj osredotočen um v trenutkih nemira ali stresa.",
   socialProofLabel: "2000+ zadovoljnih strank",
@@ -2909,7 +2909,7 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     },
   ],
   comparison: {
-    maguLabel: "MAGU set fidget prstanov",
+    maguLabel: "MAGU set vrtljivih prstanov",
     ordinaryLabel: "Navaden nakit",
     rows: [
       { label: "Vrtljiv mehanizem za sprostitev", magu: true, ordinary: false },
@@ -2924,15 +2924,15 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     {
       name: "Eva P.",
       rating: 5,
-      text: "Study na faksu mi je bil poln stresa – prstan vrtim med predavanji namesto grizenja nohtov. Res pomaga pri osredotočenosti.",
+      text: "Študij na faksu mi je bil poln stresa – prstan vrtim med predavanji namesto grizenja nohtov. Res pomaga pri osredotočenosti.",
     },
     {
       name: "Matej D.",
       rating: 5,
-      text: "Na sestankih ga vrtim pod mizo namesto tapkanja s svinčnikom. Nihče ne opazi, da gre za »fidget« pripomoček.",
+      text: "Na sestankih ga vrtim pod mizo namesto tapkanja s svinčnikom. Nihče ne opazi, da gre za pripomoček za nemirne prste.",
     },
     {
-      name: "Space R.",
+      name: "Sara R.",
       rating: 4,
       text: "V setu je bilo dovolj velikosti, da sem našla popolno prileganje. Kakovost jekla je boljša, kot sem pričakovala za ceno.",
     },
@@ -2940,7 +2940,7 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
   value: {
     componentsLabel: "Če bi kupili podobne komponente posebej",
     componentsPrice: 35.9,
-    maguLabel: "Cena seta fidget prstanov MAGU",
+    maguLabel: "Cena seta vrtljivih prstanov MAGU",
     note: "Vključuje komplet prstanov različnih velikosti iz nerjavnega jekla in garancijo vračila.",
   },
   faq: [
@@ -2962,12 +2962,12 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     {
       question: "Ali je primerno za otroke?",
       answer:
-        "Namenjeno je predvsem najstnikom in odraslim. Pri manjših otrocih upoštevajte tveganje povezano z majhnimi predmeti.",
+        "Namenjeno je predvsem najstnikom in odraslim. Pri manjših otrocih upoštevajte tveganje, povezano z majhnimi predmeti.",
     },
-    notMedicineFaq("set fidget prstanov"),
+    notMedicineFaq("set vrtljivih prstanov"),
     ...sharedShippingFaq,
   ],
-  guarantee: guaranteeFor("set fidget prstanov"),
+  guarantee: guaranteeFor("set vrtljivih prstanov"),
 });
 
 /** Map of product slugs → MAGU story content. Includes known WC/canonical slug aliases. */

@@ -10,7 +10,7 @@ const chapters = [
   {
     step: "02",
     title: "Preizkusili smo vse",
-    text: "Naročili, testirali in zavrgli na desetine izdelkov. Obdržali smo le tiste, ki so prestali test vsakdana: dovolj enostavni za vsakodnevno uporabo in dovolj učinkoviti, da jih pogrešaš, ko jih ni.",
+    text: "Naročili, testirali in zavrgli na desetine izdelkov. Obdržali smo le tiste, ki so prestali test vsakdana: dovolj enostavni za vsakodnevno uporabo in dovolj učinkoviti, da jih pogrešate, ko jih ni.",
   },
   {
     step: "03",

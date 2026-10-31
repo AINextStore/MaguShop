@@ -20,7 +20,7 @@ export const bodyParts: BodyPart[] = [
   },
   {
     id: "shoulders",
-    label: "Rama",
+    label: "Rame",
     description: "Sprostitev ramen in zgornjega dela hrbta",
     href: "/product-category/vrat-in-ramena/",
   },
