@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { COD_SURCHARGE, PAYMENT_METHODS } from "@/config/shipping";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import type { PaymentMethodOption } from "@/lib/woocommerce/types";
@@ -161,25 +162,9 @@ export function stripePublishableKeyFromGateways(
 }
 
 export async function getStripePublishableKey(
-  paymentMethodIds: string[] = [],
+  _paymentMethodIds: string[] = [],
 ): Promise<string | null> {
-  if (!isWooCommerceConfigured()) return null;
-  try {
-    const gateways = await getPaymentGatewaysCached();
-    return stripePublishableKeyFromGateways(gateways, paymentMethodIds);
-  } catch {
-    return null;
-  }
-}
-
-function stripeGateway(gateways: WCPaymentGateway[]): WCPaymentGateway | undefined {
-  return gateways.find(
-    (gateway) =>
-      gateway.enabled &&
-      (gateway.id === "stripe" ||
-        gateway.id.includes("stripe") ||
-        gateway.id === "woocommerce_payments"),
-  );
+  return (await stripeKeys()).publishable;
 }
 
 function usableSecret(value: string): string | null {
@@ -188,23 +173,82 @@ function usableSecret(value: string): string | null {
   return null;
 }
 
+type StripeKeyPair = {
+  publishable: string | null;
+  secret: string | null;
+};
+
+const STRIPE_GATEWAY_TIMEOUT_MS = 25_000;
+
+async function fetchStripeGateway(): Promise<WCPaymentGateway | null> {
+  const baseUrl = process.env.WC_STORE_URL?.replace(/\/$/, "");
+  const key = process.env.WC_CONSUMER_KEY;
+  const secret = process.env.WC_CONSUMER_SECRET;
+  if (!baseUrl || !key || !secret) return null;
+
+  const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), STRIPE_GATEWAY_TIMEOUT_MS);
+  try {
+    const res = await fetch(`${baseUrl}/wp-json/wc/v3/payment_gateways/stripe`, {
+      headers: { Authorization: `Basic ${auth}` },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      throw new Error(`WooCommerce API error: ${res.status} stripe`);
+    }
+    return (await res.json()) as WCPaymentGateway;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function keysFromGateway(gateway: WCPaymentGateway | null): StripeKeyPair {
+  if (!gateway?.enabled) return { publishable: null, secret: null };
+  const testMode = settingValue(gateway.settings, "testmode") === "yes";
+  const publishable = (
+    testMode
+      ? settingValue(gateway.settings, "test_publishable_key") ||
+        settingValue(gateway.settings, "publishable_key")
+      : settingValue(gateway.settings, "publishable_key") ||
+        settingValue(gateway.settings, "test_publishable_key")
+  ).trim();
+  const secret = (
+    testMode
+      ? settingValue(gateway.settings, "test_secret_key") ||
+        settingValue(gateway.settings, "secret_key")
+      : settingValue(gateway.settings, "secret_key") ||
+        settingValue(gateway.settings, "test_secret_key")
+  ).trim();
+  return {
+    publishable: publishable.startsWith("pk_") ? publishable : null,
+    secret: usableSecret(secret),
+  };
+}
+
+/** One small WooCommerce call, reused for 10 minutes. Not the full gateway list. */
+const getCachedStripeKeys = unstable_cache(
+  async () => keysFromGateway(await fetchStripeGateway()),
+  ["wc-stripe-keys"],
+  { revalidate: 600 },
+);
+
+async function stripeKeys(): Promise<StripeKeyPair> {
+  if (!isWooCommerceConfigured()) return { publishable: null, secret: null };
+  try {
+    return await getCachedStripeKeys();
+  } catch {
+    return { publishable: null, secret: null };
+  }
+}
+
 /** Secret key from env, otherwise the key saved on the WooCommerce Stripe gateway. */
 export async function getStripeSecretKey(): Promise<string | null> {
   const fromEnv = usableSecret(process.env.STRIPE_SECRET_KEY ?? "");
   if (fromEnv) return fromEnv;
-  if (!isWooCommerceConfigured()) return null;
-
-  try {
-    const gateways = await getPaymentGatewaysCached();
-    const gateway = stripeGateway(gateways);
-    if (!gateway) return null;
-    const testMode = settingValue(gateway.settings, "testmode") === "yes";
-    const testKey = settingValue(gateway.settings, "test_secret_key");
-    const liveKey = settingValue(gateway.settings, "secret_key");
-    return usableSecret(testMode ? testKey || liveKey : liveKey || testKey);
-  } catch {
-    return null;
-  }
+  return (await stripeKeys()).secret;
 }
 
 /**

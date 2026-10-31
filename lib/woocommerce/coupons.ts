@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { recalculateCart } from "@/lib/commerce/local-cart";
 import type { Cart, CartCoupon, CartItem } from "@/lib/woocommerce/types";
 
@@ -35,31 +36,26 @@ function eligibleLines(items: CartItem[], coupon: CartCoupon) {
   });
 }
 
-const COUPON_TIMEOUT_MS = 12_000;
-const COUPON_ATTEMPTS = 2;
+const COUPON_TIMEOUT_MS = 25_000;
+const COUPON_CACHE_SECONDS = 180;
 
 async function fetchCoupons(url: string, auth: string): Promise<WcCoupon[]> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), COUPON_TIMEOUT_MS);
   let lastStatus = 0;
 
-  for (let attempt = 1; attempt <= COUPON_ATTEMPTS; attempt++) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), COUPON_TIMEOUT_MS);
-    try {
-      const res = await fetch(url, {
-        headers: { Authorization: `Basic ${auth}` },
-        cache: "no-store",
-        signal: controller.signal,
-      });
-      if (res.ok) return (await res.json()) as WcCoupon[];
-      lastStatus = res.status;
-      if (![429, 502, 503, 504].includes(res.status) || attempt === COUPON_ATTEMPTS) {
-        break;
-      }
-    } catch {
-      if (attempt === COUPON_ATTEMPTS) break;
-    } finally {
-      clearTimeout(timeout);
-    }
+  try {
+    const res = await fetch(url, {
+      headers: { Authorization: `Basic ${auth}` },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (res.ok) return (await res.json()) as WcCoupon[];
+    lastStatus = res.status;
+  } catch {
+    lastStatus = 0;
+  } finally {
+    clearTimeout(timeout);
   }
 
   if (lastStatus === 401 || lastStatus === 403) {
@@ -68,7 +64,7 @@ async function fetchCoupons(url: string, auth: string): Promise<WcCoupon[]> {
   throw new CouponError("Kupona trenutno ni mogoče preveriti. Poskusite znova.");
 }
 
-async function findCoupon(code: string): Promise<WcCoupon | null> {
+async function findCouponUncached(code: string): Promise<WcCoupon | null> {
   const baseUrl = process.env.WC_STORE_URL?.replace(/\/$/, "");
   const key = process.env.WC_CONSUMER_KEY;
   const secret = process.env.WC_CONSUMER_SECRET;
@@ -82,22 +78,39 @@ async function findCoupon(code: string): Promise<WcCoupon | null> {
   const match = (rows: WcCoupon[]) =>
     rows.find((row) => row.code?.trim().toLowerCase() === wanted) ?? null;
 
-  try {
-    const byCode = await fetchCoupons(
-      `${baseUrl}/wp-json/wc/v3/coupons?code=${encoded}&per_page=5`,
-      auth,
-    );
-    const exact = match(byCode);
-    if (exact || byCode.length === 0) return exact;
-  } catch {
-    // The code filter can fail on a cold WordPress. Search is the fallback.
-  }
+  const byCode = await fetchCoupons(
+    `${baseUrl}/wp-json/wc/v3/coupons?code=${encoded}&per_page=1`,
+    auth,
+  );
+  const exact = match(byCode);
+  if (exact || byCode.length === 0) return exact;
 
   const bySearch = await fetchCoupons(
     `${baseUrl}/wp-json/wc/v3/coupons?search=${encoded}&per_page=10`,
     auth,
   );
   return match(bySearch);
+}
+
+const loadCachedCoupon = unstable_cache(
+  async (code: string) => findCouponUncached(code),
+  ["wc-coupon-by-code"],
+  { revalidate: COUPON_CACHE_SECONDS },
+);
+
+async function findCoupon(code: string): Promise<WcCoupon | null> {
+  try {
+    return await loadCachedCoupon(code.trim().toLowerCase());
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (
+      message.startsWith("Trgovina zavrača") ||
+      message.startsWith("Kupona trenutno")
+    ) {
+      throw new CouponError(message);
+    }
+    throw new CouponError("Kupona trenutno ni mogoče preveriti. Poskusite znova.");
+  }
 }
 
 function toCartCoupon(row: WcCoupon): CartCoupon {

@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
   getFallbackPaymentMethods,
-  getPaymentGatewaysCached,
-  getPaymentMethodOptions,
-  stripePublishableKeyFromGateways,
+  getStripePublishableKey,
 } from "@/lib/woocommerce/payment-gateways";
 
 export const dynamic = "force-dynamic";
 
-/** Enabled WooCommerce gateways only — does not rebuild the Store API cart. */
+/**
+ * Local payment methods plus the Stripe publishable key.
+ * Does not download every WooCommerce gateway and does not rebuild the cart.
+ */
 export async function GET() {
   try {
     if (!isWooCommerceConfigured()) {
@@ -18,13 +19,10 @@ export async function GET() {
       });
     }
 
-    const [paymentMethods, gateways] = await Promise.all([
-      getPaymentMethodOptions([]),
-      getPaymentGatewaysCached(),
-    ]);
+    const stripePublishableKey = await getStripePublishableKey();
     return NextResponse.json({
-      paymentMethods,
-      stripePublishableKey: stripePublishableKeyFromGateways(gateways),
+      paymentMethods: getFallbackPaymentMethods(),
+      stripePublishableKey,
     });
   } catch (error) {
     const message =
