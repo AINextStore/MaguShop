@@ -2,7 +2,7 @@
 <urlset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd http://www.google.com/schemas/sitemap-image/1.1 http://www.google.com/schemas/sitemap-image/1.1/sitemap-image.xsd" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
 		<loc>https://magushop.si/trgovina/</loc>
-		<lastmod>2026-03-15T00:45:29+00:00</lastmod>
+		<lastmod>2026-08-01T19:30:34+00:00</lastmod>
 	</url>
 	<url>
 		<loc>https://magushop.si/product/vrhunski-copic-za-obrvi/</loc>
@@ -195,13 +195,6 @@
 		<lastmod>2024-05-24T10:26:52+00:00</lastmod>
 		<image:image>
 			<image:loc>https://magushop.si/wp-content/uploads/2022/06/Silikonska-stampiljka-za-nohte.webp</image:loc>
-		</image:image>
-	</url>
-	<url>
-		<loc>https://magushop.si/product/terapevtska-zapestnica-z-energijo/</loc>
-		<lastmod>2024-05-24T10:27:08+00:00</lastmod>
-		<image:image>
-			<image:loc>https://magushop.si/wp-content/uploads/2022/05/Terapevska-zapestnica-z-energijo-1.webp</image:loc>
 		</image:image>
 	</url>
 	<url>
@@ -676,6 +669,13 @@
 		</image:image>
 		<image:image>
 			<image:loc>https://magushop.si/wp-content/uploads/2021/12/Cistilna-Maska-Za-Obraz-Za-Vse-Tipe-Koze-1.webp</image:loc>
+		</image:image>
+	</url>
+	<url>
+		<loc>https://magushop.si/product/terapevtska-zapestnica-z-energijo/</loc>
+		<lastmod>2026-08-01T19:30:34+00:00</lastmod>
+		<image:image>
+			<image:loc>https://magushop.si/wp-content/uploads/2022/05/Terapevska-zapestnica-z-energijo-1.webp</image:loc>
 		</image:image>
 	</url>
 </urlset>

@@ -1,6 +1,6 @@
 import { generatedRedirects } from "./redirects.generated";
 
-/** Redirecti, ki niso v live sitemapu (npr. napačen slug iz razvoja) */
+/** Kratki naslovi, ki niso na live sitemapu (oglasi, tipkarske napake). */
 const manualRedirects = [
   {
     source: "/product/gel-kapa-za-migrene",
@@ -22,11 +22,51 @@ const manualRedirects = [
     destination: "/landing/hematit-zapestnica/",
     permanent: true,
   },
+  {
+    source: "/terapevtska-zapestnica",
+    destination: "/landing/terapevtska-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/terapevtska-zapestnica/",
+    destination: "/landing/terapevtska-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/bakrena-zapestnica",
+    destination: "/landing/bakrena-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/bakrena-zapestnica/",
+    destination: "/landing/bakrena-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/ametist-zapestnica",
+    destination: "/landing/ametist-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/ametist-zapestnica/",
+    destination: "/landing/ametist-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/labradorit-zapestnica",
+    destination: "/landing/labradorit-zapestnica/",
+    permanent: true,
+  },
+  {
+    source: "/labradorit-zapestnica/",
+    destination: "/landing/labradorit-zapestnica/",
+    permanent: true,
+  },
 ] as const;
 
 /**
- * SEO redirect matrika iz live magushop.si sitemapov.
- * Vsi URL-ji, ki niso na novi strani → domov (/).
+ * SEO redirecti za dan, ko magushop.si preklopi na to stran.
+ * Točni pari so iz live sitemapov; vzorci pokrijejo paginacijo, iskanje in naročila.
  */
 export const seoRedirects: Array<{
   source: string;

@@ -1,8 +1,6 @@
 {
-  "totalLiveUrls": 190,
-  "keptCount": 17,
-  "redirectCount": 178,
-  "kept": [
+  "generatedAt": "2026-10-31T13:58:42.287Z",
+  "keptPages": [
     "/",
     "/checkout/",
     "/kontakt/",
@@ -10,18 +8,39 @@
     "/o-nas/",
     "/piskotki/",
     "/pravilnik-o-zasebnosti/",
-    "/product-category/bolecine-hrbta/",
-    "/product-category/bolecine-ramen/",
-    "/product-category/bolecine-sklepov/",
-    "/product-category/bolecine-vratu/",
-    "/product-category/lajsanje-bolecin/",
-    "/product/gel-kapa-za-migreno/",
-    "/product/terapevtska-zapestnica-z-energijo/",
     "/reklamacije-in-vracila/",
     "/splosni-pogoji-poslovanja/",
     "/trgovina/"
   ],
-  "aliases": {
-    "/product/super-gel-kapa-za-migreno/": "/product/gel-kapa-za-migreno/"
+  "keptProducts": [
+    "/product/gel-kapa-za-migreno/",
+    "/product/magnetni-pas-za-vrat/",
+    "/product/super-gel-kapa-za-migreno/",
+    "/product/terapevtska-zapestnica-z-energijo/"
+  ],
+  "keptCategories": [
+    "/product-category/glava/",
+    "/product-category/hrbet/",
+    "/product-category/noge-in-stopala/",
+    "/product-category/splosno-pripomocki/",
+    "/product-category/sprostitev-in-napetost/",
+    "/product-category/vrat-in-ramena/"
+  ],
+  "redirectCount": 238,
+  "patternCount": 16,
+  "legacyIdCount": 167,
+  "byReason": {
+    "stara stran": 23,
+    "blog": 1,
+    "stara objava": 48,
+    "landing": 9,
+    "kanonični izdelek": 1,
+    "stari izdelek": 82,
+    "stara kategorija": 22,
+    "oznaka izdelka": 12,
+    "kategorija bloga": 14,
+    "oznaka bloga": 9,
+    "avtor": 1,
+    "stari naslov": 16
   }
 }

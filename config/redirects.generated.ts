@@ -3,162 +3,322 @@
 export const generatedRedirects = [
   {
     "source": "/10-picnic-basket-bags-on-sale-to-carry-around-all-summer/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/10-picnic-basket-bags-on-sale-to-carry-around-all-summer",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/about-v2/",
-    "destination": "/",
+    "destination": "/o-nas/",
     "permanent": true
   },
   {
     "source": "/about-v2",
-    "destination": "/",
+    "destination": "/o-nas/",
     "permanent": true
   },
   {
     "source": "/about-v3/",
-    "destination": "/",
+    "destination": "/o-nas/",
     "permanent": true
   },
   {
     "source": "/about-v3",
-    "destination": "/",
+    "destination": "/o-nas/",
     "permanent": true
   },
   {
     "source": "/as-people-move-out-of-big-cities-fashion-retail-follows/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/as-people-move-out-of-big-cities-fashion-retail-follows",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/author/admin/",
+    "destination": "/o-nas/",
+    "permanent": true
+  },
+  {
+    "source": "/author/admin",
+    "destination": "/o-nas/",
     "permanent": true
   },
   {
     "source": "/behind-the-design-2/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/behind-the-design-2",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/behind-the-design/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/behind-the-design",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/black-live-matter/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/black-live-matter",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/blog/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/blog",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/cart/",
-    "destination": "/",
+    "destination": "/kosarica/",
     "permanent": true
   },
   {
     "source": "/cart",
-    "destination": "/",
+    "destination": "/kosarica/",
     "permanent": true
   },
   {
     "source": "/cast-iron-breakfast-hash/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/cast-iron-breakfast-hash",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/cast-iron-skillet-fideua/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/cast-iron-skillet-fideua",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/activewear/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/activewear",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/barber/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/barber",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/beauty/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/beauty",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/bra/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/bra",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/fashion/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/fashion",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/hat/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/hat",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/paint/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/paint",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/pan/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/pan",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/shopping/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/shopping",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/skateboard/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/skateboard",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/sweaters/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/sweaters",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/trends/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/trends",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/uncategorized/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/uncategorized",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/watch/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/category/watch",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/checkout-3/",
-    "destination": "/",
+    "destination": "/checkout/",
     "permanent": true
   },
   {
     "source": "/checkout-3",
-    "destination": "/",
+    "destination": "/checkout/",
     "permanent": true
   },
   {
     "source": "/chris-hemsworth-to-star/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/chris-hemsworth-to-star",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/comments/feed/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/comments/feed",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/contact-v2/",
-    "destination": "/",
+    "destination": "/kontakt/",
     "permanent": true
   },
   {
     "source": "/contact-v2",
-    "destination": "/",
+    "destination": "/kontakt/",
     "permanent": true
   },
   {
     "source": "/country-style-in-a-city-pad/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/country-style-in-a-city-pad",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/crafted-with-excellent/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/crafted-with-excellent",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
@@ -192,23 +352,33 @@ export const generatedRedirects = [
     "permanent": true
   },
   {
+    "source": "/feed/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/feed",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
     "source": "/find-a-store/",
-    "destination": "/",
+    "destination": "/kontakt/",
     "permanent": true
   },
   {
     "source": "/find-a-store",
-    "destination": "/",
+    "destination": "/kontakt/",
     "permanent": true
   },
   {
     "source": "/fit-issues-and-solutions/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/fit-issues-and-solutions",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
@@ -223,92 +393,122 @@ export const generatedRedirects = [
   },
   {
     "source": "/fully-embrace-the-return-of-90s-fashion/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/fully-embrace-the-return-of-90s-fashion",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/gel-kapa-za-migreno/",
+    "destination": "/product/gel-kapa-za-migreno/",
+    "permanent": true
+  },
+  {
+    "source": "/gel-kapa-za-migreno",
+    "destination": "/product/gel-kapa-za-migreno/",
     "permanent": true
   },
   {
     "source": "/hats-to-suit-your-mood/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/hats-to-suit-your-mood",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/hello-world/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/hello-world",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/how-to-pack-bras-for-vacation/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/how-to-pack-bras-for-vacation",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/how-to-season-cast-iron-cookware/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/how-to-season-cast-iron-cookware",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/how-to-style-orange/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/how-to-style-orange",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/led-glasbena-lucka/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/led-glasbena-lucka",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/led-glasbena-svetilka/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/led-glasbena-svetilka",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/makeup-artist-revealed-how-to-get-best-brows-for-life-2/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/makeup-artist-revealed-how-to-get-best-brows-for-life-2",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/makeup-artist-revealed-how-to-get-best-brows-for-life/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/makeup-artist-revealed-how-to-get-best-brows-for-life",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/meet-the-model-tropics/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/meet-the-model-tropics",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
@@ -343,952 +543,1182 @@ export const generatedRedirects = [
   },
   {
     "source": "/new-collection-concealar-good-for-every-skin-type/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/new-collection-concealar-good-for-every-skin-type",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/paket-cista-koza/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/paket-cista-koza",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/pop-punk-is-back-in-fashion/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/pop-punk-is-back-in-fashion",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/popusti/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/popusti",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/prejsnja-o-nas/",
-    "destination": "/",
+    "destination": "/o-nas/",
     "permanent": true
   },
   {
     "source": "/prejsnja-o-nas",
-    "destination": "/",
+    "destination": "/o-nas/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-hrbta/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-hrbta",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-ramen/",
+    "destination": "/product/magnetni-pas-za-vrat/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-ramen",
+    "destination": "/product/magnetni-pas-za-vrat/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-sklepov/",
+    "destination": "/zapestnice/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-sklepov",
+    "destination": "/zapestnice/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-vratu/",
+    "destination": "/product/magnetni-pas-za-vrat/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/bolecine-vratu",
+    "destination": "/product/magnetni-pas-za-vrat/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/fidget-igrace/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/fidget-igrace",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/priloznostno/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/priloznostno",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/valentinovo/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/valentinovo",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/zanj-in-zanjo/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila-in-personalizacija/zanj-in-zanjo",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/darila",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/dekoracija/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/dekoracija",
-    "destination": "/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/glava-in-migrena/",
+    "destination": "/product/gel-kapa-za-migreno/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/glava-in-migrena",
+    "destination": "/product/gel-kapa-za-migreno/",
     "permanent": true
   },
   {
     "source": "/product-category/igre/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/igre",
-    "destination": "/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/lajsanje-bolecin/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/lajsanje-bolecin",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/masaza-in-sprostitev/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/masaza-in-sprostitev",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/osebna-nega/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/osebna-nega",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/popusti/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/popusti",
-    "destination": "/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/prstani/",
+    "destination": "/zapestnice/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/prstani",
+    "destination": "/zapestnice/",
     "permanent": true
   },
   {
     "source": "/product-category/tehnika/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/tehnika",
-    "destination": "/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/vrat-in-hrbet/",
+    "destination": "/product/magnetni-pas-za-vrat/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/vrat-in-hrbet",
+    "destination": "/product/magnetni-pas-za-vrat/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/dekoracija-vse-za-dom/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/dekoracija-vse-za-dom",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/kopalnica/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/kopalnica",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/loncki-za-rastline/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/loncki-za-rastline",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/namizni-organizatorji/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/namizni-organizatorji",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/paketi/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/paketi",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/posodice-in-skatlice/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/posodice-in-skatlice",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/stojala-za-vina/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/stojala-za-vina",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/svetila/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/svetila",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/vaza/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/vse-za-dom/vaza",
-    "destination": "/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/zapestnice/",
+    "destination": "/zapestnice/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/zapestnice",
+    "destination": "/zapestnice/",
     "permanent": true
   },
   {
     "source": "/product-category/znizano/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product-category/znizano",
-    "destination": "/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepageloncek/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepageloncek",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepageorginizatorji/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepageorginizatorji",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepagesvetila/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepagesvetila",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepagevalentinovo/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepagevalentinovo",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepagevaza/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/homepagevaza",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/kopalnica/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/kopalnica",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/loncek/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/loncek",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/organizator/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/organizator",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/paket/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/paket",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/paketvalentinovo/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/paketvalentinovo",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/valentinovo/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/valentinovo",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/vaza/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-tag/vaza",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/air-cushion-cc-krema/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/air-cushion-cc-krema",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/cistilna-maska-za-obraz-za-vse-tipe-koze/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/cistilna-maska-za-obraz-za-vse-tipe-koze",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/darilna-skatla-heartbox/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/darilna-skatla-heartbox",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/dekor-happy-valentine/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/dekor-happy-valentine",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/dekor-heartbeat/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/dekor-heartbeat",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/dekor-infinity-date/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/dekor-infinity-date",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/drzalo-nook/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/drzalo-nook",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/fidget-aurora-spire/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/fidget-aurora-spire",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/fidget-dragon-flex/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/fidget-dragon-flex",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/fidget-orbit/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/fidget-orbit",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/foto-okvir-heart-snap/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/foto-okvir-heart-snap",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-aura/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-aura",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-duo/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-duo",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-layer/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-layer",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-ritmo/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kopalniski-organizator-ritmo",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kosarkaska-zoga-airless/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kosarkaska-zoga-airless",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kreativna-3d-lucka/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/kreativna-3d-lucka",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/led-glasbena-svetilka/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/led-glasbena-svetilka",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-calm/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-calm",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-fold/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-fold",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-grid/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-grid",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-kora/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-kora",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-prisma/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-prisma",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-rift/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/loncek-rift",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/luc-aeris/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/luc-aeris",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-aero/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-aero",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-aura/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-aura",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-cloud/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-cloud",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-heart-scene/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-heart-scene",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-little-dream/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-little-dream",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-love/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-love",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-moon/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/lucka-moon",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/medvedek-heart/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/medvedek-heart",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/milo-drzalo-flow/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/milo-drzalo-flow",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/milo-drzalo-wave/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/milo-drzalo-wave",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/nano-zobna-scetka/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/nano-zobna-scetka",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/obesalnik-linea/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/obesalnik-linea",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-angle/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-angle",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-luma/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-luma",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-nova/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-nova",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-titan/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/organizator-titan",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/otroski-digitalni-fotoaparat/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/otroski-digitalni-fotoaparat",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-cista-koza/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-cista-koza",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-cvetje-spomin/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-cvetje-spomin",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-magu-darilo-zanj/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-magu-darilo-zanj",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-mini-wow/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-mini-wow",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-romanticni-koticek/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-romanticni-koticek",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-valentinovo-vzdusje/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-valentinovo-vzdusje",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-wave/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/paket-wave",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/plezajoci-rak/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/plezajoci-rak",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-divide/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-divide",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-facet/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-facet",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-flute/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-flute",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-hexa/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-hexa",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-orbis/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posoda-orbis",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posodica-bowly/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/posodica-bowly",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/sampon-z-rizevo-vodo/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/sampon-z-rizevo-vodo",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/silikonska-stampiljka-za-nohte/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/silikonska-stampiljka-za-nohte",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/skatlica-heart-rose/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/skatlica-heart-rose",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/slika-f1-proge-2026/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/slika-f1-proge-2026",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/srce-ros/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/srce-ros",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-levit/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-levit",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-soft-seat/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-soft-seat",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-crown/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-crown",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-deer/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-deer",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-lean/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-lean",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-vino-love/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/stojalo-za-vino-vino-love",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/super-brezzicni-sesalnik/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/super-brezzicni-sesalnik",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/super-cistilec-kozarcev/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/super-cistilec-kozarcev",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
@@ -1303,132 +1733,132 @@ export const generatedRedirects = [
   },
   {
     "source": "/product/super-silence-proti-smrcanju/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/super-silence-proti-smrcanju",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/super-toplotni-vihalnik-trepalnic/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/super-toplotni-vihalnik-trepalnic",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/usb-zapestnica/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/usb-zapestnica",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/v34-barvni-korektor-za-zobe/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/v34-barvni-korektor-za-zobe",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-aria/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-aria",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-eclipse/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-eclipse",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-linea/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-linea",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-lira/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-lira",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-luna/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-luna",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-spira/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-spira",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-wave/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vaza-wave",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vrhunski-copic-za-obrvi/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/vrhunski-copic-za-obrvi",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/zacasni-tattoo-za-moske-in-zenske/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/product/zacasni-tattoo-za-moske-in-zenske",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
@@ -1443,12 +1873,12 @@ export const generatedRedirects = [
   },
   {
     "source": "/reklamacije-in-vracila-3/",
-    "destination": "/",
+    "destination": "/reklamacije-in-vracila/",
     "permanent": true
   },
   {
     "source": "/reklamacije-in-vracila-3",
-    "destination": "/",
+    "destination": "/reklamacije-in-vracila/",
     "permanent": true
   },
   {
@@ -1472,103 +1902,243 @@ export const generatedRedirects = [
     "permanent": true
   },
   {
+    "source": "/sampon-z-rizevo-vodo/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/sampon-z-rizevo-vodo",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/Blue/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/Blue",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/Jacket/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/Jacket",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/T-Shirt/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/T-Shirt",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
     "source": "/see-all-the-fall-2021-ad-campaigns-2/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/see-all-the-fall-2021-ad-campaigns-2",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/see-all-the-fall-2021-ad-campaigns-3/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/see-all-the-fall-2021-ad-campaigns-3",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/see-all-the-fall-2021-ad-campaigns/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/see-all-the-fall-2021-ad-campaigns",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/seznam-zelja/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/seznam-zelja",
-    "destination": "/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/shop/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/shop",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/skateboard-configurator/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/skateboard-configurator",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/skatedeluxe-in-athens/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/skatedeluxe-in-athens",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/small-earthquake-or-epic/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/small-earthquake-or-epic",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/spring-refresh-realness/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/spring-refresh-realness",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/store-listing/",
-    "destination": "/",
+    "destination": "/kontakt/",
     "permanent": true
   },
   {
     "source": "/store-listing",
-    "destination": "/",
+    "destination": "/kontakt/",
     "permanent": true
   },
   {
     "source": "/sweeten-your-summer-wardrobes/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/sweeten-your-summer-wardrobes",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/awesome/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/awesome",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/beachwear/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/beachwear",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/cool/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/cool",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/nice/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/nice",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/shorts/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/shorts",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/summer/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/summer",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/sunglasses/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/sunglasses",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/vintage/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/vintage",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/winter/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/tag/winter",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
@@ -1583,191 +2153,311 @@ export const generatedRedirects = [
   },
   {
     "source": "/the-kairos-vs-the-chronos/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-kairos-vs-the-chronos",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-most-vacation-worthy-dresses-to-wear-this-summer/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-most-vacation-worthy-dresses-to-wear-this-summer",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-2/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-2",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-3/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-3",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-4/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-4",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-5/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives-5",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-next-generation-of-leather-alternatives",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-post-pandemic-consumer-is-embracing-secondhand-clothes/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-post-pandemic-consumer-is-embracing-secondhand-clothes",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-top-men-hairs-products/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-top-men-hairs-products",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-worlds-strongest-men/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/the-worlds-strongest-men",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/this-is-how-a-bra-should-fit/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/this-is-how-a-bra-should-fit",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/time-for-new-start-were-hiring/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/time-for-new-start-were-hiring",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/tips-to-find-the-right-hair-stylist/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/tips-to-find-the-right-hair-stylist",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/ultimate-list-of-products/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/ultimate-list-of-products",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/under-the-sun-in-cape-town/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/under-the-sun-in-cape-town",
-    "destination": "/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/v34-barvni-korektor-2/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/v34-barvni-korektor-2",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/v34-barvni-korektor-tewst/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/v34-barvni-korektor-tewst",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/v34-barvni-korektor/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/v34-barvni-korektor",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/vans-skate-classics-wear-test/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/vans-skate-classics-wear-test",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
-    "source": "/venture-trucks-6-1%e2%80%b3/",
-    "destination": "/",
+    "source": "/venture-trucks-6-1″/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
-    "source": "/venture-trucks-6-1%e2%80%b3",
-    "destination": "/",
+    "source": "/venture-trucks-6-1″",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/wishlist/",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/wishlist",
-    "destination": "/",
+    "destination": "/trgovina/",
     "permanent": true
   },
   {
     "source": "/you-can-wear-them-with-just-about-anything/",
-    "destination": "/",
+    "destination": "/nasveti/",
     "permanent": true
   },
   {
     "source": "/you-can-wear-them-with-just-about-anything",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/zelena-maska/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/zelena-maska",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/:query",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/search/:query/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/my-account/:path*",
+    "destination": "/",
+    "permanent": true
+  },
+  {
+    "source": "/moj-racun/:path*",
+    "destination": "/",
+    "permanent": true
+  },
+  {
+    "source": "/checkout/order-received/:orderId",
+    "destination": "/narocilo-uspesno/?order=:orderId",
+    "permanent": true
+  },
+  {
+    "source": "/checkout/order-received/:orderId/",
+    "destination": "/narocilo-uspesno/?order=:orderId",
+    "permanent": true
+  },
+  {
+    "source": "/trgovina/page/:page",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/trgovina/page/:page/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/blog/page/:page",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/blog/page/:page/",
+    "destination": "/nasveti/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/:slug/page/:page",
+    "destination": "/product-category/:slug/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/:slug/page/:page/",
+    "destination": "/product-category/:slug/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/:parent/:child/page/:page",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/product-category/:parent/:child/page/:page/",
+    "destination": "/trgovina/",
+    "permanent": true
+  },
+  {
+    "source": "/page/:page",
+    "destination": "/",
+    "permanent": true
+  },
+  {
+    "source": "/page/:page/",
     "destination": "/",
     "permanent": true
   }
