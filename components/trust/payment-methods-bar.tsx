@@ -126,19 +126,8 @@ function PaymentMark({ id }: { id: (typeof methods)[number]["id"] }) {
     );
   }
   return (
-    <svg width="36" height="16" viewBox="0 0 36 16" aria-hidden>
-      <rect x="0.5" y="0.5" width="35" height="15" rx="2.5" fill="#3D6B5C" />
-      <text
-        x="18"
-        y="11.5"
-        textAnchor="middle"
-        fill="white"
-        fontFamily="Arial, sans-serif"
-        fontSize="8"
-        fontWeight="700"
-      >
-        COD
-      </text>
-    </svg>
+    <span className="rounded bg-[#3D6B5C] px-1.5 py-1 text-[10px] font-bold leading-none text-white">
+      Plačilo po povzetju
+    </span>
   );
 }
