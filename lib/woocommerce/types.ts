@@ -62,10 +62,26 @@ export interface CartItem {
   lineTotal: number;
 }
 
+export interface CartCoupon {
+  code: string;
+  discountType: "percent" | "fixed_cart" | "fixed_product";
+  /** Percent points, or a fixed amount in euros. */
+  amount: number;
+  productIds: number[];
+  excludedProductIds: number[];
+  excludeSaleItems: boolean;
+  minimumAmount: number;
+  maximumAmount: number;
+  freeShipping: boolean;
+}
+
 export interface Cart {
   items: CartItem[];
   itemCount: number;
   subtotal: number;
+  /** Amount taken off the subtotal by the applied coupon. */
+  discount?: number;
+  coupon?: CartCoupon | null;
   shippingTotal: number;
   total: number;
   currency: string;

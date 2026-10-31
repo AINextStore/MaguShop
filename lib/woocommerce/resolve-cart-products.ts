@@ -1,3 +1,4 @@
+import { recalculateCart } from "@/lib/commerce/local-cart";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import type { Cart, CartItem } from "@/lib/woocommerce/types";
 
@@ -21,7 +22,7 @@ export async function resolveCartToStoreProducts(cart: Cart): Promise<Cart> {
     items.push({ ...item, id, key: `local-${id}` });
   }
 
-  return { ...cart, items };
+  return recalculateCart(items, cart.coupon ?? null);
 }
 
 async function resolveStoreProductId(item: CartItem): Promise<number> {

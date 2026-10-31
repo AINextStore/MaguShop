@@ -12,6 +12,7 @@ import {
   CART_COOKIE,
   emptyCart,
   extractShippingRates,
+  applyStoreCoupon,
   fetchStoreShippingRates,
   mapStoreCartTotals,
   parseLocalCart,
@@ -224,6 +225,21 @@ export async function POST(request: Request) {
         shippingRate.packageId,
         shippingRate.rateId,
       ));
+    }
+
+    if (cart.coupon?.code) {
+      try {
+        ({ cart: storeCart, session } = await applyStoreCoupon(
+          session,
+          cart.coupon.code,
+        ));
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Kode ni mogoče uporabiti na naročilu.";
+        return NextResponse.json({ error: message }, { status: 400 });
+      }
     }
 
     // Store API cart totals + local payment surcharge (COD fee is not in the cart).

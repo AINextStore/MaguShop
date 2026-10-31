@@ -1,4 +1,4 @@
-import type { Cart, CartItem } from "@/lib/woocommerce/types";
+import type { Cart, CartCoupon, CartItem } from "@/lib/woocommerce/types";
 
 export type CartProductSnapshot = {
   id: number;
@@ -14,20 +14,69 @@ export function emptyCart(): Cart {
     items: [],
     itemCount: 0,
     subtotal: 0,
+    discount: 0,
+    coupon: null,
     shippingTotal: 0,
     total: 0,
     currency: "EUR",
   };
 }
 
-export function recalculateCart(items: CartItem[]): Cart {
-  const subtotal = items.reduce((sum, i) => sum + i.lineTotal, 0);
+function roundMoney(value: number) {
+  return Math.round(value * 100) / 100;
+}
+
+function eligibleLines(items: CartItem[], coupon: CartCoupon) {
+  return items.filter((item) => {
+    if (coupon.productIds.length > 0 && !coupon.productIds.includes(item.id)) {
+      return false;
+    }
+    if (coupon.excludedProductIds.includes(item.id)) return false;
+    if (coupon.excludeSaleItems && item.regularPrice > item.price) return false;
+    return true;
+  });
+}
+
+/** Discount for a coupon already accepted by the shop. */
+export function couponDiscount(items: CartItem[], coupon: CartCoupon): number {
+  const lines = eligibleLines(items, coupon);
+  const subtotal = lines.reduce((sum, item) => sum + item.lineTotal, 0);
+  if (subtotal <= 0 || coupon.amount <= 0) return 0;
+
+  if (coupon.discountType === "percent") {
+    return roundMoney(Math.min(subtotal, (subtotal * coupon.amount) / 100));
+  }
+  if (coupon.discountType === "fixed_product") {
+    const quantity = lines.reduce((sum, item) => sum + item.quantity, 0);
+    return roundMoney(Math.min(subtotal, coupon.amount * quantity));
+  }
+  return roundMoney(Math.min(subtotal, coupon.amount));
+}
+
+export function recalculateCart(
+  items: CartItem[],
+  coupon: CartCoupon | null = null,
+): Cart {
+  const subtotal = roundMoney(items.reduce((sum, item) => sum + item.lineTotal, 0));
+  let active = coupon;
+  if (
+    active &&
+    ((active.minimumAmount > 0 && subtotal < active.minimumAmount) ||
+      (active.maximumAmount > 0 && subtotal > active.maximumAmount))
+  ) {
+    active = null;
+  }
+  const discount = active ? couponDiscount(items, active) : 0;
+  if (active && discount <= 0 && !active.freeShipping) active = null;
+
   return {
     items,
-    itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+    itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal,
+    discount: active ? discount : 0,
+    coupon: active,
     shippingTotal: 0,
-    total: subtotal,
+    total: roundMoney(Math.max(0, subtotal - (active ? discount : 0))),
     currency: "EUR",
   };
 }
@@ -64,7 +113,7 @@ export function addToLocalCartFast(
         },
       ];
 
-  return recalculateCart(items);
+  return recalculateCart(items, current.coupon ?? null);
 }
 
 export function updateLocalCartItem(
@@ -80,9 +129,12 @@ export function updateLocalCartItem(
     )
     .filter((i) => i.quantity > 0);
 
-  return recalculateCart(items);
+  return recalculateCart(items, current.coupon ?? null);
 }
 
 export function removeLocalCartItem(current: Cart, key: string): Cart {
-  return recalculateCart(current.items.filter((i) => i.key !== key));
+  return recalculateCart(
+    current.items.filter((i) => i.key !== key),
+    current.coupon ?? null,
+  );
 }

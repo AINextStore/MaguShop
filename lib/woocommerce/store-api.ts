@@ -43,10 +43,7 @@ export function parseLocalCart(raw: string | undefined): Cart {
 }
 
 function normalizeCart(cart: Cart): Cart {
-  return {
-    ...cart,
-    shippingTotal: cart.shippingTotal ?? 0,
-  };
+  return recalculateCart(cart.items ?? [], cart.coupon ?? null);
 }
 
 export function emptyCart(): Cart {
@@ -225,6 +222,33 @@ export function formatStoreApiError(status: number, errorBody: string): string {
     return `Store API error: ${status} ${errorBody}`;
   }
   return `Store API error: ${status}`;
+}
+
+export async function applyStoreCoupon(
+  session: StoreApiSession,
+  code: string,
+): Promise<{ cart: StoreCart; session: StoreApiSession }> {
+  try {
+    const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+      "cart/apply-coupon",
+      { method: "POST", body: JSON.stringify({ code }) },
+      session,
+    );
+    return { cart: data, session: nextSession };
+  } catch (error) {
+    const already =
+      error instanceof StoreApiError &&
+      /already applied|že uporab|woocommerce_rest_cart_coupon_already_applied/i.test(
+        `${error.message} ${error.rawBody}`,
+      );
+    if (!already) throw error;
+    const { data, session: nextSession } = await storeApiFetch<StoreCart>(
+      "cart",
+      {},
+      session,
+    );
+    return { cart: data, session: nextSession };
+  }
 }
 
 export async function bootstrapStoreSession(): Promise<StoreApiSession> {
@@ -877,7 +901,8 @@ export async function addToLocalCart(
     { id: productId, quantity },
   ];
 
-  return buildLocalCart(items);
+  const built = await buildLocalCart(items);
+  return recalculateCart(built.items, current.coupon ?? null);
 }
 
 export { CART_COOKIE };

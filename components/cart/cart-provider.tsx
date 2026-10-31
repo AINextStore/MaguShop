@@ -35,6 +35,8 @@ interface CartContextValue {
   ) => Promise<void>;
   updateItem: (key: string, quantity: number) => Promise<void>;
   removeItem: (key: string) => Promise<void>;
+  applyCoupon: (code: string) => Promise<string | null>;
+  removeCoupon: () => Promise<void>;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -182,6 +184,40 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [syncMutation],
   );
 
+  const applyCoupon = useCallback(async (code: string) => {
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/wc/coupon/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = (await res.json()) as Cart & { error?: string };
+      if (!res.ok) return data.error ?? "Kode ni mogoče uporabiti.";
+      cartRef.current = data;
+      setCart(data);
+      return null;
+    } catch {
+      return "Kode ni mogoče uporabiti.";
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const removeCoupon = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/wc/coupon/", { method: "DELETE" });
+      if (res.ok) {
+        const data = (await res.json()) as Cart;
+        cartRef.current = data;
+        setCart(data);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       cart,
@@ -194,6 +230,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addItem,
       updateItem,
       removeItem,
+      applyCoupon,
+      removeCoupon,
     }),
     [
       cart,
@@ -204,6 +242,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addItem,
       updateItem,
       removeItem,
+      applyCoupon,
+      removeCoupon,
     ],
   );
 

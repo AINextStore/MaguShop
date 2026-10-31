@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { PriceDisplay } from "@/components/product/price-display";
+import { CouponField } from "@/components/cart/coupon-field";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/utils/format-price";
 
@@ -95,6 +96,9 @@ export default function CartPage() {
 
             <aside className="card-premium sticky top-24 h-fit rounded-[1.75rem] p-6">
               <h2 className="font-display font-bold text-brand-900">Povzetek</h2>
+              <div className="mt-4">
+                <CouponField />
+              </div>
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between text-brand-500">
                   <dt>Vmesna vsota</dt>
@@ -102,6 +106,12 @@ export default function CartPage() {
                     {formatPrice(cart.subtotal)}
                   </dd>
                 </div>
+                {(cart.discount ?? 0) > 0 && (
+                  <div className="flex justify-between text-[var(--color-accent)]">
+                    <dt>Popust</dt>
+                    <dd>−{formatPrice(cart.discount ?? 0)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-brand-100 pt-3 font-display text-lg font-bold text-brand-900">
                   <dt>Skupaj</dt>
                   <dd>{formatPrice(cart.total)}</dd>

@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { FREE_SHIPPING_THRESHOLD } from "@/config/shipping";
 import { Button } from "@/components/ui/button";
 import { InlineIcon } from "@/components/ui/inline-icons";
+import { CouponField } from "@/components/cart/coupon-field";
 import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 import { PriceDisplay } from "@/components/product/price-display";
 import { useCart } from "@/hooks/use-cart";
@@ -23,7 +24,9 @@ export function CartDrawer() {
   } = useCart();
 
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - cart.subtotal);
-  const hasFreeShipping = cart.subtotal >= FREE_SHIPPING_THRESHOLD;
+  const hasFreeShipping =
+    cart.subtotal >= FREE_SHIPPING_THRESHOLD || cart.coupon?.freeShipping === true;
+  const discount = cart.discount ?? 0;
   const shippingProgress = Math.min(
     100,
     (cart.subtotal / FREE_SHIPPING_THRESHOLD) * 100,
@@ -210,11 +213,18 @@ export function CartDrawer() {
         {/* Footer */}
         {cart.items.length > 0 && (
           <div className="border-t border-[var(--color-border)] bg-white p-6">
-            <div className="space-y-2 text-sm">
+            <CouponField />
+            <div className="mt-4 space-y-2 text-sm">
               <div className="flex justify-between text-[var(--color-text-secondary)]">
                 <span>Vmesna vsota</span>
                 <span>{formatPrice(cart.subtotal)}</span>
               </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-[var(--color-accent)]">
+                  <span>Popust</span>
+                  <span>−{formatPrice(discount)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[var(--color-text-secondary)]">
                 <span>Dostava</span>
                 <span>

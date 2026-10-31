@@ -21,6 +21,7 @@ import {
 import type { PaymentMethodOption } from "@/lib/woocommerce/types";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
+import { CouponField } from "@/components/cart/coupon-field";
 import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 
 type FormData = {
@@ -89,9 +90,10 @@ export function CheckoutForm() {
   const paypalSelected = isPayPalMethod(payment);
 
   const subtotal = cart.subtotal;
-  const shippingPrice = shipping.price;
+  const discount = cart.discount ?? 0;
+  const shippingPrice = cart.coupon?.freeShipping ? 0 : shipping.price;
   const fees = selectedPayment?.surcharge ?? 0;
-  const total = subtotal + shippingPrice + fees;
+  const total = Math.max(0, subtotal - discount) + shippingPrice + fees;
   const qualifiesFreeShipping = shippingPrice <= 0;
 
   function applyPayments(methods: PaymentMethodOption[]) {
@@ -667,11 +669,21 @@ function CheckoutFormInner({
             ))}
           </ul>
 
+          <div className="mt-5">
+            <CouponField />
+          </div>
+
           <dl className="mt-5 space-y-2 border-t border-[var(--color-border)] pt-4 text-sm">
             <div className="flex justify-between text-[var(--color-text-secondary)]">
               <dt>Vmesna vsota</dt>
               <dd>{formatPrice(subtotal)}</dd>
             </div>
+            {(cart.discount ?? 0) > 0 && (
+              <div className="flex justify-between text-[var(--color-accent)]">
+                <dt>Popust{cart.coupon?.code ? ` (${cart.coupon.code})` : ""}</dt>
+                <dd>−{formatPrice(cart.discount ?? 0)}</dd>
+              </div>
+            )}
             <div className="flex justify-between text-[var(--color-text-secondary)]">
               <dt>Dostava</dt>
               <dd className="font-semibold text-[var(--color-accent)]">

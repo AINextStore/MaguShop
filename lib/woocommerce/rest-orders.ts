@@ -124,6 +124,9 @@ export async function createRestOrder(params: {
           total: shipping.price.toFixed(2),
         },
       ],
+      ...(cart.coupon?.code
+        ? { coupon_lines: [{ code: cart.coupon.code }] }
+        : {}),
       ...(fee_lines.length > 0 ? { fee_lines } : {}),
       meta_data: [
         {
