@@ -261,11 +261,53 @@ function CheckoutFormInner({
   total: number;
 }) {
   const stripeRef = useRef<StripeCardHandle>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(true);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+
+    const pullAutofill = () => {
+      const read = (fieldName: string) => {
+        const el = form.elements.namedItem(fieldName);
+        return el instanceof HTMLInputElement ? el.value.trim() : "";
+      };
+      const filled: Partial<FormData> = {
+        firstName: read("given-name"),
+        lastName: read("family-name"),
+        email: read("email"),
+        phone: read("tel"),
+        address: read("address-line1"),
+        postcode: read("postal-code"),
+        city: read("address-level2"),
+      };
+      (Object.keys(filled) as (keyof FormData)[]).forEach((key) => {
+        const value = filled[key];
+        if (value) updateField(key, value);
+      });
+    };
+
+    pullAutofill();
+    const soon = window.setTimeout(pullAutofill, 300);
+    const later = window.setTimeout(pullAutofill, 1200);
+    return () => {
+      window.clearTimeout(soon);
+      window.clearTimeout(later);
+    };
+    // Browser autofill lands after paint; read it into React state once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSubmit() {
     const error = validate();
     if (error) {
       setErrorMessage(error);
+      setStatus("error");
+      return;
+    }
+    if (!acceptedTerms) {
+      setErrorMessage("Za oddajo naročila se strinjate s pogoji poslovanja.");
       setStatus("error");
       return;
     }
@@ -358,14 +400,17 @@ function CheckoutFormInner({
             Kontakt in dostava
           </h2>
           <form
+            ref={formRef}
+            name="shipping"
             autoComplete="on"
             onSubmit={(event) => event.preventDefault()}
-            className="mt-5 grid gap-3.5 sm:grid-cols-2"
+            className="relative mt-5 grid gap-3.5 sm:grid-cols-2"
           >
             <Field
               label="Ime"
               name="given-name"
-              autoComplete="given-name"
+              autoComplete="shipping given-name"
+              placeholder="Vpiši ime..."
               value={formData.firstName}
               onChange={(v) => updateField("firstName", v)}
               required
@@ -373,7 +418,8 @@ function CheckoutFormInner({
             <Field
               label="Priimek"
               name="family-name"
-              autoComplete="family-name"
+              autoComplete="shipping family-name"
+              placeholder="Vpiši priimek..."
               value={formData.lastName}
               onChange={(v) => updateField("lastName", v)}
               required
@@ -382,6 +428,7 @@ function CheckoutFormInner({
               label="E-pošta"
               name="email"
               autoComplete="email"
+              placeholder="Vpiši e-pošto..."
               value={formData.email}
               onChange={(v) => updateField("email", v)}
               type="email"
@@ -391,7 +438,8 @@ function CheckoutFormInner({
             <Field
               label="Telefon"
               name="tel"
-              autoComplete="tel"
+              autoComplete="shipping tel"
+              placeholder="Vpiši telefon..."
               value={formData.phone}
               onChange={(v) => updateField("phone", v)}
               type="tel"
@@ -401,8 +449,9 @@ function CheckoutFormInner({
             <div className="sm:col-span-2">
               <Field
                 label="Naslov"
-                name="street-address"
-                autoComplete="shipping street-address"
+                name="address-line1"
+                autoComplete="shipping address-line1"
+                placeholder="Vpiši naslov..."
                 value={formData.address}
                 onChange={(v) => updateField("address", v)}
                 required
@@ -412,6 +461,7 @@ function CheckoutFormInner({
               label="Poštna številka"
               name="postal-code"
               autoComplete="shipping postal-code"
+              placeholder="Vpiši poštno številko..."
               value={formData.postcode}
               onChange={(v) => updateField("postcode", v)}
               inputMode="numeric"
@@ -421,9 +471,20 @@ function CheckoutFormInner({
               label="Kraj"
               name="address-level2"
               autoComplete="shipping address-level2"
+              placeholder="Vpiši kraj..."
               value={formData.city}
               onChange={(v) => updateField("city", v)}
               required
+            />
+            <input
+              type="text"
+              name="country"
+              autoComplete="shipping country"
+              defaultValue="SI"
+              tabIndex={-1}
+              aria-hidden
+              readOnly
+              className="pointer-events-none absolute h-px w-px opacity-0"
             />
           </form>
         </section>
@@ -527,6 +588,26 @@ function CheckoutFormInner({
             </p>
           )}
         </section>
+
+        <label className="flex items-start gap-3 text-sm leading-snug text-[var(--color-text-secondary)]">
+          <input
+            type="checkbox"
+            name="terms"
+            checked={acceptedTerms}
+            onChange={(event) => setAcceptedTerms(event.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+          />
+          <span>
+            Strinjam se s{" "}
+            <Link
+              href="/splosni-pogoji-poslovanja/"
+              className="font-semibold text-[var(--color-accent)] underline-offset-2 hover:underline"
+            >
+              splošnimi pogoji poslovanja
+            </Link>
+            .
+          </span>
+        </label>
 
         {errorMessage && (
           <p className="rounded-[14px] border border-[var(--color-warning)]/20 bg-[var(--color-warning)]/5 p-4 text-sm text-[var(--color-warning)]">
@@ -656,6 +737,7 @@ function Field({
   label,
   name,
   autoComplete,
+  placeholder,
   value,
   onChange,
   type = "text",
@@ -665,6 +747,7 @@ function Field({
   label: string;
   name: string;
   autoComplete: string;
+  placeholder: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
@@ -677,14 +760,17 @@ function Field({
         {label}
       </span>
       <input
+        id={name}
         type={type}
         name={name}
         autoComplete={autoComplete}
+        placeholder={placeholder}
         inputMode={inputMode}
         value={value}
         required={required}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border-[0.5px] border-[var(--color-border)] bg-white px-4 py-3 text-sm text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-accent)]"
+        onInput={(e) => onChange(e.currentTarget.value)}
+        className="w-full rounded-xl border-[0.5px] border-[var(--color-border)] bg-white px-4 py-3 text-sm text-[var(--color-text-primary)] outline-none transition placeholder:text-[var(--color-text-secondary)]/55 focus:border-[var(--color-accent)]"
       />
     </label>
   );

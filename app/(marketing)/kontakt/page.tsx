@@ -12,24 +12,24 @@ export const metadata = buildPageMetadata({
 
 const contactInfo = [
   {
-    icon: "📞",
+    icon: "phone" as const,
     label: "Telefon",
     value: siteConfig.contact.phone,
     href: siteConfig.contact.phoneHref,
   },
   {
-    icon: "✉️",
+    icon: "mail" as const,
     label: "E-pošta",
     value: siteConfig.contact.email,
     href: `mailto:${siteConfig.contact.email}`,
   },
   {
-    icon: "📍",
+    icon: "pin" as const,
     label: "Naslov",
     value: siteConfig.company.address,
   },
   {
-    icon: "🕐",
+    icon: "clock" as const,
     label: "Odzivni čas",
     value: "Običajno v 24 urah (delovni dni)",
   },
@@ -58,10 +58,8 @@ export default function ContactPage() {
           <aside className="space-y-4 lg:col-span-2">
             {contactInfo.map((item) => (
               <div key={item.label} className="card-premium rounded-2xl p-5">
-                <span className="text-2xl" aria-hidden>
-                  {item.icon}
-                </span>
-                <p className="section-label mt-4 text-brand-400">
+                <ContactMark name={item.icon} />
+                <p className="section-label mt-4 text-[var(--color-text-secondary)]">
                   {item.label}
                 </p>
                 {item.href ? (
@@ -77,24 +75,77 @@ export default function ContactPage() {
               </div>
             ))}
 
-            <div className="card-premium rounded-2xl bg-brand-700 p-5 text-white">
-              <p className="font-display font-bold">Reklamacije in vračila</p>
-              <p className="mt-2 text-sm text-brand-100">
+            <div className="card-premium rounded-2xl p-5">
+              <p className="font-semibold text-[var(--color-text-primary)]">
+                Reklamacije in vračila
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                 Za vračilo ali reklamacijo uporabite naš{" "}
                 <a
                   href="https://docs.google.com/forms/d/1lWCoYkquaMwg_gzqAFSp3fxkWmMh1jKgxZmc7rqbe0U/edit"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline hover:text-white"
+                  className="font-semibold text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-2 hover:decoration-[var(--color-accent)]"
                 >
                   obrazec
                 </a>{" "}
-                ali pišite na info@magushop.si.
+                ali pišite na{" "}
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="font-semibold text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-2 hover:decoration-[var(--color-accent)]"
+                >
+                  {siteConfig.contact.email}
+                </a>
+                .
               </p>
             </div>
           </aside>
         </div>
       </Container>
     </div>
+  );
+}
+
+function ContactMark({ name }: { name: "phone" | "mail" | "pin" | "clock" }) {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.5,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+
+  return (
+    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-accent)]">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+        {name === "phone" && (
+          <path
+            d="M8 3.5h2.2l1.2 3.2-1.6 1a12 12 0 0 0 5.5 5.5l1-1.6 3.2 1.2V15a2.5 2.5 0 0 1-2.7 2.5A14.5 14.5 0 0 1 5.5 6.2 2.5 2.5 0 0 1 8 3.5z"
+            {...common}
+          />
+        )}
+        {name === "mail" && (
+          <>
+            <rect x="3.5" y="5.5" width="17" height="13" rx="2" {...common} />
+            <path d="M4 7l8 6 8-6" {...common} />
+          </>
+        )}
+        {name === "pin" && (
+          <>
+            <path
+              d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"
+              {...common}
+            />
+            <circle cx="12" cy="11" r="2" {...common} />
+          </>
+        )}
+        {name === "clock" && (
+          <>
+            <circle cx="12" cy="12" r="8" {...common} />
+            <path d="M12 8v4.5l3 2" {...common} />
+          </>
+        )}
+      </svg>
+    </span>
   );
 }

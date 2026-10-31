@@ -151,6 +151,38 @@ add_action('rest_api_init', function () {
             return ['ok' => true];
         },
     ]);
+
+    register_rest_route('magu/v1', '/contact', [
+        'methods' => 'POST',
+        'permission_callback' => function () {
+            return current_user_can('manage_woocommerce');
+        },
+        'callback' => function (WP_REST_Request $request) {
+            $name = str_replace(["\r", "\n"], '', sanitize_text_field((string) $request->get_param('name')));
+            $email = sanitize_email((string) $request->get_param('email'));
+            $subject = sanitize_text_field((string) $request->get_param('subject'));
+            $message = sanitize_textarea_field((string) $request->get_param('message'));
+            $to = sanitize_email((string) $request->get_param('to'));
+
+            if ($name === '' || !is_email($email) || $message === '') {
+                return new WP_Error('magu_bad_contact', 'Manjkajo obvezna polja.', ['status' => 400]);
+            }
+            if (!is_email($to)) {
+                $to = 'info@magushop.si';
+            }
+
+            $mail_subject = 'Kontakt: ' . ($subject !== '' ? $subject : 'Sporočilo');
+            $body = "Ime: {$name}\nE-pošta: {$email}\nZadeva: {$subject}\n\n{$message}";
+            $headers = ['Reply-To: ' . $name . ' <' . $email . '>'];
+
+            $sent = wp_mail($to, $mail_subject, $body, $headers);
+            if (!$sent) {
+                return new WP_Error('magu_mail_failed', 'E-pošte ni bilo mogoče poslati.', ['status' => 502]);
+            }
+
+            return ['ok' => true];
+        },
+    ]);
 });
 
 // Preusmeritev javnega WP frontenda (opcijsko – aktivirajte po zagonu Next.js)

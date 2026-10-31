@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
 
 const subjects = [
@@ -12,6 +13,7 @@ const subjects = [
 ];
 
 export function ContactForm() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [form, setForm] = useState({
     name: "",
@@ -23,6 +25,31 @@ export function ContactForm() {
   function update(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
+
+  useEffect(() => {
+    const node = formRef.current;
+    if (!node) return;
+
+    const pullAutofill = () => {
+      const read = (fieldName: string) => {
+        const el = node.elements.namedItem(fieldName);
+        return el instanceof HTMLInputElement ? el.value.trim() : "";
+      };
+      const name = read("name");
+      const email = read("email");
+      if (name) update("name", name);
+      if (email) update("email", email);
+    };
+
+    pullAutofill();
+    const soon = window.setTimeout(pullAutofill, 300);
+    const later = window.setTimeout(pullAutofill, 1200);
+    return () => {
+      window.clearTimeout(soon);
+      window.clearTimeout(later);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -61,17 +88,29 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} className="card-premium space-y-5 rounded-3xl p-6 md:p-8">
+    <form
+      ref={formRef}
+      name="contact"
+      autoComplete="on"
+      onSubmit={(e) => void handleSubmit(e)}
+      className="card-premium space-y-5 rounded-3xl p-6 md:p-8"
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           label="Ime in priimek"
+          name="name"
+          autoComplete="name"
+          placeholder="Vpiši ime in priimek..."
           value={form.name}
           onChange={(v) => update("name", v)}
           required
         />
         <Field
           label="E-pošta"
+          name="email"
           type="email"
+          autoComplete="email"
+          placeholder="Vpiši e-pošto..."
           value={form.email}
           onChange={(v) => update("email", v)}
           required
@@ -95,6 +134,8 @@ export function ContactForm() {
 
       <Field
         label="Sporočilo"
+        name="message"
+        placeholder="Vpiši sporočilo..."
         value={form.message}
         onChange={(v) => update("message", v)}
         required
@@ -110,45 +151,61 @@ export function ContactForm() {
       <Button type="submit" size="lg" fullWidth disabled={status === "loading"}>
         {status === "loading" ? "Pošiljam..." : "Pošlji sporočilo"}
       </Button>
+      <p className="text-center text-xs text-[var(--color-text-secondary)]">
+        Sporočilo prispe na {siteConfig.contact.email}.
+      </p>
     </form>
   );
 }
 
 function Field({
   label,
+  name,
   value,
   onChange,
   type = "text",
+  autoComplete,
+  placeholder,
   required,
   multiline,
 }: {
   label: string;
+  name: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
+  autoComplete?: string;
+  placeholder: string;
   required?: boolean;
   multiline?: boolean;
 }) {
   const className =
-    "w-full rounded-xl border border-brand-200/80 bg-white px-4 py-3.5 text-brand-900 outline-none transition-all placeholder:text-brand-300 focus:border-brand-400 focus:ring-4 focus:ring-brand-100";
+    "w-full rounded-xl border border-brand-200/80 bg-white px-4 py-3.5 text-brand-900 outline-none transition-all placeholder:text-[var(--color-text-secondary)]/55 focus:border-brand-400 focus:ring-4 focus:ring-brand-100";
 
   return (
     <label className={cn("block", multiline && "sm:col-span-2")}>
       <span className="mb-2 block text-sm font-medium text-brand-700">{label}</span>
       {multiline ? (
         <textarea
+          name={name}
           value={value}
           required={required}
           rows={5}
+          placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           className={className}
         />
       ) : (
         <input
+          id={name}
           type={type}
+          name={name}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
           value={value}
           required={required}
           onChange={(e) => onChange(e.target.value)}
+          onInput={(e) => onChange(e.currentTarget.value)}
           className={className}
         />
       )}
