@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
 import { PriceDisplay } from "@/components/product/price-display";
+import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
 
 const STORAGE_KEY = "magushop_recently_viewed";
 const MAX_ITEMS = 8;
@@ -18,7 +19,23 @@ interface ViewedProduct {
   image: string;
 }
 
+type CatalogProduct = Pick<
+  ViewedProduct,
+  "id" | "name" | "slug" | "price" | "regularPrice" | "image"
+>;
+
+/** Variants that should count as one product in recently viewed. */
+const SLUG_ALIASES: Record<string, string> = {
+  "terapevtska-zapestnica-magu": PRIMARY_BRACELET_SLUG,
+  "terapevtska-zapestnica": PRIMARY_BRACELET_SLUG,
+  "terapevtska-zapestnica-z-energijo": PRIMARY_BRACELET_SLUG,
+};
+
 const RECENT_EVENT = "magu-recent-viewed";
+
+function canonicalSlug(slug: string) {
+  return SLUG_ALIASES[slug] ?? slug;
+}
 
 function subscribeRecent(onStoreChange: () => void) {
   window.addEventListener(RECENT_EVENT, onStoreChange);
@@ -47,48 +64,86 @@ function parseRecent(raw: string): ViewedProduct[] {
   }
 }
 
-function withoutCurrent(items: ViewedProduct[], current: ViewedProduct) {
-  return items.filter(
-    (item) =>
-      String(item.id) !== String(current.id) && item.slug !== current.slug,
+function sameProduct(a: ViewedProduct, b: ViewedProduct) {
+  return (
+    String(a.id) === String(b.id) ||
+    a.slug === b.slug ||
+    canonicalSlug(a.slug) === canonicalSlug(b.slug)
   );
 }
 
-function priceFor(
-  item: ViewedProduct,
-  catalog: Array<Pick<ViewedProduct, "slug" | "price" | "regularPrice">>,
-) {
-  const live = catalog.find((product) => product.slug === item.slug);
-  const price = live?.price ?? item.price;
-  const regularPrice = live?.regularPrice ?? item.regularPrice ?? price;
-  return { price, regularPrice };
+function withoutCurrent(items: ViewedProduct[], current: ViewedProduct) {
+  return items.filter((item) => !sameProduct(item, current));
+}
+
+function catalogMatch(item: ViewedProduct, catalog: CatalogProduct[]) {
+  const wanted = canonicalSlug(item.slug);
+  return (
+    catalog.find((product) => product.slug === item.slug) ??
+    catalog.find((product) => canonicalSlug(product.slug) === wanted) ??
+    catalog.find((product) => String(product.id) === String(item.id))
+  );
+}
+
+/** Prefer live catalog fields so old localStorage snapshots stay accurate. */
+function resolveItem(item: ViewedProduct, catalog: CatalogProduct[]): ViewedProduct {
+  const live = catalogMatch(item, catalog);
+  if (!live) return item;
+  return {
+    id: live.id || item.id,
+    slug: live.slug || item.slug,
+    name: live.name || item.name,
+    image: live.image || item.image,
+    price: live.price ?? item.price,
+    regularPrice: live.regularPrice ?? item.regularPrice ?? live.price ?? item.price,
+  };
+}
+
+function dedupeByCanonical(items: ViewedProduct[]) {
+  const seen = new Set<string>();
+  const result: ViewedProduct[] = [];
+  for (const item of items) {
+    const key = `${canonicalSlug(item.slug)}:${item.id}`;
+    const softKey = canonicalSlug(item.slug);
+    if (seen.has(softKey) || seen.has(key)) continue;
+    seen.add(softKey);
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
 }
 
 interface RecentlyViewedProps {
   /** Current product – gets recorded and excluded from the list. */
   current: ViewedProduct;
-  /** Live prices, so older saved visits still show a discount. */
-  catalog?: Array<Pick<ViewedProduct, "slug" | "price" | "regularPrice">>;
+  /** Live catalog row so older visits still show current name, image, and price. */
+  catalog?: CatalogProduct[];
 }
 
 export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
   const raw = useSyncExternalStore(subscribeRecent, readRecentRaw, () => "");
-  const items = withoutCurrent(parseRecent(raw), current).slice(0, 4);
+  const items = dedupeByCanonical(
+    withoutCurrent(parseRecent(raw), current).map((item) =>
+      resolveItem(item, catalog),
+    ),
+  )
+    .filter((item) => item.image)
+    .slice(0, 4);
 
   useEffect(() => {
     try {
       const stored = parseRecent(localStorage.getItem(STORAGE_KEY) ?? "");
       const others = withoutCurrent(stored, current);
-      const next = JSON.stringify([current, ...others].slice(0, MAX_ITEMS));
+      const next = JSON.stringify(
+        dedupeByCanonical([current, ...others]).slice(0, MAX_ITEMS),
+      );
       if ((localStorage.getItem(STORAGE_KEY) ?? "") === next) return;
       localStorage.setItem(STORAGE_KEY, next);
       window.dispatchEvent(new Event(RECENT_EVENT));
     } catch {
       // Storage unavailable (private mode) – skip silently.
     }
-  }, [
-    current,
-  ]);
+  }, [current]);
 
   if (items.length === 0) return null;
 
@@ -98,24 +153,20 @@ export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
         Nazadnje ogledano
       </h2>
       <div className="mt-8 grid grid-cols-2 gap-[14px] lg:grid-cols-4">
-        {items.map((item) => {
-          const prices = priceFor(item, catalog);
-          return (
+        {items.map((item) => (
           <Link
-            key={item.id}
+            key={`${item.slug}-${item.id}`}
             href={`/product/${item.slug}/`}
             className="product-card group block overflow-hidden"
           >
             <div className="relative aspect-square overflow-hidden bg-[var(--color-background-subtle)]">
-              {item.image ? (
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  fill
-                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  sizes="(max-width: 1024px) 50vw, 25vw"
-                />
-              ) : null}
+              <Image
+                src={item.image}
+                alt={item.name}
+                fill
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                sizes="(max-width: 1024px) 50vw, 25vw"
+              />
               {`${item.slug} ${item.name}`.toLowerCase().includes("zapestnic") && (
                 <BraceletPurposeBadge slug={item.slug} name={item.name} />
               )}
@@ -125,15 +176,14 @@ export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
                 {item.name}
               </h3>
               <PriceDisplay
-                price={prices.price}
-                regularPrice={prices.regularPrice}
+                price={item.price}
+                regularPrice={item.regularPrice ?? item.price}
                 size="sm"
                 className="mt-1"
               />
             </div>
           </Link>
-          );
-        })}
+        ))}
       </div>
     </section>
   );
