@@ -5,19 +5,26 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
 
 export function CouponField() {
-  const { cart, applyCoupon, removeCoupon, isLoading } = useCart();
+  const { cart, applyCoupon, removeCoupon } = useCart();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
   const applied = cart.coupon?.code;
 
   async function submit() {
+    if (pending || !code.trim()) return;
     setError("");
-    const message = await applyCoupon(code);
-    if (message) {
-      setError(message);
-      return;
+    setPending(true);
+    try {
+      const message = await applyCoupon(code);
+      if (message) {
+        setError(message);
+        return;
+      }
+      setCode("");
+    } finally {
+      setPending(false);
     }
-    setCode("");
   }
 
   if (applied) {
@@ -33,7 +40,7 @@ export function CouponField() {
             setError("");
             void removeCoupon();
           }}
-          disabled={isLoading}
+          disabled={pending}
         >
           Odstrani
         </button>
@@ -61,10 +68,10 @@ export function CouponField() {
         <Button
           type="button"
           variant="outline"
-          disabled={isLoading || !code.trim()}
+          disabled={pending || !code.trim()}
           onClick={() => void submit()}
         >
-          Uporabi
+          {pending ? "Preverjam..." : "Uporabi"}
         </Button>
       </div>
       {error && (

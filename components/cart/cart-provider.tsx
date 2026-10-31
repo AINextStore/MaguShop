@@ -185,7 +185,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const applyCoupon = useCallback(async (code: string) => {
-    setIsLoading(true);
     try {
       const res = await fetch("/api/wc/coupon/", {
         method: "POST",
@@ -198,24 +197,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setCart(data);
       return null;
     } catch {
-      return "Kode ni mogoče uporabiti.";
-    } finally {
-      setIsLoading(false);
+      return "Kode ni mogoče uporabiti. Poskusite znova.";
     }
   }, []);
 
   const removeCoupon = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/wc/coupon/", { method: "DELETE" });
-      if (res.ok) {
-        const data = (await res.json()) as Cart;
-        cartRef.current = data;
-        setCart(data);
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    const res = await fetch("/api/wc/coupon/", { method: "DELETE" });
+    if (!res.ok) return;
+    const data = (await res.json()) as Cart;
+    cartRef.current = data;
+    setCart(data);
   }, []);
 
   const value = useMemo(

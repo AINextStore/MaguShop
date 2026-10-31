@@ -276,13 +276,13 @@ function CheckoutFormInner({
         return el instanceof HTMLInputElement ? el.value.trim() : "";
       };
       const filled: Partial<FormData> = {
-        firstName: read("given-name"),
-        lastName: read("family-name"),
+        firstName: read("fname"),
+        lastName: read("lname"),
         email: read("email"),
-        phone: read("tel"),
-        address: read("address-line1"),
-        postcode: read("postal-code"),
-        city: read("address-level2"),
+        phone: read("phone"),
+        address: read("address1"),
+        postcode: read("zip"),
+        city: read("city"),
       };
       (Object.keys(filled) as (keyof FormData)[]).forEach((key) => {
         const value = filled[key];
@@ -291,11 +291,13 @@ function CheckoutFormInner({
     };
 
     pullAutofill();
-    const soon = window.setTimeout(pullAutofill, 300);
-    const later = window.setTimeout(pullAutofill, 1200);
+    form.addEventListener("focusin", pullAutofill);
+    const timers = [300, 1000, 2500].map((delay) =>
+      window.setTimeout(pullAutofill, delay),
+    );
     return () => {
-      window.clearTimeout(soon);
-      window.clearTimeout(later);
+      form.removeEventListener("focusin", pullAutofill);
+      timers.forEach((timer) => window.clearTimeout(timer));
     };
     // Browser autofill lands after paint; read it into React state once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -403,15 +405,16 @@ function CheckoutFormInner({
           </h2>
           <form
             ref={formRef}
-            name="shipping"
+            name="checkout"
+            method="post"
             autoComplete="on"
             onSubmit={(event) => event.preventDefault()}
             className="relative mt-5 grid gap-3.5 sm:grid-cols-2"
           >
             <Field
               label="Ime"
-              name="given-name"
-              autoComplete="shipping given-name"
+              name="fname"
+              autoComplete="given-name"
               placeholder="Vpiši ime..."
               value={formData.firstName}
               onChange={(v) => updateField("firstName", v)}
@@ -419,8 +422,8 @@ function CheckoutFormInner({
             />
             <Field
               label="Priimek"
-              name="family-name"
-              autoComplete="shipping family-name"
+              name="lname"
+              autoComplete="family-name"
               placeholder="Vpiši priimek..."
               value={formData.lastName}
               onChange={(v) => updateField("lastName", v)}
@@ -439,8 +442,8 @@ function CheckoutFormInner({
             />
             <Field
               label="Telefon"
-              name="tel"
-              autoComplete="shipping tel"
+              name="phone"
+              autoComplete="tel"
               placeholder="Vpiši telefon..."
               value={formData.phone}
               onChange={(v) => updateField("phone", v)}
@@ -451,8 +454,8 @@ function CheckoutFormInner({
             <div className="sm:col-span-2">
               <Field
                 label="Naslov"
-                name="address-line1"
-                autoComplete="shipping address-line1"
+                name="address1"
+                autoComplete="address-line1"
                 placeholder="Vpiši naslov..."
                 value={formData.address}
                 onChange={(v) => updateField("address", v)}
@@ -461,8 +464,8 @@ function CheckoutFormInner({
             </div>
             <Field
               label="Poštna številka"
-              name="postal-code"
-              autoComplete="shipping postal-code"
+              name="zip"
+              autoComplete="postal-code"
               placeholder="Vpiši poštno številko..."
               value={formData.postcode}
               onChange={(v) => updateField("postcode", v)}
@@ -471,8 +474,8 @@ function CheckoutFormInner({
             />
             <Field
               label="Kraj"
-              name="address-level2"
-              autoComplete="shipping address-level2"
+              name="city"
+              autoComplete="address-level2"
               placeholder="Vpiši kraj..."
               value={formData.city}
               onChange={(v) => updateField("city", v)}
@@ -481,11 +484,10 @@ function CheckoutFormInner({
             <input
               type="text"
               name="country"
-              autoComplete="shipping country"
+              autoComplete="country"
               defaultValue="SI"
               tabIndex={-1}
               aria-hidden
-              readOnly
               className="pointer-events-none absolute h-px w-px opacity-0"
             />
           </form>

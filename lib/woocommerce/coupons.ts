@@ -35,6 +35,39 @@ function eligibleLines(items: CartItem[], coupon: CartCoupon) {
   });
 }
 
+const COUPON_TIMEOUT_MS = 12_000;
+const COUPON_ATTEMPTS = 2;
+
+async function fetchCoupons(url: string, auth: string): Promise<WcCoupon[]> {
+  let lastStatus = 0;
+
+  for (let attempt = 1; attempt <= COUPON_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), COUPON_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, {
+        headers: { Authorization: `Basic ${auth}` },
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (res.ok) return (await res.json()) as WcCoupon[];
+      lastStatus = res.status;
+      if (![429, 502, 503, 504].includes(res.status) || attempt === COUPON_ATTEMPTS) {
+        break;
+      }
+    } catch {
+      if (attempt === COUPON_ATTEMPTS) break;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  if (lastStatus === 401 || lastStatus === 403) {
+    throw new CouponError("Trgovina zavrača preverjanje kode.");
+  }
+  throw new CouponError("Kupona trenutno ni mogoče preveriti. Poskusite znova.");
+}
+
 async function findCoupon(code: string): Promise<WcCoupon | null> {
   const baseUrl = process.env.WC_STORE_URL?.replace(/\/$/, "");
   const key = process.env.WC_CONSUMER_KEY;
@@ -44,22 +77,27 @@ async function findCoupon(code: string): Promise<WcCoupon | null> {
   }
 
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
-  const res = await fetch(
-    `${baseUrl}/wp-json/wc/v3/coupons?code=${encodeURIComponent(code)}`,
-    {
-      headers: { Authorization: `Basic ${auth}` },
-      cache: "no-store",
-    },
-  );
-  if (!res.ok) {
-    throw new CouponError("Kupona trenutno ni mogoče preveriti.");
+  const encoded = encodeURIComponent(code);
+  const wanted = code.trim().toLowerCase();
+  const match = (rows: WcCoupon[]) =>
+    rows.find((row) => row.code?.trim().toLowerCase() === wanted) ?? null;
+
+  try {
+    const byCode = await fetchCoupons(
+      `${baseUrl}/wp-json/wc/v3/coupons?code=${encoded}&per_page=5`,
+      auth,
+    );
+    const exact = match(byCode);
+    if (exact || byCode.length === 0) return exact;
+  } catch {
+    // The code filter can fail on a cold WordPress. Search is the fallback.
   }
 
-  const rows = (await res.json()) as WcCoupon[];
-  const wanted = code.trim().toLowerCase();
-  return (
-    rows.find((row) => row.code?.trim().toLowerCase() === wanted) ?? null
+  const bySearch = await fetchCoupons(
+    `${baseUrl}/wp-json/wc/v3/coupons?search=${encoded}&per_page=10`,
+    auth,
   );
+  return match(bySearch);
 }
 
 function toCartCoupon(row: WcCoupon): CartCoupon {
