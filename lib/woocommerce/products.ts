@@ -30,6 +30,13 @@ type WCCategoryRow = {
 
 /** Vercel build cold-starts against WordPress often need more than 20s. */
 const WC_FETCH_TIMEOUT_MS = 45_000;
+/** WordPress often answers 503 while the build hits it in parallel. */
+const WC_RETRYABLE_STATUS = new Set([429, 502, 503, 504]);
+const WC_MAX_ATTEMPTS = 3;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 async function wcFetch<T>(
   endpoint: string,
@@ -41,51 +48,87 @@ async function wcFetch<T>(
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
 
   const { next: nextConfig, signal: userSignal, ...rest } = options;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), WC_FETCH_TIMEOUT_MS);
+  let activeController: AbortController | null = null;
 
   if (userSignal) {
-    if (userSignal.aborted) controller.abort();
-    else {
-      userSignal.addEventListener("abort", () => controller.abort(), {
-        once: true,
-      });
+    if (userSignal.aborted) {
+      throw new Error(`WooCommerce API aborted: ${endpoint}`);
     }
-  }
-
-  try {
-    const res = await fetch(`${baseUrl}/wp-json/wc/v3/${endpoint}`, {
-      ...rest,
-      signal: controller.signal,
-      headers: {
-        Authorization: `Basic ${auth}`,
-        "Content-Type": "application/json",
-        ...rest.headers,
-      },
-      next: {
-        revalidate: revalidateTimes.shop,
-        ...nextConfig,
-        tags: [
-          ...(nextConfig?.tags ?? []),
-          // Keep a shared products tag only when caller didn't set tags
-          ...(!nextConfig?.tags?.length ? [cacheTags.products] : []),
-        ],
-      },
+    userSignal.addEventListener("abort", () => activeController?.abort(), {
+      once: true,
     });
-
-    if (!res.ok) {
-      throw new Error(`WooCommerce API error: ${res.status} ${endpoint}`);
-    }
-
-    return res.json() as Promise<T>;
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new Error(`WooCommerce API timeout after ${WC_FETCH_TIMEOUT_MS}ms: ${endpoint}`);
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeout);
   }
+
+  let lastError: Error | undefined;
+
+  for (let attempt = 1; attempt <= WC_MAX_ATTEMPTS; attempt++) {
+    const controller = new AbortController();
+    activeController = controller;
+    const timeout = setTimeout(() => controller.abort(), WC_FETCH_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(`${baseUrl}/wp-json/wc/v3/${endpoint}`, {
+        ...rest,
+        signal: controller.signal,
+        headers: {
+          Authorization: `Basic ${auth}`,
+          "Content-Type": "application/json",
+          ...rest.headers,
+        },
+        next: {
+          revalidate: revalidateTimes.shop,
+          ...nextConfig,
+          tags: [
+            ...(nextConfig?.tags ?? []),
+            // Keep a shared products tag only when caller didn't set tags
+            ...(!nextConfig?.tags?.length ? [cacheTags.products] : []),
+          ],
+        },
+      });
+
+      if (!res.ok) {
+        const error = new Error(
+          `WooCommerce API error: ${res.status} ${endpoint}`,
+        );
+        if (WC_RETRYABLE_STATUS.has(res.status) && attempt < WC_MAX_ATTEMPTS) {
+          lastError = error;
+          console.warn(
+            `[woocommerce] ${res.status} ${endpoint} (attempt ${attempt}/${WC_MAX_ATTEMPTS})`,
+          );
+          await sleep(500 * attempt);
+          continue;
+        }
+        throw error;
+      }
+
+      return (await res.json()) as T;
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new Error(
+          `WooCommerce API timeout after ${WC_FETCH_TIMEOUT_MS}ms: ${endpoint}`,
+        );
+      }
+      if (
+        error instanceof Error &&
+        error.message.startsWith("WooCommerce API error:")
+      ) {
+        throw error;
+      }
+      lastError = error instanceof Error ? error : new Error(String(error));
+      if (attempt < WC_MAX_ATTEMPTS) {
+        console.warn(
+          `[woocommerce] request failed ${endpoint} (attempt ${attempt}/${WC_MAX_ATTEMPTS})`,
+        );
+        await sleep(500 * attempt);
+        continue;
+      }
+      throw lastError;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  throw lastError ?? new Error(`WooCommerce API error: ${endpoint}`);
 }
 
 /** Fetch every published product (paginated — WC caps at 100/page). */

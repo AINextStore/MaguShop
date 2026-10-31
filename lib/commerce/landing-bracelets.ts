@@ -17,8 +17,14 @@ export async function resolveLandingProduct(
   landing: BraceletLandingDef,
 ): Promise<Product> {
   for (const slug of landing.slugs) {
-    const product = await getProductBySlug(slug);
-    if (product) return product;
+    try {
+      const product = await getProductBySlug(slug);
+      if (product) return product;
+    } catch (error) {
+      // A 503 during static generation must not fail the whole export.
+      // The next slug, the catalog, or the landing fallback still renders.
+      console.error(`[landing] ${slug} lookup failed:`, error);
+    }
   }
 
   const all = await getProducts().catch(() => [] as Product[]);
@@ -36,6 +42,12 @@ export async function loadBraceletLanding(
   return { landing, product, story };
 }
 
-export async function loadAllBraceletLandings(): Promise<LoadedBraceletLanding[]> {
-  return Promise.all(BRACELET_LANDINGS.map((landing) => loadBraceletLanding(landing)));
+export async function loadAllBraceletLandings(): Promise<
+  LoadedBraceletLanding[]
+> {
+  const loaded: LoadedBraceletLanding[] = [];
+  for (const landing of BRACELET_LANDINGS) {
+    loaded.push(await loadBraceletLanding(landing));
+  }
+  return loaded;
 }
