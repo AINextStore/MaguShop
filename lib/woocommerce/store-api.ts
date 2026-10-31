@@ -258,8 +258,8 @@ export async function applyStoreCoupon(
   } catch (error) {
     const already =
       error instanceof StoreApiError &&
-      /already applied|že uporab|woocommerce_rest_cart_coupon_already_applied/i.test(
-        `${error.message} ${error.rawBody}`,
+      /already been applied|already applied|že uveljav|že uporab|coupon_already_applied/i.test(
+        `${error.code} ${error.message} ${error.rawBody}`,
       );
     if (!already) throw error;
     const { data, session: nextSession } = await storeApiFetch<StoreCart>(
