@@ -28,7 +28,8 @@ type WCCategoryRow = {
   parent: number;
 };
 
-const WC_FETCH_TIMEOUT_MS = 20_000;
+/** Vercel build cold-starts against WordPress often need more than 20s. */
+const WC_FETCH_TIMEOUT_MS = 45_000;
 
 async function wcFetch<T>(
   endpoint: string,
@@ -130,8 +131,24 @@ export const getProducts = cache(async (): Promise<Product[]> => {
     return fallbackProducts;
   }
 
-  return await getCachedProducts();
+  try {
+    return await getCachedProducts();
+  } catch (error) {
+    console.error("[woocommerce] getProducts failed, using fallback:", error);
+    return fallbackProducts;
+  }
 });
+
+/**
+ * Live catalog only — throws on timeout/error.
+ * Use for build-time static params so a soft fallback list is not pre-rendered.
+ */
+export async function getLiveProductsOrThrow(): Promise<Product[]> {
+  if (!isWooCommerceConfigured()) {
+    return fallbackProducts;
+  }
+  return getCachedProducts();
+}
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const fetchSlug = resolveProductFetchSlug(slug);

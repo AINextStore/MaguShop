@@ -28,21 +28,34 @@ import {
   isBraceletProduct,
 } from "@/lib/commerce/bracelets";
 import {
+  getLiveProductsOrThrow,
   getProductBySlug,
-  getProductSlugs,
   getProducts,
   pickRelatedProducts,
 } from "@/lib/woocommerce/products";
+import { getAllProductPathSlugs } from "@/config/product-aliases";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export const revalidate = 1800;
+/** Allow on-demand generation when the WooCommerce catalog is unreachable at build. */
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  const slugs = await getProductSlugs();
-  return slugs.map((slug) => ({ slug }));
+  try {
+    const products = await getLiveProductsOrThrow();
+    return getAllProductPathSlugs(products.map((product) => product.slug)).map(
+      (slug) => ({ slug }),
+    );
+  } catch (error) {
+    console.error(
+      "[build] Skipping product static params (WooCommerce unreachable):",
+      error,
+    );
+    return [];
+  }
 }
 
 export async function generateMetadata({
