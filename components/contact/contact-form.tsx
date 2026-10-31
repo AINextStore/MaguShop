@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils/cn";
 
 const subjects = [
@@ -151,9 +150,6 @@ export function ContactForm() {
       <Button type="submit" size="lg" fullWidth disabled={status === "loading"}>
         {status === "loading" ? "Pošiljam..." : "Pošlji sporočilo"}
       </Button>
-      <p className="text-center text-xs text-[var(--color-text-secondary)]">
-        Sporočilo prispe na {siteConfig.contact.email}.
-      </p>
     </form>
   );
 }
