@@ -84,14 +84,17 @@ export function CheckoutForm() {
     city: "",
   });
 
-  const shipping = singleShippingOption(cart.subtotal);
+  const shipping = singleShippingOption(
+    cart.subtotal,
+    cart.coupon?.freeShipping === true,
+  );
   const selectedPayment = paymentMethods.find((m) => m.id === payment);
   const stripeSelected = isStripeMethod(payment);
   const paypalSelected = isPayPalMethod(payment);
 
   const subtotal = cart.subtotal;
   const discount = cart.discount ?? 0;
-  const shippingPrice = cart.coupon?.freeShipping ? 0 : shipping.price;
+  const shippingPrice = shipping.price;
   const fees = selectedPayment?.surcharge ?? 0;
   const total = Math.max(0, subtotal - discount) + shippingPrice + fees;
   const qualifiesFreeShipping = shippingPrice <= 0;
@@ -520,7 +523,7 @@ function CheckoutFormInner({
               </p>
             </div>
             <span className="shrink-0 text-sm font-bold text-[var(--color-accent)]">
-              {shipping.price <= 0 ? "Brezplačno" : formatPrice(shipping.price)}
+              {shippingPrice <= 0 ? "Brezplačno" : formatPrice(shippingPrice)}
             </span>
           </div>
         </section>

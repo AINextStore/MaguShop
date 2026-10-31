@@ -16,6 +16,7 @@ import {
   fetchStoreShippingRates,
   mapStoreCartTotals,
   parseLocalCart,
+  payableMinorUnits,
   pickShippingRate,
   processStoreCheckout,
   readWcSession,
@@ -242,17 +243,37 @@ export async function POST(request: Request) {
       }
     }
 
+    const couponFreeShipping = cart.coupon?.freeShipping === true;
+    if (couponFreeShipping) {
+      const freeRate = extractShippingRates(storeCart).find(
+        (rate) => rate.price <= 0 || rate.rateId.startsWith("free_shipping"),
+      );
+      if (freeRate && !isRateSelected(storeCart, freeRate.rateId)) {
+        ({ cart: storeCart, session } = await selectStoreShippingRate(
+          session,
+          freeRate.packageId,
+          freeRate.rateId,
+        ));
+      }
+    }
+
     // Store API cart totals + local payment surcharge (COD fee is not in the cart).
+    // A free-shipping coupon leaves the 4,99 € flat rate selected, so the charge
+    // uses 0 for delivery even when WooCommerce still reports that rate.
     const storeTotals = mapStoreCartTotals(storeCart);
-    const shippingPrice =
-      selectedRateMeta?.price ?? storeTotals.shipping;
+    const shippingPrice = couponFreeShipping
+      ? 0
+      : (selectedRateMeta?.price ?? storeTotals.shipping);
+    const payableMinor = payableMinorUnits(storeCart, couponFreeShipping);
+    const minorUnit = storeCart.totals.currency_minor_unit ?? 2;
+    const charged = payableMinor / 10 ** minorUnit;
     const paymentSurcharge = getPaymentSurcharge(checkout.payment);
     const totals = {
       subtotal: storeTotals.subtotal,
-      shipping: storeTotals.shipping,
+      shipping: shippingPrice,
       paymentSurcharge,
-      total: storeTotals.total + paymentSurcharge,
-      hasFreeShipping: storeTotals.shipping <= 0,
+      total: Math.round((charged + paymentSurcharge) * 100) / 100,
+      hasFreeShipping: shippingPrice <= 0,
     };
 
     // COD via REST so the 1,99 € fee is on the WooCommerce order (admin + email).
@@ -287,12 +308,21 @@ export async function POST(request: Request) {
     }
 
     if (isStripeMethod(checkout.payment)) {
-      const amount = parseInt(storeCart.totals.total_price || "0", 10);
+      const amount = payableMinor;
       if (!Number.isFinite(amount) || amount <= 0) {
         return NextResponse.json(
           {
             error:
               "Znesek naročila je prazen. Osvežite košarico in poskusite znova.",
+          },
+          { status: 400 },
+        );
+      }
+      if (amount < 50) {
+        return NextResponse.json(
+          {
+            error:
+              "Kartica ne sprejme zneska pod 0,50 €. Izberite plačilo po povzetju ali PayPal.",
           },
           { status: 400 },
         );

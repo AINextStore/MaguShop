@@ -66,6 +66,26 @@ export function mapStoreCartTotals(storeCart: StoreCart) {
   };
 }
 
+/**
+ * Amount to charge, in minor units.
+ * A free-shipping coupon does not remove WooCommerce's flat rate, so that
+ * shipping and its tax are taken off the Store API total.
+ */
+export function payableMinorUnits(
+  storeCart: StoreCart,
+  waiveShipping = false,
+): number {
+  const total = parseInt(storeCart.totals.total_price || "0", 10);
+  if (!Number.isFinite(total)) return 0;
+  if (!waiveShipping) return Math.max(0, total);
+
+  const shipping = parseInt(storeCart.totals.total_shipping || "0", 10);
+  const shippingTax = parseInt(storeCart.totals.total_shipping_tax || "0", 10);
+  const shippingMinor = Number.isFinite(shipping) ? shipping : 0;
+  const shippingTaxMinor = Number.isFinite(shippingTax) ? shippingTax : 0;
+  return Math.max(0, total - shippingMinor - shippingTaxMinor);
+}
+
 export function mapStoreCart(storeCart: StoreCart): Cart {
   const div = minorUnitDivisor(storeCart);
   const items: CartItem[] = storeCart.items.map((item) => ({

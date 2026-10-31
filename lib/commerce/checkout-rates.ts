@@ -8,13 +8,17 @@ import type { ShippingRateOption } from "@/lib/woocommerce/types";
 /** Shown immediately. WooCommerce still picks its matching rate when the order is placed. */
 export const LOCAL_SHIPPING_RATE_ID = "local-delivery";
 
-export function singleShippingOption(subtotal: number): ShippingRateOption {
-  const free = subtotal >= FREE_SHIPPING_THRESHOLD;
+export function singleShippingOption(
+  subtotal: number,
+  couponFreeShipping = false,
+): ShippingRateOption {
+  const freeByThreshold = subtotal >= FREE_SHIPPING_THRESHOLD;
+  const free = couponFreeShipping || freeByThreshold;
   return {
     rateId: LOCAL_SHIPPING_RATE_ID,
     packageId: 0,
     name: "Dostava",
-    description: free
+    description: freeByThreshold
       ? `Brezplačno nad ${formatPrice(FREE_SHIPPING_THRESHOLD)}`
       : "Dostava po Sloveniji",
     price: free ? 0 : STANDARD_SHIPPING_COST,
