@@ -44,9 +44,9 @@ export function CookieConsent() {
     <section
       role="region"
       aria-label="Piškotki"
-      className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-3 sm:px-6 sm:pb-6"
+      className="fixed bottom-0 right-0 z-[70] w-full max-w-md px-3 pb-3 sm:px-6 sm:pb-6"
     >
-      <div className="mx-auto max-w-3xl rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-5 shadow-[0_12px_40px_rgba(15,23,42,0.16)] sm:p-6">
+      <div className="rounded-[18px] border-[0.5px] border-[var(--color-border)] bg-white p-5 shadow-[0_12px_40px_rgba(15,23,42,0.16)] sm:p-6">
         <h2 className="text-base font-bold tracking-[-0.01em] text-[var(--color-text-primary)]">
           Piškotki
         </h2>
