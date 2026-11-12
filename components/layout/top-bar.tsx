@@ -1,44 +1,37 @@
-"use client";
-
-import { NEWSLETTER_OPEN_EVENT } from "@/config/newsletter";
+import { PROMO_CODE, PROMO_PERCENT } from "@/config/promo";
 import { siteConfig } from "@/config/site";
 
 export function TopBar() {
-  function openNewsletter() {
-    window.dispatchEvent(new CustomEvent(NEWSLETTER_OPEN_EVENT));
-  }
-
   return (
     <div className="bg-[var(--color-text-primary)]">
-      <div className="mx-auto flex h-10 max-w-7xl items-center gap-4 px-4 sm:gap-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-10 max-w-7xl items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:px-8">
         <a
           href={`mailto:${siteConfig.contact.email}`}
+          aria-label={`E-pošta: ${siteConfig.contact.email}`}
           className="group flex shrink-0 items-center gap-2 text-white/70 transition-colors hover:text-white"
         >
           <MailIcon />
-          <span className="hidden text-[11px] font-medium tracking-wide sm:inline">
+          <span className="hidden text-[11px] font-medium tracking-wide md:inline">
             {siteConfig.contact.email}
           </span>
         </a>
 
-        <div className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden />
+        <div className="hidden h-4 w-px bg-white/15 md:block" aria-hidden />
 
-        <button
-          type="button"
-          onClick={openNewsletter}
-          className="min-w-0 flex-1 truncate text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-white/90 transition-colors hover:text-white"
-        >
-          Prijavite se na novice — kodo prejmete po e-pošti
-        </button>
+        <p className="min-w-0 flex-1 text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-white/90 sm:tracking-[0.1em]">
+          Koda <span className="text-white">{PROMO_CODE}</span> za{" "}
+          {PROMO_PERCENT}&nbsp;% popust
+        </p>
 
-        <div className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden />
+        <div className="hidden h-4 w-px bg-white/15 md:block" aria-hidden />
 
         <a
           href={siteConfig.contact.phoneHref}
+          aria-label={`Telefon: ${siteConfig.contact.phone}`}
           className="group flex shrink-0 items-center gap-2 text-white/70 transition-colors hover:text-white"
         >
           <PhoneIcon />
-          <span className="text-[11px] font-medium tracking-wide">
+          <span className="hidden text-[11px] font-medium tracking-wide sm:inline">
             {siteConfig.contact.phone}
           </span>
         </a>

@@ -28,7 +28,7 @@ export function ProductCardCart({
       variant="primary"
       fullWidth
       label={compact ? "V košarico" : "Dodaj v košarico"}
-      addedLabel="✓ Dodano"
+      addedLabel="Dodano"
       className="!rounded-xl !font-semibold !shadow-none"
     />
   );

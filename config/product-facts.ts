@@ -2,6 +2,8 @@
  * Structured, citeable product facts for AI / SEO extraction.
  * Keep claims careful: support and comfort language, not medical cure claims.
  */
+import { getMaguStory } from "@/config/magu-story";
+import type { MaguProductStoryContent } from "@/config/magu-story/types";
 
 export interface ProductFactSheet {
   materials: string;
@@ -34,7 +36,7 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
     howToUse:
       "Za hladno terapijo kapo zamrznite približno 30 minut, nato namestite na čelo/glavo 15–20 minut. Za toplotno terapijo segrejte v mikrovalovni pečici približno 10 sekund (preverite temperaturo pred uporabo).",
     timeToRelief:
-      "Hladen občutek in lokalno olajšanje se običajno začutita v prvih 5–15 minutah; hladna terapija traja približno 20–30 minut na sejo.",
+      "Hladen občutek in lokalno olajšanje se običajno začutita v prvih 5–15 minutah; hladna terapija traja približno 20–30 minut naenkrat.",
     sizeFit:
       "Elastična kapa, namenjena večini velikosti glave; tesno se prilega čelu, da blokira svetlobo med počitkom.",
     intendedUse:
@@ -46,7 +48,7 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
     materials:
       "Zunanji sloj: mehak, elastičen tekstil. Notranjost: gel polnilo za hladno in kratko toplotno terapijo.",
     howToUse:
-      "Zamrznite za hladno terapijo ali kratko segrejte v mikrovalovni pečici. Namestite na glavo 15–20 minut na sejo.",
+      "Zamrznite za hladno terapijo ali kratko segrejte v mikrovalovni pečici. Namestite na glavo za 15–20 minut naenkrat.",
     timeToRelief:
       "Lokalno olajšanje se pogosto začuti v 5–15 minutah uporabe; učinek je individualen.",
     sizeFit:
@@ -58,7 +60,7 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
   },
   "terapevtska-zapestnica-z-energijo": {
     materials:
-      "Nerjaveče jeklo; vgrajeni neodimijevi (trajni) magneti približno 1.200–2.000 Gauss (odvisno od modela); nastavljiva zaponka; gladka, polirana površina.",
+      "Nerjaveče jeklo; vgrajeni neodimijevi (trajni) magneti približno 1200–2000 gaussov (odvisno od modela); nastavljiva zaponka; gladka, polirana površina.",
     howToUse:
       "Odprite zaponko, namestite na zapestje (običajno dominantno), prilagodite tako, da se rahlo premika, a ne drsi. Nosite čez dan; snemite pred tuširanjem, če želite ohraniti sijaj.",
     timeToRelief:
@@ -72,7 +74,7 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
   },
   "terapevtska-zapestnica-magu": {
     materials:
-      "Nerjaveče jeklo z neodimijevimi magneti (približno 1.200–2.000 Gauss) in nastavljivo zaponko.",
+      "Nerjaveče jeklo z neodimijevimi magneti (približno 1200–2000 gaussov) in nastavljivo zaponko.",
     howToUse:
       "Namestite na zapestje, prilagodite velikost in nosite kot del vsakodnevne rutine.",
     timeToRelief:
@@ -124,9 +126,45 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
   },
 };
 
-/** Resolve facts by exact slug, then by keyword match, then default. */
+function sentence(text: string): string {
+  const trimmed = text.trim();
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
+/**
+ * Facts for a product that has its own story: built from that story, so the
+ * table can never describe a different product than the page around it.
+ */
+function factsFromStory(story: MaguProductStoryContent): ProductFactSheet {
+  const materials = story.materials
+    .filter((material) => material.name.trim() && material.specs.trim())
+    .map((material) => sentence(`${material.name}: ${material.specs}`))
+    .join(" ");
+  const howToUse = story.howTo.map((step) => sentence(step.text)).join(" ");
+  const first = story.timeline[0];
+
+  return {
+    materials: materials || DEFAULT_FACTS.materials,
+    howToUse: howToUse || DEFAULT_FACTS.howToUse,
+    timeToRelief: first
+      ? `${first.period}: ${sentence(first.text)} Odziv je pri vsakem drugačen.`
+      : "Odziv je pri vsakem drugačen. Ali vam izdelek ustreza, se običajno pokaže v prvih dneh uporabe.",
+    sizeFit:
+      "Če vam velikost ali prileganje ne ustreza, lahko izdelek vrnete v 14 dneh od prevzema.",
+    intendedUse: sentence(story.subtitle),
+    disclaimer: DEFAULT_FACTS.disclaimer,
+  };
+}
+
+/**
+ * Resolve facts by exact slug, then from the product's own story, then by
+ * keyword for products without a story, then default.
+ */
 export function getProductFacts(slug: string): ProductFactSheet {
   if (FACTS_BY_SLUG[slug]) return FACTS_BY_SLUG[slug];
+
+  const story = getMaguStory(slug);
+  if (story) return factsFromStory(story);
 
   const key = slug.toLowerCase();
   if (key.includes("gel-kapa") || key.includes("migren")) {
@@ -135,7 +173,12 @@ export function getProductFacts(slug: string): ProductFactSheet {
   if (key.includes("hematit")) {
     return FACTS_BY_SLUG["hematit-zapestnica-magu"];
   }
-  if (key.includes("prstan")) {
+  // Magnetic rings only; a set of spinning (fidget) rings has no magnets.
+  if (
+    key.includes("prstan") &&
+    !key.includes("fidget") &&
+    !key.includes("vrtljiv")
+  ) {
     return {
       materials: key.includes("bakren") || key.includes("baker")
         ? "Baker z vgrajenimi magneti; nastavljiv obseg; gladka površina za nošenje na prstu."
@@ -151,7 +194,9 @@ export function getProductFacts(slug: string): ProductFactSheet {
         "Prstan ne zdravi bolezni. Pri bolečinah v sklepih se posvetujte z zdravnikom.",
     };
   }
-  if (key.includes("zapestnica")) {
+  // The steel magnetic bracelet sheet fits only that bracelet, not stone or
+  // copper ones; anything else falls through to the general sheet.
+  if (key.includes("terapevtska-zapestnica")) {
     return FACTS_BY_SLUG["terapevtska-zapestnica-z-energijo"];
   }
   if (key.includes("magnetni-pas") || (key.includes("pas") && key.includes("vrat"))) {
@@ -165,7 +210,7 @@ export function factsToSchemaReviewsFriendlyList(facts: ProductFactSheet) {
   return [
     { label: "Materiali / sestava", value: facts.materials },
     { label: "Kako uporabljati", value: facts.howToUse },
-    { label: "Pričakovan čas do olajšanja", value: facts.timeToRelief },
+    { label: "Kaj lahko pričakujete", value: facts.timeToRelief },
     { label: "Velikost / prileganje", value: facts.sizeFit },
     { label: "Namen uporabe", value: facts.intendedUse },
   ] as const;

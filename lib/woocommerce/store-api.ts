@@ -12,6 +12,8 @@ import {
   emptyCart as emptyLocalCart,
   recalculateCart,
   removeLocalCartItem,
+  sanitizeCartCoupon,
+  sanitizeCartItems,
   updateLocalCartItem,
   type CartProductSnapshot,
 } from "@/lib/commerce/local-cart";
@@ -35,15 +37,16 @@ export function parseLocalCart(raw: string | undefined): Cart {
     return emptyCart();
   }
   try {
-    const parsed = JSON.parse(raw) as Cart;
-    return parsed.items ? normalizeCart(parsed) : emptyCart();
+    const parsed = JSON.parse(raw) as { items?: unknown; coupon?: unknown } | null;
+    if (!parsed || typeof parsed !== "object") return emptyCart();
+    // The cookie is editable in the browser, so every field is rebuilt.
+    return recalculateCart(
+      sanitizeCartItems(parsed.items),
+      sanitizeCartCoupon(parsed.coupon),
+    );
   } catch {
     return emptyCart();
   }
-}
-
-function normalizeCart(cart: Cart): Cart {
-  return recalculateCart(cart.items ?? [], cart.coupon ?? null);
 }
 
 export function emptyCart(): Cart {
@@ -232,16 +235,16 @@ export function formatStoreApiError(status: number, errorBody: string): string {
       return "Težava z dostavo. Posodobite način dostave in poskusite znova.";
     }
     if (message) {
-      return message;
+      // WooCommerce messages can carry markup; the shopper gets plain text.
+      const plain = message.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+      if (plain) return plain.slice(0, 300);
     }
   } catch {
     // Fall through.
   }
 
-  if (errorBody) {
-    return `Store API error: ${status} ${errorBody}`;
-  }
-  return `Store API error: ${status}`;
+  // The raw body stays on the error object for server logs only.
+  return "Trgovina trenutno ne odgovarja. Poskusite znova čez nekaj minut.";
 }
 
 export async function applyStoreCoupon(

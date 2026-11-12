@@ -9,7 +9,7 @@ import {
 const amethystStory: MaguProductStoryContent = defineStory({
   displayName: "Ametist zapestnica MAGU",
   subtitle:
-    "Vijolični ametist v zapestnici za večerni čas — tradicionalno povezan z umirjanjem, brez tablet in brez obljub o spanju.",
+    "Vijolični ametist v zapestnici za večerni čas – tradicionalno povezan z umirjanjem, brez tablet in brez obljub o spanju.",
   socialProofLabel: "Za večerni ritual",
   highlights: [
     "Brušene kroglice naravnega ametista",
@@ -26,7 +26,7 @@ const amethystStory: MaguProductStoryContent = defineStory({
     {
       icon: "heart",
       title: "Mehak vijolični ton",
-      text: "Diskreten nakit, ki ga lahko nosite zvečer doma ali pod rokavom — brez ceremonije in brez dodatkov.",
+      text: "Diskreten nakit, ki ga lahko nosite zvečer doma ali pod rokavom – brez ceremonije in brez dodatkov.",
     },
     {
       icon: "leaf",
@@ -36,7 +36,7 @@ const amethystStory: MaguProductStoryContent = defineStory({
     {
       icon: "check",
       title: "Enostavno nošenje",
-      text: "Elastična nit, ki se prilega večini zapestij. Zjutraj jo snamete enako hitro, kot ste jo nadeli.",
+      text: "Elastična nit, ki se prilega večini zapestij. Zjutraj jo snamete prav tako hitro, kot ste jo nadeli.",
     },
   ],
   materials: [
@@ -52,7 +52,7 @@ const amethystStory: MaguProductStoryContent = defineStory({
       text: "Ko zaključite dan, zapestnico nadenite na zapestje, ki vam je udobnejše. Naj ne tišči.",
     },
     {
-      title: "Pustite jo čez noč ali jo snamite",
+      title: "Pustite jo čez noč ali jo snemite",
       text: "Nekateri jo nosijo samo v večernem ritualu, drugi tudi med spanjem. Izberite, kar vam je prijetno.",
     },
     {
@@ -117,7 +117,7 @@ const amethystStory: MaguProductStoryContent = defineStory({
 const labradoriteStory: MaguProductStoryContent = defineStory({
   displayName: "Labradorit zapestnica MAGU",
   subtitle:
-    "Siv kamen z modro-zlatim prelivom, tradicionalno povezan z občutkom umirjenosti — tih nakit za dneve, ko želite manj hrupa.",
+    "Siv kamen z modro-zlatim prelivom, tradicionalno povezan z občutkom umirjenosti – tih nakit za dneve, ko želite manj hrupa.",
   socialProofLabel: "Tih spremljevalec dneva",
   highlights: [
     "Labradorit z modro-zlatim prelivom",

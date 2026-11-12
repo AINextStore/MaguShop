@@ -5,6 +5,7 @@ import {
   type ShippingMethodId,
 } from "@/config/shipping";
 import { calculateShippingCost } from "@/lib/commerce/shipping";
+import { limitRequests } from "@/lib/security/rate-limit";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import {
   getFallbackPaymentMethods,
@@ -46,8 +47,9 @@ function validateAddress(body: Partial<ShippingRequest>): string | null {
   ] as const;
 
   for (const field of required) {
-    if (!body[field]?.trim()) {
-      return `Manjka obvezen podatek: ${field}`;
+    const value = body[field];
+    if (typeof value !== "string" || !value.trim() || value.length > 120) {
+      return "Vnesite celoten naslov za dostavo.";
     }
   }
 
@@ -66,7 +68,11 @@ function localDemoRates(subtotal: number) {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as Partial<ShippingRequest>;
+  const limited = limitRequests(request, "shipping", 30, 10 * 60 * 1000);
+  if (limited) return limited;
+
+  const body = ((await request.json().catch(() => null)) ??
+    {}) as Partial<ShippingRequest>;
   const validationError = validateAddress(body);
   if (validationError) {
     return NextResponse.json({ error: validationError }, { status: 400 });
@@ -167,8 +173,10 @@ export async function POST(request: Request) {
       totals: mapStoreCartTotals(storeCart),
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Shipping rates failed";
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error("[shipping] failed:", error);
+    return NextResponse.json(
+      { error: "Možnosti dostave trenutno ni mogoče naložiti. Poskusite znova." },
+      { status: 502 },
+    );
   }
 }

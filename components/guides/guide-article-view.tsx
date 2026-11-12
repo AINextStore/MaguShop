@@ -168,7 +168,7 @@ export function GuideArticleView({
               Poiščite pripomoček za svojo bolečino
             </p>
             <p className="mt-2 text-sm text-white/65">
-              Gel kape, podpora za vrat, zapestnice – z 14-dnevnim vračilom.
+              Gel kape, podpora za vrat, zapestnice – s 14-dnevnim vračilom.
             </p>
             <Link href="/trgovina/" className="mt-5 block">
               <Button

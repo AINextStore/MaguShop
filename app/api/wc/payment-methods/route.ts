@@ -25,8 +25,10 @@ export async function GET() {
       stripePublishableKey,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Payment methods failed";
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error("[payment-methods] failed:", error);
+    return NextResponse.json(
+      { error: "Načinov plačila trenutno ni mogoče naložiti." },
+      { status: 502 },
+    );
   }
 }

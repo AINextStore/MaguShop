@@ -130,7 +130,7 @@ export function ReturnForm() {
           label="Ime in priimek"
           name="name"
           autoComplete="name"
-          placeholder="Vpiši ime in priimek..."
+          placeholder="Vpišite ime in priimek"
           value={form.name}
           onChange={(v) => update("name", v)}
           required
@@ -140,7 +140,7 @@ export function ReturnForm() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="Vpiši e-pošto..."
+          placeholder="Vpišite e-pošto"
           value={form.email}
           onChange={(v) => update("email", v)}
           required
@@ -150,7 +150,7 @@ export function ReturnForm() {
           name="phone"
           type="tel"
           autoComplete="tel"
-          placeholder="Vpiši telefon..."
+          placeholder="Vpišite telefon"
           value={form.phone}
           onChange={(v) => update("phone", v)}
           required
@@ -159,7 +159,7 @@ export function ReturnForm() {
           label="Številka naročila"
           name="orderNumber"
           autoComplete="off"
-          placeholder="Vpiši številko naročila..."
+          placeholder="Vpišite številko naročila"
           value={form.orderNumber}
           onChange={(v) => update("orderNumber", v)}
           required
@@ -170,7 +170,7 @@ export function ReturnForm() {
         label="Izdelek"
         name="product"
         autoComplete="off"
-        placeholder="Vpiši izdelek..."
+        placeholder="Vpišite izdelek"
         value={form.product}
         onChange={(v) => update("product", v)}
         required
@@ -196,7 +196,7 @@ export function ReturnForm() {
         label="IBAN"
         name="iban"
         autoComplete="off"
-        placeholder="Vpiši IBAN, če želite vračilo kupnine..."
+        placeholder="Vpišite IBAN za vračilo kupnine"
         value={form.iban}
         onChange={(v) => update("iban", v)}
       />

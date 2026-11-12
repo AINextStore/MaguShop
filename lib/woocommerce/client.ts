@@ -1,3 +1,4 @@
+import { sanitizeHtml } from "@/lib/security/sanitize-html";
 import type { WCProduct, Product } from "./types";
 
 export function isPublishedWCProduct(product: WCProduct): boolean {
@@ -44,8 +45,8 @@ export function mapWCProduct(p: WCProduct): Product {
     id: p.id,
     name: p.name,
     slug: p.slug,
-    description: p.description,
-    shortDescription: p.short_description,
+    description: sanitizeHtml(p.description),
+    shortDescription: sanitizeHtml(p.short_description),
     sku: p.sku,
     price,
     regularPrice,

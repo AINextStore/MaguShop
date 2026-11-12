@@ -2,12 +2,11 @@ import { siteConfig } from "@/config/site";
 import type { ProductFactSheet } from "@/config/product-facts";
 import type { Product } from "@/lib/woocommerce/types";
 
-export type SchemaReview = {
-  name: string;
-  rating: number;
-  text: string;
-  datePublished?: string;
-};
+/*
+ * Reviews are marked up for search engines only from WooCommerce ratings
+ * (aggregateRating below). The review texts written into this codebase are
+ * shown on the page but are not published as structured data.
+ */
 
 function stripHtml(html: string) {
   return html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
@@ -22,7 +21,6 @@ function absoluteUrl(path: string) {
 export function productJsonLd(
   product: Product,
   options?: {
-    reviews?: SchemaReview[];
     facts?: ProductFactSheet | null;
     displayName?: string;
   },
@@ -31,7 +29,6 @@ export function productJsonLd(
   const description = stripHtml(
     product.shortDescription || product.description || "",
   );
-  const reviews = options?.reviews ?? [];
   const facts = options?.facts;
 
   const additionalProperty = facts
@@ -48,7 +45,7 @@ export function productJsonLd(
         },
         {
           "@type": "PropertyValue",
-          name: "Pričakovan čas do olajšanja",
+          name: "Kaj lahko pričakujete",
           value: facts.timeToRelief,
         },
         {
@@ -103,25 +100,6 @@ export function productJsonLd(
         worstRating: "1",
       },
     }),
-    ...(reviews.length > 0 && {
-      review: reviews.map((review) => ({
-        "@type": "Review",
-        reviewRating: {
-          "@type": "Rating",
-          ratingValue: review.rating,
-          bestRating: "5",
-          worstRating: "1",
-        },
-        author: {
-          "@type": "Person",
-          name: review.name,
-        },
-        reviewBody: review.text,
-        ...(review.datePublished && {
-          datePublished: review.datePublished,
-        }),
-      })),
-    }),
     ...(additionalProperty && { additionalProperty }),
   };
 }
@@ -149,8 +127,8 @@ export function organizationJsonLd() {
       contactType: "customer service",
       email: siteConfig.contact.email,
       telephone: siteConfig.contact.phoneHref.replace("tel:", ""),
-      availableLanguage: ["Slovenian", "English"],
-      areaServed: "EU",
+      availableLanguage: ["Slovenian"],
+      areaServed: "SI",
     },
     sameAs: [siteConfig.social.facebook].filter(Boolean),
     logo: absoluteUrl("/brand/magu-logo.png"),
@@ -205,41 +183,6 @@ export function faqJsonLd(
         "@type": "Answer",
         text: item.answer,
       },
-    })),
-  };
-}
-
-export function reviewJsonLd(params: {
-  itemName: string;
-  itemUrl: string;
-  reviews: SchemaReview[];
-  aggregateRating?: { ratingValue: number; reviewCount: number };
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: params.itemName,
-    url: params.itemUrl,
-    ...(params.aggregateRating && {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: params.aggregateRating.ratingValue.toFixed(1),
-        reviewCount: params.aggregateRating.reviewCount,
-        bestRating: "5",
-        worstRating: "1",
-      },
-    }),
-    review: params.reviews.map((review) => ({
-      "@type": "Review",
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: review.rating,
-        bestRating: "5",
-        worstRating: "1",
-      },
-      author: { "@type": "Person", name: review.name },
-      reviewBody: review.text,
-      ...(review.datePublished && { datePublished: review.datePublished }),
     })),
   };
 }

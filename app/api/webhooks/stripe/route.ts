@@ -95,7 +95,7 @@ export async function POST(req: Request): Promise<NextResponse> {
   } catch (err) {
     console.error("[stripe webhook] signature verification failed:", err);
     return NextResponse.json(
-      { error: `Webhook verification failed: ${(err as Error).message}` },
+      { error: "Webhook verification failed" },
       { status: 400 },
     );
   }

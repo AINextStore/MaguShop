@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MaguLogo } from "@/components/brand/magu-logo";
+import { CookieSettingsButton } from "@/components/layout/cookie-settings-button";
 import { PaymentMethodsBar } from "@/components/trust/payment-methods-bar";
 import { footerNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
@@ -9,13 +10,21 @@ export function Footer({
 }: {
   shopCategories?: Array<{ name: string; slug: string }>;
 }) {
+  // A category with the same name as a fixed link would list it twice.
+  const fixedLabels = new Set<string>(
+    footerNav.shop.map((link) => link.label.toLowerCase()),
+  );
   const shopLinks = [
     ...footerNav.shop,
-    ...shopCategories.map((category) => ({
-      label: category.name,
-      href: `/product-category/${category.slug}/`,
-    })),
+    ...shopCategories
+      .filter((category) => !fixedLabels.has(category.name.toLowerCase()))
+      .map((category) => ({
+        label: category.name,
+        href: `/product-category/${category.slug}/`,
+      })),
   ];
+  // The company name already ends with a full stop ("s.p.").
+  const companyName = siteConfig.company.name.replace(/\.$/, "");
   return (
     <footer className="relative bg-midnight text-white">
       <div
@@ -61,15 +70,16 @@ export function Footer({
             className="lg:col-span-4"
             title="Pravne informacije"
             links={footerNav.legal}
-          />
+          >
+            <CookieSettingsButton className="text-left text-white/75 transition-colors hover:text-white" />
+          </FooterColumn>
         </div>
       </div>
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-white/45 sm:flex-row sm:px-6 lg:px-8">
           <p>
-            © {new Date().getFullYear()} {siteConfig.company.name}. Vse pravice
-            pridržane.
+            © {new Date().getFullYear()} {companyName}. Vse pravice pridržane.
           </p>
           <p className="text-center text-xs sm:text-right">
             {siteConfig.company.address}
@@ -84,10 +94,13 @@ function FooterColumn({
   title,
   links,
   className,
+  children,
 }: {
   title: string;
   links: ReadonlyArray<{ label: string; href: string }>;
   className?: string;
+  /** Extra last entry that is not a link, e.g. a button. */
+  children?: React.ReactNode;
 }) {
   return (
     <div className={className}>
@@ -103,6 +116,7 @@ function FooterColumn({
             </Link>
           </li>
         ))}
+        {children && <li>{children}</li>}
       </ul>
     </div>
   );

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { getRobotsMetadata } from "@/lib/seo/indexing";
 
+/** Shown when a page is shared and has no picture of its own. */
+const DEFAULT_SHARE_IMAGE = "/signature/gel-kapa.jpg";
+
 interface PageMetadataOptions {
   title: string;
   description?: string;
@@ -18,7 +21,7 @@ export function buildPageMetadata({
   noIndex = false,
 }: PageMetadataOptions): Metadata {
   const url = `${siteConfig.url}${path}`;
-  const ogImage = image ?? `${siteConfig.url}/og-default.jpg`;
+  const ogImage = image ?? `${siteConfig.url}${DEFAULT_SHARE_IMAGE}`;
 
   return {
     title,
@@ -33,7 +36,7 @@ export function buildPageMetadata({
       siteName: siteConfig.name,
       title,
       description,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+      images: [{ url: ogImage, alt: title }],
     },
     twitter: {
       card: "summary_large_image",

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { limitRequests } from "@/lib/security/rate-limit";
 import { CouponError, applyCouponCode, removeCoupon } from "@/lib/woocommerce/coupons";
 import { CART_COOKIE, parseLocalCart } from "@/lib/woocommerce/store-api";
 
@@ -18,12 +19,21 @@ function withCart(cart: ReturnType<typeof parseLocalCart>) {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { code?: string } | null;
+  // Slows down guessing of coupon codes from one address.
+  const limited = limitRequests(request, "coupon", 12, 10 * 60 * 1000);
+  if (limited) return limited;
+
+  const body = (await request.json().catch(() => null)) as { code?: unknown } | null;
+  const code = typeof body?.code === "string" ? body.code.trim() : "";
+  if (code.length > 64) {
+    return NextResponse.json({ error: "Te kode ni v trgovini." }, { status: 400 });
+  }
+
   const cookieStore = await cookies();
   const cart = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
 
   try {
-    return withCart(await applyCouponCode(cart, body?.code ?? ""));
+    return withCart(await applyCouponCode(cart, code));
   } catch (error) {
     const message =
       error instanceof CouponError

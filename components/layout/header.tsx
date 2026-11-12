@@ -7,6 +7,7 @@ import { MaguLogo } from "@/components/brand/magu-logo";
 import { mainNav } from "@/config/navigation";
 import { useCart } from "@/hooks/use-cart";
 import { cn } from "@/lib/utils/cn";
+import { countLabel, ITEM_FORMS } from "@/lib/utils/plural";
 import { MobileNav } from "./mobile-nav";
 import { TopBar } from "./top-bar";
 
@@ -84,7 +85,7 @@ export function Header() {
               type="button"
               onClick={openCart}
               className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent)]"
-              aria-label={`Košarica, ${cart.itemCount} izdelkov`}
+              aria-label={`Košarica, ${countLabel(cart.itemCount, ITEM_FORMS)}`}
             >
               <CartIcon />
               {cart.itemCount > 0 && (

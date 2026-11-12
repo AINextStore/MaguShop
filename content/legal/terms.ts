@@ -34,11 +34,11 @@ export const termsContent: LegalPageContent = {
   description:
     "Splošni pogoji poslovanja spletne trgovine Magu Shop – pravice kupcev, plačilo, dostava in reklamacije.",
   path: "/splosni-pogoji-poslovanja/",
-  updatedAt: "8. 10. 2026",
+  updatedAt: "12. 11. 2026",
   sections: [
     {
       content: `
-        <p>Splošni pogoji spletne trgovine so v lasti podjetja Spletna trgovina MAGU SHOP, Grega Jerič s.p. in so sestavljeni v skladu z Zakonom o varstvu potrošnikov (ZVPot), na podlagi priporočil GZS in mednarodnih kodeksov za elektronsko poslovanje.</p>
+        <p>Splošni pogoji spletne trgovine so v lasti podjetja Spletna trgovina MAGU SHOP, Grega Jerič s.p. in so sestavljeni v skladu z Zakonom o varstvu potrošnikov (ZVPot-1), na podlagi priporočil GZS in mednarodnih kodeksov za elektronsko poslovanje.</p>
         <p>Splošni pogoji poslovanja obravnavajo delovanje spletne trgovine www.magushop.si, pravice uporabnika ter poslovni odnos med ponudnikom in kupcem. Z uporabo spletne trgovine www.magushop.si se strinjate z vsemi spodaj navedenimi prodajnimi pogoji.</p>
       `,
     },
@@ -59,7 +59,7 @@ export const termsContent: LegalPageContent = {
       title: "2. Postopek nakupa",
       content: `
         <p>Kupec izbere artikel, ki ga želi kupiti in ga doda v košarico. V košarici kot tudi na zaključku nakupa ima kupec možnost spreminjati količino artiklov in odstraniti artikel.</p>
-        <p>Na zaključku nakupa mora kupec vpisati svoje podatke (ime in priimek, naslov, telefonsko številko in elektronski naslov). Kupec izbere vrsto dostave in način plačila. Pri plačilu po povzetju kupec doplača ${codSurcharge} vključno z DDV ob plačilu kurirju ob dostavi. Nakup potrdi s klikom na »Kupi zdaj«.</p>
+        <p>Na zaključku nakupa mora kupec vpisati svoje podatke (ime in priimek, naslov, telefonsko številko in elektronski naslov). Kupec izbere vrsto dostave in način plačila. Pri plačilu po povzetju kupec doplača ${codSurcharge}, znesek naročila pa plača kurirju ob dostavi. Nakup potrdi s klikom na »Kupi zdaj«.</p>
         <p>Po potrditvi nakupa se uporabniku prikaže potrditvena stran s številko naročila. Naročene izdelke ponudnik pošilja s Pošto Slovenije ali prek podjetja GLS kot odkupno pošiljko.</p>
       `,
     },
@@ -67,7 +67,7 @@ export const termsContent: LegalPageContent = {
       title: "2.1 Način plačila in cene",
       content: `
         <p>V spletni trgovini www.magushop.si ponudnik omogoča ${paymentMethodsSentence()}.</p>
-        <p>Cene, navedene na spletni strani, ne vključujejo poštnine. Poštnina znaša ${shippingCost} ne glede na izbran način plačila. Za naročila nad ${freeShippingFrom} je poštnina brezplačna. Vse cene so v evrih. Vse znižane cene veljajo do razprodaje zalog.</p>
+        <p>Cene, navedene na spletni strani, ne vključujejo poštnine. Poštnina znaša ${shippingCost} ne glede na izbran način plačila. Za naročila nad ${freeShippingFrom} je poštnina brezplačna. Vse cene so v evrih in so končne. Ponudnik ni zavezanec za DDV, zato DDV ni obračunan. Vse znižane cene veljajo do razprodaje zalog.</p>
         <p>Ponudnik si pridržuje pravico do dnevnih sprememb cen, razen če ni drugače navedeno.</p>
       `,
     },
@@ -87,7 +87,7 @@ export const termsContent: LegalPageContent = {
     {
       title: "3.1 Garancija in stvarna napaka",
       content: `
-        <p>Artikli imajo garancijo, če je tako navedeno na garancijskem listu ali na računu. Potrošnik lahko napake uveljavlja iz naslova garancije ali stvarne napake v skladu z ZVPot.</p>
+        <p>Artikli imajo garancijo, če je tako navedeno na garancijskem listu ali na računu. Potrošnik lahko napake uveljavlja iz naslova garancije ali neskladnosti blaga (stvarne napake) v skladu z ZVPot-1. Prodajalec odgovarja za neskladnost, ki se pokaže v dveh letih od dobave blaga.</p>
         <p>Potrošnik, ki je pravilno obvestil prodajalca o napaki, ima pravico zahtevati: odpravo napake, vrnitev dela plačanega zneska, zamenjavo blaga ali vrnitev plačanega zneska.</p>
       `,
     },
@@ -95,8 +95,7 @@ export const termsContent: LegalPageContent = {
       title: "3.2 Poškodovane pošiljke in pritožbe",
       content: `
         <p>Če ste ob prevzemu opazili fizično poškodbo paketa, morate sprožiti postopek reklamacije pri dostavni službi in izpolniti Zapisnik o poškodovani pošiljki. Priporočamo, da paket odprete v prisotnosti kurirja.</p>
-        <p>Pritožbe oddajte prek e-poštnega naslova <a href="mailto:info@magushop.si">info@magushop.si</a>. Podjetje Spletna trgovina MAGU SHOP, Grega Jerič s.p. ne priznava nobenega IRPS izvajalca.</p>
-        <p>Platforma EU za spletno reševanje potrošniških sporov: <a href="https://ec.europa.eu/consumers/odr/main/index.cfm?event=main.home2.show&amp;lng=EN" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a></p>
+        <p>Pritožbe oddajte prek e-poštnega naslova <a href="mailto:info@magushop.si">info@magushop.si</a>. Podjetje Spletna trgovina MAGU SHOP, Grega Jerič s.p. ne priznava nobenega izvajalca izvensodnega reševanja potrošniških sporov (IRPS) kot pristojnega za reševanje potrošniškega spora.</p>
       `,
     },
     {

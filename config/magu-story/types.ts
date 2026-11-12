@@ -85,7 +85,7 @@ export const sharedShippingFaq: MaguFaqItem[] = [
   {
     question: "Kako hitro prejmem naročilo?",
     answer:
-      "Pošiljamo v 1–2 delovnih dneh po Sloveniji.",
+      "Naročila odpremimo v 1–2 delovnih dneh. Dostava po Sloveniji nato običajno traja še 1–3 delovne dni.",
   },
   {
     question: "Ali lahko izdelek vrnem?",
@@ -124,10 +124,18 @@ export function guaranteeFor(productLabel: string) {
   };
 }
 
+/** Adjective forms for labels that are used as a noun pair elsewhere. */
+const FAQ_LABEL: Record<string, string> = {
+  "ametist zapestnica": "ametistna zapestnica",
+  "labradorit zapestnica": "labradoritna zapestnica",
+  "hematit zapestnica": "hematitna zapestnica",
+};
+
 export function notMedicineFaq(productLabel: string): MaguFaqItem {
+  const label = FAQ_LABEL[productLabel] ?? productLabel;
   return {
-    question: `Ali ${productLabel} zdravi bolečine?`,
-    answer: `Ne. ${productLabel} ni zdravilo in ne zdravi bolezni. Lahko nudi oporo in občutek udobja; pri vztrajnih težavah se posvetujte z zdravnikom.`,
+    question: `Ali ${label} zdravi bolečine?`,
+    answer: `Ne. ${label.charAt(0).toUpperCase()}${label.slice(1)} ni zdravilo in ne zdravi bolezni. Lahko nudi oporo in občutek udobja; pri vztrajnih težavah se posvetujte z zdravnikom.`,
   };
 }
 

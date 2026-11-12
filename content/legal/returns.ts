@@ -5,7 +5,7 @@ export const returnsContent: LegalPageContent = {
   description:
     "Informacije o odstopu od pogodbe, reklamacijah, garanciji in vračilih v Magu Shop.",
   path: "/reklamacije-in-vracila/",
-  updatedAt: "15. maj 2022",
+  updatedAt: "12. november 2026",
   sections: [
     {
       title: "Odstop potrošnika od pogodbe",
@@ -23,9 +23,15 @@ export const returnsContent: LegalPageContent = {
       `,
     },
     {
+      title: "Neskladnost blaga (stvarna napaka)",
+      content: `
+        <p>Če izdelek ni tak, kot je bil opisan, ali ne deluje pravilno, nam to sporočite na <a href="mailto:info@magushop.si">info@magushop.si</a> ali z <a href="/obrazec-za-reklamacije/">obrazcem za reklamacije</a>. Za neskladnost blaga odgovarjamo dve leti od dobave. Zahtevate lahko popravilo ali zamenjavo, v primerih, ki jih določa zakon, pa znižanje kupnine ali vračilo plačanega zneska.</p>
+      `,
+    },
+    {
       title: "Garancija",
       content: `
-        <p>Na vse elektronske naprave v naši ponudbi imamo najmanj 12 mesecev garancije.</p>
+        <p>Na izdelke z baterijo ali električnimi deli (na primer masažer ali pas z vibracijo) velja najmanj 12 mesecev garancije.</p>
         <p>Garancija ne velja v primeru:</p>
         <ul>
           <li>fizične poškodbe</li>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
+import { limitRequests } from "@/lib/security/rate-limit";
 
 const INBOX = siteConfig.contact.email;
 
@@ -32,22 +33,44 @@ async function sendViaWordPress(payload: {
   return res.ok;
 }
 
-export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as {
-    name?: string;
-    email?: string;
-    subject?: string;
-    message?: string;
-  } | null;
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
 
-  const name = body?.name?.trim() ?? "";
-  const email = body?.email?.trim() ?? "";
-  const subject = body?.subject?.trim() || "Splošno vprašanje";
-  const message = body?.message?.trim() ?? "";
+export async function POST(request: Request) {
+  const limited = limitRequests(request, "contact", 5, 10 * 60 * 1000);
+  if (limited) return limited;
+
+  const body = ((await request.json().catch(() => null)) ?? {}) as Record<
+    string,
+    unknown
+  >;
+
+  // Hidden field that people never see or fill in. A filled value means a
+  // script; it gets the same answer as a real send so it learns nothing.
+  if (text(body.website)) {
+    return NextResponse.json({ success: true });
+  }
+
+  const name = text(body.name);
+  const email = text(body.email);
+  const subject = text(body.subject) || "Splošno vprašanje";
+  const message = text(body.message);
 
   if (!name || !isValidEmail(email) || !message) {
     return NextResponse.json(
-      { error: "Manjkajo obvezna polja" },
+      { error: "Manjkajo obvezna polja." },
+      { status: 400 },
+    );
+  }
+  if (
+    name.length > 100 ||
+    email.length > 120 ||
+    subject.length > 150 ||
+    message.length > 4000
+  ) {
+    return NextResponse.json(
+      { error: "Sporočilo je predolgo. Skrajšajte ga in poskusite znova." },
       { status: 400 },
     );
   }
@@ -66,5 +89,5 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ success: true, to: INBOX });
+  return NextResponse.json({ success: true });
 }

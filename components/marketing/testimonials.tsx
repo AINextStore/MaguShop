@@ -18,9 +18,9 @@ export function Testimonials({
   return (
     <Section variant="muted">
       <SectionHeader
-        label="Resnične zgodbe"
+        label="Mnenja kupcev"
         title="Njihove besede povedo več kot naše"
-        description="Vsako mnenje je od kupca, ki je bil na začetku prav tam, kjer ste vi zdaj."
+        description="Izbrana mnenja kupcev o izdelkih, ki jih uporabljajo doma."
       />
       <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((t) => (
@@ -64,13 +64,8 @@ export function TestimonialCard({
           <cite className="not-italic text-sm font-semibold text-[var(--color-text-primary)]">
             {testimonial.name}
           </cite>
-          <p className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
-            <InlineIcon
-              name="check"
-              size={11}
-              className="text-[var(--color-accent)]"
-            />
-            Preverjen nakup · {testimonial.product}
+          <p className="text-xs text-[var(--color-text-secondary)]">
+            {testimonial.product}
           </p>
         </div>
       </footer>

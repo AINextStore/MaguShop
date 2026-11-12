@@ -43,7 +43,7 @@ const expertise = [
   },
   {
     title: "Kaj preizkušamo",
-    text: "Ocenjujemo prileganje, material, navodila za uporabo, občutek pri kratkih in daljših sejah ter ali je rezultat dovolj jasen, da ga kupec lahko preveri v 14 dneh vračila.",
+    text: "Ocenjujemo prileganje, material, navodila za uporabo, občutek pri krajši in daljši uporabi ter ali je rezultat dovolj jasen, da ga kupec lahko preveri v 14 dneh, ko izdelek še lahko vrne.",
   },
   {
     title: "Zdravstvene trditve – jasne meje",
@@ -58,7 +58,7 @@ const expertise = [
 const stats = [
   { value: siteConfig.stats.customers, label: "Zadovoljnih kupcev" },
   { value: siteConfig.stats.rating, label: "Povprečna ocena" },
-  { value: siteConfig.stats.countries, label: "Držav dostave" },
+  { value: "14 dni", label: "Za vračilo" },
 ];
 
 export default function AboutPage() {
@@ -86,7 +86,7 @@ export default function AboutPage() {
               zdravil.
             </p>
             <p className="mt-4 leading-relaxed text-[var(--color-text-secondary)]">
-              Zaupa nam že več kot {siteConfig.stats.customers} kupcev. Naš
+              Zaupa nam že več kot {siteConfig.stats.customersPlain} kupcev. Naš
               kriterij ostaja enak: izdelek mora prestati naš test vsakdana, preden
               pride v trgovino.
             </p>
@@ -97,8 +97,8 @@ export default function AboutPage() {
 
           <div className="card-premium relative aspect-[4/3] overflow-hidden rounded-[1.75rem]">
             <Image
-              src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&q=80"
-              alt="Magu Shop – naravno lajšanje bolečin"
+              src="/signature/gel-kapa.jpg"
+              alt="Gel kapa za migreno Magu med uporabo"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -126,7 +126,7 @@ export default function AboutPage() {
           <SectionHeader
             label="Strokovnost in zaupanje"
             title="Kako delamo – in česa ne obljubljamo"
-            description="Jasni signali za kupce in iskalnike: testiranje, meje trditev in odgovornost podjetja."
+            description="Kako izdelke preizkusimo, kaj o njih trdimo in kdo stoji za trgovino."
           />
           <div className="mt-12 grid gap-5 md:grid-cols-2">
             {expertise.map((item) => (

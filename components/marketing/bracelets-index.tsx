@@ -27,7 +27,7 @@ export function BraceletsIndex({ bracelets }: BraceletsIndexProps) {
           </p>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--color-text-secondary)]">
             Ni zdravilo in ne zdravi bolezni. Gre za naravno podporo in občutek
-            opore pri nošenju – z 14-dnevnim vračilom, če vam ne ustreza.
+            opore pri nošenju – s 14-dnevnim vračilom, če vam ne ustreza.
           </p>
         </Container>
       </section>

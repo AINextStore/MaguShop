@@ -2,9 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { CookieConsent } from "@/components/layout/cookie-consent";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { NewsletterCapture } from "@/components/marketing/newsletter-capture";
 
 export function AppShell({
   children,
@@ -20,9 +20,9 @@ export function AppShell({
     <>
       {!isLanding && <Header />}
       <main className="min-w-0 flex-1">{children}</main>
-      {!isLanding && <NewsletterCapture />}
       {!isLanding && <Footer shopCategories={shopCategories} />}
       {!isLanding && <CartDrawer />}
+      {!isLanding && <CookieConsent />}
     </>
   );
 }

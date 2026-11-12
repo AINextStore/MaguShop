@@ -3,6 +3,8 @@
  * Photos are temporary; swap the `src` values when real shots are ready.
  */
 
+import { getMaguStory } from "@/config/magu-story";
+
 export type ProductLook = {
   lead: string;
   detail: string;
@@ -28,7 +30,7 @@ const LOOKS: Array<{ test: RegExp; look: ProductLook }> = [
   {
     test: /energij|terapevtska/,
     look: {
-      lead: "Temna jeklena zapestnica za dneve za računalnikom. Magneti so v členkih, zaponka pa se nastavi večini zapestij.",
+      lead: "Temna jeklena zapestnica za dneve za računalnikom. Magneti so v členih, zaponka pa se prilagodi večini zapestij.",
       detail:
         "Nadenete jo zjutraj in jo pustite. Ni je treba polniti, hladiti ali si zapomniti urnika. Pod rokavom je skoraj nevidna.",
       images: [
@@ -54,9 +56,9 @@ const LOOKS: Array<{ test: RegExp; look: ProductLook }> = [
   {
     test: /hematit/,
     look: {
-      lead: "Težji, temen kamen. Hematit tradicionalno nosijo, ko želijo občutek, da stojijo trdno — brez dodatnega rituala.",
+      lead: "Težji, temen kamen. Hematit tradicionalno nosijo, ko želijo občutek, da stojijo trdno – brez dodatnega rituala.",
       detail:
-        "Gladki členki, magnetna izvedba, dovolj diskretna za sestanek. Teža na zapestju je tisto, kar jo loči od jekla.",
+        "Gladki členi, magnetna izvedba, dovolj diskretna za sestanek. Teža na zapestju je tisto, kar jo loči od jekla.",
       images: [
         shot(PHOTO.violet, "Temna zapestnica"),
         shot(PHOTO.dark, "Detajl kamna"),
@@ -67,7 +69,7 @@ const LOOKS: Array<{ test: RegExp; look: ProductLook }> = [
   {
     test: /ametist/,
     look: {
-      lead: "Vijolični ametist za konec dneva. Zapestnica je opomnik, da dan zaključite — ni uspavalo in ne obljublja spanja.",
+      lead: "Vijolični ametist za konec dneva. Zapestnica je opomnik, da dan zaključite – ni uspavalo in ne obljublja spanja.",
       detail:
         "Lahke kroglice, elastična nit. Nadenete jo zvečer, zjutraj jo odložite na suho. Kamen ne mara vode in parfuma.",
       images: [
@@ -103,19 +105,6 @@ const LOOKS: Array<{ test: RegExp; look: ProductLook }> = [
       ],
     },
   },
-  {
-    test: /vrat|hrbet|isias|drzo/,
-    look: {
-      lead: "Opora za vrat ali hrbet, ki jo imate pri roki med delom, v avtu ali zvečer na kavču.",
-      detail:
-        "Namenjena je lokalnemu občutku udobja. Če vas tišči ali draži, jo snemite. V 14 dneh jo lahko vrnete.",
-      images: [
-        shot(PHOTO.desk, "Delo za mizo"),
-        shot(PHOTO.calm, "Počitek"),
-        shot(PHOTO.warm, "Doma"),
-      ],
-    },
-  },
 ];
 
 const COPPER_RING: ProductLook = {
@@ -140,10 +129,12 @@ const RING: ProductLook = {
   ],
 };
 
+const FALLBACK_DETAIL =
+  "Odpremimo ga v 1–2 delovnih dneh. Če vam ne ustreza, ga lahko v 14 dneh od prevzema vrnete.";
+
 const FALLBACK: ProductLook = {
-  lead: "Izdelek za vsakdan: preprost za uporabo, brez naročnine in brez zapletenega rituala.",
-  detail:
-    "Dostava po Sloveniji v 1–2 delovnih dneh. Če vam ne ustreza, ga v 14 dneh vrnete.",
+  lead: "Izdelek za vsakdan: preprost za uporabo in brez zapletenih navodil.",
+  detail: FALLBACK_DETAIL,
   images: [
     shot(PHOTO.warm, "Izdelek"),
     shot(PHOTO.desk, "Vsakdan"),
@@ -153,8 +144,21 @@ const FALLBACK: ProductLook = {
 
 export function getProductLook(slug: string, name: string): ProductLook {
   const hay = `${slug} ${name}`.toLowerCase();
-  if (hay.includes("prstan")) {
+  // Magnetic rings. The set of spinning (fidget) rings is a different product
+  // and is described by its own story below.
+  if (hay.includes("prstan") && !/fidget|vrtljiv/.test(hay)) {
     return /bakren|baker/.test(hay) ? COPPER_RING : RING;
   }
-  return LOOKS.find((entry) => entry.test.test(hay))?.look ?? FALLBACK;
+
+  const written = LOOKS.find((entry) => entry.test.test(hay))?.look;
+  if (written) return written;
+
+  // No hand-written copy: describe the product with its own story text, so a
+  // massager is never introduced with a sentence written for a brace.
+  const story = getMaguStory(slug);
+  if (story) {
+    return { ...FALLBACK, lead: story.subtitle, detail: FALLBACK_DETAIL };
+  }
+
+  return FALLBACK;
 }

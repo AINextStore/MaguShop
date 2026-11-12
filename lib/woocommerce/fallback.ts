@@ -15,7 +15,7 @@ export const fallbackProducts: Product[] = [
       </ul>
     `,
     shortDescription:
-      "Lajšanje glavobolov in migren – naravno lajšanje brez zdravil, ki dejansko deluje. Tesno se prilega čelu in pomaga brez uporabe zdravil.",
+      "Lajšanje glavobolov in migren – naravna pomoč brez zdravil. Tesno se prilega čelu in pomaga brez uporabe zdravil.",
     sku: "gel-kapa-migrena",
     price: 19.99,
     regularPrice: 39.99,
@@ -262,10 +262,10 @@ export const fallbackFaq = [
   {
     question: "Ali izdelki res delujejo brez zdravil?",
     answer:
-      "Da – naši izdelki ne vsebujejo zdravil ali učinkovin na recept. Delujejo prek naravnih metod, kot so hladna in toplotna terapija ter magnetna podpora, ki ciljajo na mesto bolečine. Učinek je pri vsakem posamezniku drugačen, a večina kupcev poroča o občutnem olajšanju že v prvih dneh redne uporabe. Če v 14 dneh ne začutite razlike, izdelek lahko vrnete.",
+      "Da – naši izdelki ne vsebujejo zdravil ali učinkovin na recept. Delujejo prek naravnih metod, kot so hladna in toplotna terapija ter magnetna podpora, ki ciljajo na mesto bolečine. Učinek je pri vsakem posamezniku drugačen. Če vam izdelek ne ustreza, ga lahko v 14 dneh od prevzema vrnete.",
   },
   {
-    question: "Kakšna je politika vračil?",
+    question: "Kako lahko vrnem izdelek?",
     answer:
       "Imate 14 dni od prevzema, da brez navedbe razloga odstopite od nakupa. Izdelek nato vrnete v 14 dneh. Podrobnosti so na strani Reklamacije in vračila, obrazec pa na strani Obrazec za reklamacije.",
   },

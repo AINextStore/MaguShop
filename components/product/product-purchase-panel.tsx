@@ -14,6 +14,7 @@ import {
 } from "@/lib/commerce/stock";
 import type { Product } from "@/lib/woocommerce/types";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
+import { countLabel, formatRating, REVIEW_FORMS } from "@/lib/utils/plural";
 import { useRef, useState } from "react";
 
 interface ProductPurchasePanelProps {
@@ -23,7 +24,7 @@ interface ProductPurchasePanelProps {
 }
 
 const trustItems: Array<{ icon: InlineIconName; text: string }> = [
-  { icon: "truck", text: "Dostava v 1–2 dneh" },
+  { icon: "truck", text: "Odprema v 1–2 delovnih dneh" },
   { icon: "return", text: "14-dnevni odstop" },
   { icon: "lock", text: "Varno plačilo" },
 ];
@@ -106,11 +107,10 @@ export function ProductPurchasePanel({
           <div className="mt-3 flex items-center gap-2">
             <span className="flex items-center gap-1 rounded-[20px] bg-[var(--color-accent)]/10 px-3 py-1 text-sm font-semibold text-[var(--color-accent)]">
               <InlineIcon name="star" size={13} filled />
-              {product.averageRating.toFixed(1)}
+              {formatRating(product.averageRating)}
             </span>
             <span className="text-sm text-[var(--color-text-secondary)]">
-              ({product.ratingCount}{" "}
-              {product.ratingCount === 1 ? "mnenje" : "mnenj"})
+              ({countLabel(product.ratingCount, REVIEW_FORMS)})
             </span>
           </div>
         )}

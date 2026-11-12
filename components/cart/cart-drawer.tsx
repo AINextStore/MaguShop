@@ -12,6 +12,7 @@ import { PriceDisplay } from "@/components/product/price-display";
 import { useCart } from "@/hooks/use-cart";
 import { formatPrice } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
+import { countLabel, ITEM_FORMS } from "@/lib/utils/plural";
 
 export function CartDrawer() {
   const {
@@ -69,7 +70,7 @@ export function CartDrawer() {
               Vaša košarica
             </h2>
             <p className="text-sm text-[var(--color-text-secondary)]">
-              {cart.itemCount} {cart.itemCount === 1 ? "izdelek" : "izdelkov"}
+              {countLabel(cart.itemCount, ITEM_FORMS)}
             </p>
           </div>
           <button

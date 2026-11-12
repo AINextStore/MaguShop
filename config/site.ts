@@ -25,10 +25,12 @@ export const siteConfig = {
   social: {
     facebook: "https://www.facebook.com/magushop",
   },
+  /** Shop owner's own figures; update them here when they change. */
   stats: {
     customers: "2000+",
-    rating: "4.8",
-    countries: "5+",
+    /** Same number for running text: "več kot 2000 kupcev". */
+    customersPlain: "2000",
+    rating: "4,8",
   },
 } as const;
 

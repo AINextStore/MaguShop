@@ -5,6 +5,7 @@ import { PriceDisplay } from "@/components/product/price-display";
 import { Badge } from "@/components/ui/badge";
 import { Container } from "@/components/ui/container";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
+import { getMaguStory } from "@/config/magu-story";
 import { SHOW_STRIKETHROUGH_PRICES } from "@/config/pricing";
 import { GEL_CAP_SLUG } from "@/lib/commerce/homepage-products";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
@@ -47,7 +48,7 @@ export function Hero({ bracelet = null, gelCap = null }: HeroProps) {
       <Container className="pb-6 pt-10 md:pb-8 md:pt-16">
         <div className="mx-auto max-w-2xl text-center">
           <p className="section-label text-[var(--color-accent)]">
-            Dva podpisna izdelka
+            Naša glavna izdelka
           </p>
           <h1 className="mt-3 text-[2.35rem] font-bold leading-[1.08] tracking-[-0.03em] text-[var(--color-text-primary)] md:text-5xl lg:text-[3.25rem]">
             Zapestnica za dan.
@@ -57,7 +58,7 @@ export function Hero({ bracelet = null, gelCap = null }: HeroProps) {
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base leading-[1.7] text-[var(--color-text-secondary)] md:text-lg">
             Dva izdelka, ki ju kupci izberejo najpogosteje. Oba sta pripravljena
-            za naročilo — dostava v 1–2 dneh, 14 dni časa za vračilo.
+            za naročilo – odpremimo v 1–2 delovnih dneh, 14 dni časa za vračilo.
           </p>
         </div>
       </Container>
@@ -77,7 +78,7 @@ export function Hero({ bracelet = null, gelCap = null }: HeroProps) {
         </div>
 
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-secondary)]">
-          <li>Dostava v 1–2 dneh</li>
+          <li>Odprema v 1–2 delovnih dneh</li>
           <li>14-dnevno vračilo</li>
           <li>Varno plačilo</li>
         </ul>
@@ -96,7 +97,8 @@ function SignatureCard({
   priority?: boolean;
 }) {
   const slug = product?.slug ?? fallback.slug;
-  const name = product?.name ?? fallback.name;
+  const name =
+    getMaguStory(slug)?.displayName ?? product?.name ?? fallback.name;
   const price = product?.price ?? fallback.price;
   const regularPrice = product?.regularPrice ?? fallback.regularPrice;
   const discount =
@@ -159,7 +161,7 @@ function SignatureCard({
               fullWidth
               product={{
                 id: product.id,
-                name: product.name,
+                name,
                 slug: product.slug,
                 price: product.price,
                 regularPrice: product.regularPrice,
@@ -171,7 +173,7 @@ function SignatureCard({
                   <span className="hidden sm:inline">Dodaj v košarico</span>
                 </>
               }
-              addedLabel="✓ Dodano"
+              addedLabel="Dodano"
               className="!rounded-full !shadow-none"
             />
           ) : (

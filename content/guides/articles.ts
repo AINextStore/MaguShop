@@ -88,7 +88,7 @@ export const guideArticles: GuideArticle[] = [
         heading: "Kdaj izbrati hlad",
         body: [
           "Akutna migrena ali utripajoč glavobol, občutek »vročine« na čelu, sveža napetost po naporu.",
-          "Seje naj bodo kratke (približno 15–20 minut).",
+          "Hlad uporabljajte kratek čas (približno 15–20 minut naenkrat).",
         ],
       },
       {
@@ -107,9 +107,9 @@ export const guideArticles: GuideArticle[] = [
       },
     ],
     takeaways: [
-      "Hlad → akutna migrena / sveže nelagodje.",
-      "Toplota → kronična mišična napetost.",
-      "Če niste prepričani, začnite s krajšimi hladnimi sejami.",
+      "Hlad izberite pri akutni migreni in svežem nelagodju.",
+      "Toploto izberite pri kronični mišični napetosti.",
+      "Če niste prepričani, začnite s hladom za krajši čas.",
     ],
   },
   {
@@ -141,14 +141,14 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Materiali in varnost",
         body: [
-          "Tipično: nerjaveče jeklo in trajni magneti (približno 1.200–2.000 Gauss).",
-          "Osebe z pacemakerjem naj se pred uporabo magnetnih izdelkov posvetujejo z zdravnikom.",
+          "Tipično: nerjaveče jeklo in trajni magneti (približno 1200–2000 gaussov).",
+          "Osebe s srčnim spodbujevalnikom naj se pred uporabo magnetnih izdelkov posvetujejo z zdravnikom.",
         ],
       },
     ],
     takeaways: [
       "Gre za udobje in oporo – ne za zdravljenje.",
-      "Pravilna velikost = udobje skozi ves dan.",
+      "Pravilna velikost pomeni udobje skozi ves dan.",
       "V 14 dneh lahko odstopite od pogodbe; strošek vračila krije kupec.",
     ],
   },
@@ -156,7 +156,7 @@ export const guideArticles: GuideArticle[] = [
     slug: "kako-uporabiti-gel-kapo-za-migreno",
     title: "Kako pravilno uporabiti gel kapo za migreno",
     description:
-      "Korak za korakom: zamrzovanje gel kape, namestitev in čas seje za lajšanje migrene in glavobola.",
+      "Korak za korakom: zamrzovanje gel kape, namestitev in čas uporabe za lajšanje migrene in glavobola.",
     directAnswer:
       "Gel kapo za migreno najprej zamrznite (običajno okoli 30 minut), nato jo namestite na čelo in sence za 15–20 minut v mirnem, po možnosti zatemnjenem prostoru. Za toplotno terapijo jo lahko kratko segrejete – vedno preverite temperaturo pred stikom s kožo.",
     datePublished: "2026-04-09",
@@ -181,13 +181,13 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Pogoste napake",
         body: [
-          "Predolga seja na zelo mrzli kapi lahko draži kožo – uporabljajte krajše intervale.",
+          "Predolga uporaba zelo mrzle kape lahko draži kožo – uporabljajte jo krajši čas.",
           "Gel kapa ni nadomestilo za zdravila, ki vam jih predpiše zdravnik.",
         ],
       },
     ],
     takeaways: [
-      "Zamrzni → namesti → 15–20 min počitka.",
+      "Kapo zamrznite, namestite in počivajte 15–20 minut.",
       "Začnite zgodaj, ne na vrhuncu napada.",
       "Pri pogostih migrenah poiščite medicinski nasvet.",
     ],
@@ -198,7 +198,7 @@ export const guideArticles: GuideArticle[] = [
     description:
       "Zakaj sedenje pred zaslonom povzroča napetost vratu in ramena ter kako jo lajšati z ergonomijo in lokalno podporo.",
     directAnswer:
-      "Bolečine v vratu od računalnika pogosto izvirajo iz naprej nagnjene glave, dvignjenih ramen in dolgih sej brez premora. Pomagajo višina zaslona, kratki odmori, raztezanje in lokalna podpora (npr. pas za vrat). Pri akutni poškodbi ali nevroloških simptomih poiščite zdravnika.",
+      "Bolečine v vratu od računalnika pogosto izvirajo iz naprej nagnjene glave, dvignjenih ramen in dolgega sedenja brez premora. Pomagajo višina zaslona, kratki odmori, raztezanje in lokalna podpora (npr. pas za vrat). Pri akutni poškodbi ali nevroloških simptomih poiščite zdravnika.",
     datePublished: "2026-03-14",
     readingMinutes: 7,
     tags: ["bolečine v vratu", "pisarna", "ergonomija", "ramena"],
@@ -208,7 +208,7 @@ export const guideArticles: GuideArticle[] = [
         heading: "Zakaj boli vrat pri delu za računalnikom",
         body: [
           "Vsak centimeter, ko glava gre naprej, poveča obremenitev vratnih mišic.",
-          "Dolgi klici s telefonom med ramena in ušesa dodatno zakrčijo mišice.",
+          "Dolgi klici s telefonom, stisnjenim med ramo in uho, mišice dodatno zakrčijo.",
         ],
       },
       {
@@ -229,7 +229,7 @@ export const guideArticles: GuideArticle[] = [
     takeaways: [
       "Višina zaslona in odmori so prvi korak.",
       "Lokalna podpora dopolnjuje, ne nadomešča, gibanja.",
-      "Otrplost v rokah ali omotica = k zdravniku.",
+      "Ob otrplosti v rokah ali omotici pojdite k zdravniku.",
     ],
   },
   {
@@ -238,7 +238,7 @@ export const guideArticles: GuideArticle[] = [
     description:
       "Kako varno lajšati bolečine v hrbtu doma s premikanjem, toploto in podporo – in kdaj je nujen zdravnik.",
     directAnswer:
-      "Blage, mehanske bolečine v hrbtu pogosto olajšajo kratko gibanje, pravilna drža in lokalna toplota. Počitek v postelji več dni redko pomaga. Rdeči zastavici (nenadna šibkost, težave z mehurjem, huda nočna bolečina) zahtevata takojšnjo medicinsko pomoč.",
+      "Blage, mehanske bolečine v hrbtu pogosto olajšajo kratko gibanje, pravilna drža in lokalna toplota. Počitek v postelji več dni redko pomaga. Opozorilni znaki (nenadna šibkost, težave z mehurjem, huda nočna bolečina) zahtevajo takojšnjo zdravniško pomoč.",
     datePublished: "2026-02-27",
     readingMinutes: 6,
     tags: ["bolečine v hrbtu", "hrbet", "toplotna terapija", "doma"],
@@ -247,7 +247,7 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Premikajte se – zmerno",
         body: [
-          "Kratke sprehode in rahlo mobilnost pogosto prenašamo bolje kot popoln počitek.",
+          "Kratke sprehode in rahlo gibanje pogosto prenašamo bolje kot popoln počitek.",
           "Izogibajte se težkemu dviganju v akutni fazi.",
         ],
       },
@@ -255,7 +255,7 @@ export const guideArticles: GuideArticle[] = [
         heading: "Toplota in udobje",
         body: [
           "Lokalna toplota lahko sprosti napete mišice spodnjega hrbta.",
-          "Podlaga za spanje naj podpira hrbtenico – ne nujno najtrša matraca.",
+          "Podlaga za spanje naj podpira hrbtenico – ni nujno, da je vzmetnica najtrša.",
         ],
       },
       {
@@ -267,13 +267,13 @@ export const guideArticles: GuideArticle[] = [
       },
     ],
     takeaways: [
-      "Gibanje > dolgotrajni počitek pri večini mehanskih bolečin.",
+      "Pri večini mehanskih bolečin gibanje pomaga bolj kot dolgotrajen počitek.",
       "Toplota za napetost, ne za sveže vnetje.",
-      "Rdeče zastavice = nujna oskrba.",
+      "Ob opozorilnih znakih takoj poiščite zdravniško pomoč.",
     ],
   },
   {
-    slug: "sprostilci-migrene-ki-jih-lahko-nadzorujete",
+    slug: "sprozilci-migrene-ki-jih-lahko-nadzorujete",
     title: "Sprožilci migrene, ki jih lahko (delno) nadzorujete",
     description:
       "Najpogostejši sprožilci migrene: spanec, hidracija, stres, zasloni in hrana – ter kako jih sistematično beležiti.",
@@ -309,7 +309,7 @@ export const guideArticles: GuideArticle[] = [
     takeaways: [
       "Enak spanec in hidracija sta poceni preventiva.",
       "Beležite, ne ugibajte.",
-      "Simptomatska pomoč ≠ zdravljenje vzroka.",
+      "Lajšanje simptomov ni zdravljenje vzroka.",
     ],
   },
   {
@@ -332,17 +332,17 @@ export const guideArticles: GuideArticle[] = [
         ],
       },
       {
-        heading: "Večerja za mišice",
+        heading: "Večerna sprostitev mišic",
         body: [
           "Blaga toplota na zgornjem hrbtu 10–15 minut lahko pripomore k sprostitvi.",
-          "Izogibajte se agresivnemu »cracking« vratu.",
+          "Vratu ne »pokajte« na silo.",
         ],
       },
     ],
     takeaways: [
-      "Spuščena ramena in dihanje = takojšnja kratka pavza.",
+      "Spuščena ramena in umirjeno dihanje sta takojšen kratek odmor.",
       "Toplota za kronično napetost.",
-      "Sevajoča bolečina = preveriti pri strokovnjaku.",
+      "Bolečino, ki seva v roko, naj pregleda strokovnjak.",
     ],
   },
   {
@@ -351,7 +351,7 @@ export const guideArticles: GuideArticle[] = [
     description:
       "Razlaga hladne terapije (krioterapija lokalno): učinek na občutek bolečine, migrene in varna uporaba doma.",
     directAnswer:
-      "Hladna terapija lokalno ohladi tkivo, kar lahko zmanjša občutek bolečine in nelagodja – pogosto pri migreni, sveži napetosti ali po naporu. Doma jo izvajate z gel kapo ali hladilnimi blazinami v kratkih sejah. Ni primerna kot edino zdravljenje hudih stanj.",
+      "Hladna terapija lokalno ohladi tkivo, kar lahko zmanjša občutek bolečine in nelagodja – pogosto pri migreni, sveži napetosti ali po naporu. Doma jo izvajate z gel kapo ali hladilnimi blazinami, vsakič za krajši čas. Ni primerna kot edino zdravljenje hudih stanj.",
     datePublished: "2025-11-03",
     readingMinutes: 5,
     tags: ["hladna terapija", "krioterapija", "migrena", "bolečina"],
@@ -373,7 +373,7 @@ export const guideArticles: GuideArticle[] = [
       },
     ],
     takeaways: [
-      "Hlad = lokalno, kratko, ob prvih znakih.",
+      "Hlad uporabite lokalno, kratek čas in ob prvih znakih.",
       "Gel kapa združuje hlad in temo.",
       "Ni nadomestilo za diagnozo.",
     ],
@@ -400,15 +400,15 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Kaj preveriti pred nakupom",
         body: [
-          "Material (nerjaveče jeklo), nastavljivost, jasna politika vračila.",
-          "Če imate vsadek (pacemaker), vprašajte zdravnika.",
+          "Material (nerjaveče jeklo), nastavljivost in jasni pogoji vračila.",
+          "Če imate srčni spodbujevalnik ali drug vsadek, vprašajte zdravnika.",
         ],
       },
     ],
     takeaways: [
-      "Udobje in opora – previden jezik.",
-      "Vračilo > marketinške obljube.",
-      "Medicinska stanja = zdravnik.",
+      "Pričakujte udobje in oporo, ne zdravljenja.",
+      "Možnost vračila je vredna več kot oglaševalske obljube.",
+      "Pri zdravstvenih težavah se posvetujte z zdravnikom.",
     ],
   },
   {
@@ -433,22 +433,22 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Zaslon in glava",
         body: [
-          "Zgornji rob zaslona približno v višini oči – laptop na stojalu + zunanja tipkovnica.",
+          "Zgornji rob zaslona približno v višini oči – prenosnik na stojalu in zunanja tipkovnica.",
           "Dokumenti naj bodo blizu zaslona, da ne vrtite vratu.",
         ],
       },
       {
         heading: "Ritem dela",
         body: [
-          "Tehnika 20-20-20 za oči; vsako uro minuta hoje.",
+          "Pravilo 20-20-20 za oči: vsakih 20 minut za 20 sekund poglejte 6 metrov (20 čevljev) daleč. Vsako uro minuta hoje.",
           "Ob napetosti vratu uporabite kratek odmor z lokalno podporo.",
         ],
       },
     ],
     takeaways: [
-      "Zaslon gor, miška blizu.",
+      "Zaslon dvignite, miško imejte blizu.",
       "Odmori so del ergonomije.",
-      "Pripomoček + postavitev = boljši rezultat.",
+      "Pripomoček in dobra postavitev skupaj dasta boljši rezultat.",
     ],
   },
   {
@@ -471,7 +471,7 @@ export const guideArticles: GuideArticle[] = [
         ],
       },
       {
-        heading: "Hitri protokol",
+        heading: "Hitri koraki",
         body: [
           "5 minut počasnega dihanja, kozarec vode, odmik od zaslona.",
           "Če čutite vročino na čelu, poskusite kratko hladno terapijo.",
@@ -480,8 +480,8 @@ export const guideArticles: GuideArticle[] = [
     ],
     takeaways: [
       "Prepoznajte tip glavobola.",
-      "Dihanje + hidracija najprej.",
-      "Nov vzorec bolečine = zdravnik.",
+      "Najprej dihanje in voda.",
+      "Ob novem vzorcu bolečine pojdite k zdravniku.",
     ],
   },
   {
@@ -490,7 +490,7 @@ export const guideArticles: GuideArticle[] = [
     description:
       "Na kaj paziti pri nakupu magnetnega ali podpornega pasu za vrat: velikost, materiali, čas nošenja.",
     directAnswer:
-      "Pas za vrat izberite po nastavljivosti, mehkem stiku s kožo in jasnih navodilih za čas uporabe. Namenjen je lokalni podpori pri napetosti, ne imobilizaciji po poškodbi. Začnite s krajšimi sejami in ne zategujte premočno.",
+      "Pas za vrat izberite po nastavljivosti, mehkem stiku s kožo in jasnih navodilih za čas uporabe. Namenjen je lokalni podpori pri napetosti, ne imobilizaciji po poškodbi. Na začetku ga nosite krajši čas in ga ne zategujte premočno.",
     datePublished: "2025-07-30",
     readingMinutes: 4,
     tags: ["pas za vrat", "vrat", "magnetni pas", "nakup"],
@@ -512,9 +512,9 @@ export const guideArticles: GuideArticle[] = [
       },
     ],
     takeaways: [
-      "Udobje > maksimalna »moč«.",
-      "Kratke seje najprej.",
-      "Poškodba ≠ DIY pas.",
+      "Udobje je pomembnejše od največje »moči«.",
+      "Na začetku ga nosite krajši čas.",
+      "Po poškodbi vratu pasu ne uporabljajte na svojo roko.",
     ],
   },
   {
@@ -530,16 +530,16 @@ export const guideArticles: GuideArticle[] = [
     topic: "vrat",
     sections: [
       {
-        heading: "Bočni vs hrbtni spanec",
+        heading: "Spanje na boku ali na hrbtu",
         body: [
-          "Bočni spanec potrebuje nekoliko višjo blazino, da zapolni prostor med ramo in glavo.",
+          "Pri spanju na boku potrebujete nekoliko višjo blazino, da zapolni prostor med ramo in glavo.",
           "Na hrbtu pogosto zadošča nižja, podporna blazina.",
         ],
       },
       {
         heading: "Jutranja rutina",
         body: [
-          "Preden sežeš po telefonu, naredite 3 počasne obrate ramen nazaj.",
+          "Preden sežete po telefonu, naredite 3 počasne obrate ramen nazaj.",
           "Lokalna toplota zjutraj lahko pripomore k sprostitvi, če gre za napetost.",
         ],
       },
@@ -547,7 +547,7 @@ export const guideArticles: GuideArticle[] = [
     takeaways: [
       "Najprej blazina, potem pripomočki.",
       "Nevtralni vrat čez noč.",
-      "Kronična nočna bolečina = preveriti.",
+      "Kronično nočno bolečino naj pregleda zdravnik.",
     ],
   },
   {
@@ -556,7 +556,7 @@ export const guideArticles: GuideArticle[] = [
     description:
       "Kaj pomeni naravno lajšanje bolečin brez zdravil – hlad, toplota, gibanje, podpora – in kje so meje.",
     directAnswer:
-      "Naravno lajšanje bolečin brez tablet običajno pomeni lokalne metode (hlad/toplota), gibanje, ergonomijo in podporne pripomočke. Lahko pripomorejo k udobju, a ne zdravi bolezni. Pri hudih, nenadnih ali pojasnjenih bolečinah ostanejo zdravila in zdravnik del odgovorne oskrbe.",
+      "Naravno lajšanje bolečin brez tablet običajno pomeni lokalne metode (hlad/toplota), gibanje, ergonomijo in podporne pripomočke. Lahko pripomorejo k udobju, a ne zdravijo bolezni. Pri hudih, nenadnih ali nepojasnjenih bolečinah ostanejo zdravila in zdravnik del odgovorne oskrbe.",
     datePublished: "2025-05-05",
     readingMinutes: 6,
     tags: [
@@ -570,8 +570,8 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Orodja, ki jih imate doma",
         body: [
-          "Hladna terapija pri migreni, toplota pri mišični napetosti, hoja pri blagem hrbtu.",
-          "Konsistentnost (dnevna rutina) pogosto premaga »enkratni čudež«.",
+          "Hladna terapija pri migreni, toplota pri mišični napetosti, hoja pri blagih bolečinah v hrbtu.",
+          "Doslednost (dnevna rutina) pogosto premaga »enkratni čudež«.",
         ],
       },
       {
@@ -583,8 +583,8 @@ export const guideArticles: GuideArticle[] = [
       },
     ],
     takeaways: [
-      "Metode + rutina > marketinške obljube.",
-      "Brez zdravil ≠ brez zdravnika.",
+      "Preverjene metode in rutina so vredne več kot oglaševalske obljube.",
+      "Brez zdravil ne pomeni brez zdravnika.",
       "Izberite metodo glede na vrsto bolečine.",
     ],
   },

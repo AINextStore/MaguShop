@@ -17,7 +17,7 @@ export default function NotFound() {
           Stran, ki jo iščete, ne obstaja ali je bila premaknjena.
         </p>
         <Link href="/" className="mt-10">
-          <Button size="lg">Nazaj na domov</Button>
+          <Button size="lg">Nazaj na začetno stran</Button>
         </Link>
       </Container>
     </div>

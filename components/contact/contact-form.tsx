@@ -57,7 +57,13 @@ export function ContactForm() {
       const res = await fetch("/api/contact/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          // Hidden trap field; people leave it empty.
+          website:
+            (formRef.current?.elements.namedItem("website") as HTMLInputElement | null)
+              ?.value ?? "",
+        }),
       });
       if (!res.ok) throw new Error("Failed");
       setStatus("success");
@@ -92,14 +98,22 @@ export function ContactForm() {
       name="contact"
       autoComplete="on"
       onSubmit={(e) => void handleSubmit(e)}
-      className="card-premium space-y-5 rounded-3xl p-6 md:p-8"
+      className="card-premium relative space-y-5 rounded-3xl p-6 md:p-8"
     >
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden
+        className="pointer-events-none absolute h-px w-px opacity-0"
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           label="Ime in priimek"
           name="name"
           autoComplete="name"
-          placeholder="Vpiši ime in priimek..."
+          placeholder="Vpišite ime in priimek"
           value={form.name}
           onChange={(v) => update("name", v)}
           required
@@ -109,7 +123,7 @@ export function ContactForm() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="Vpiši e-pošto..."
+          placeholder="Vpišite e-pošto"
           value={form.email}
           onChange={(v) => update("email", v)}
           required
@@ -134,7 +148,7 @@ export function ContactForm() {
       <Field
         label="Sporočilo"
         name="message"
-        placeholder="Vpiši sporočilo..."
+        placeholder="Vpišite sporočilo"
         value={form.message}
         onChange={(v) => update("message", v)}
         required

@@ -25,7 +25,7 @@ export function OtherBraceletsSection({ bracelets }: OtherBraceletsSectionProps)
             id="other-bracelets-title"
             className="mt-2 text-xl font-bold tracking-[-0.01em] text-[var(--color-text-primary)] md:text-2xl"
           >
-            Katera zapestnica je prava zate?
+            Katera zapestnica je prava za vas?
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--color-text-secondary)]">
             Vsaka zapestnica ima drugačen material in namen. Kliknite na kartico

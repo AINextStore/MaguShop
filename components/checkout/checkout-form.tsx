@@ -61,7 +61,12 @@ function configuredPaymentMethods(): PaymentMethodOption[] {
   }));
 }
 
-export function CheckoutForm() {
+/**
+ * `standalone` is set on the /checkout page: the terms box starts unticked
+ * and phones see the total right above the buy button. The landing pages
+ * embed the form without it and keep their own behaviour.
+ */
+export function CheckoutForm({ standalone = false }: { standalone?: boolean }) {
   const { cart, refreshCart } = useCart();
 
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
@@ -192,6 +197,7 @@ export function CheckoutForm() {
 
   return (
     <CheckoutFormInner
+      standalone={standalone}
       cart={cart}
       refreshCart={refreshCart}
       formData={formData}
@@ -219,6 +225,7 @@ export function CheckoutForm() {
 }
 
 function CheckoutFormInner({
+  standalone,
   cart,
   refreshCart,
   formData,
@@ -242,6 +249,7 @@ function CheckoutFormInner({
   fees,
   total,
 }: {
+  standalone: boolean;
   cart: ReturnType<typeof useCart>["cart"];
   refreshCart: () => Promise<void>;
   formData: FormData;
@@ -267,7 +275,7 @@ function CheckoutFormInner({
 }) {
   const stripeRef = useRef<StripeCardHandle>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const [acceptedTerms, setAcceptedTerms] = useState(true);
+  const [acceptedTerms, setAcceptedTerms] = useState(!standalone);
 
   useEffect(() => {
     const form = formRef.current;
@@ -314,7 +322,9 @@ function CheckoutFormInner({
       return;
     }
     if (!acceptedTerms) {
-      setErrorMessage("Za oddajo naročila se strinjate s pogoji poslovanja.");
+      setErrorMessage(
+        "Pred oddajo naročila potrdite, da se strinjate s splošnimi pogoji poslovanja.",
+      );
       setStatus("error");
       return;
     }
@@ -418,7 +428,7 @@ function CheckoutFormInner({
               label="Ime"
               name="fname"
               autoComplete="given-name"
-              placeholder="Vpiši ime..."
+              placeholder="Vpišite ime"
               value={formData.firstName}
               onChange={(v) => updateField("firstName", v)}
               required
@@ -427,7 +437,7 @@ function CheckoutFormInner({
               label="Priimek"
               name="lname"
               autoComplete="family-name"
-              placeholder="Vpiši priimek..."
+              placeholder="Vpišite priimek"
               value={formData.lastName}
               onChange={(v) => updateField("lastName", v)}
               required
@@ -436,7 +446,7 @@ function CheckoutFormInner({
               label="E-pošta"
               name="email"
               autoComplete="email"
-              placeholder="Vpiši e-pošto..."
+              placeholder="Vpišite e-pošto"
               value={formData.email}
               onChange={(v) => updateField("email", v)}
               type="email"
@@ -447,7 +457,7 @@ function CheckoutFormInner({
               label="Telefon"
               name="phone"
               autoComplete="tel"
-              placeholder="Vpiši telefon..."
+              placeholder="Vpišite telefon"
               value={formData.phone}
               onChange={(v) => updateField("phone", v)}
               type="tel"
@@ -459,7 +469,7 @@ function CheckoutFormInner({
                 label="Naslov"
                 name="address1"
                 autoComplete="address-line1"
-                placeholder="Vpiši naslov..."
+                placeholder="Vpišite ulico in hišno številko"
                 value={formData.address}
                 onChange={(v) => updateField("address", v)}
                 required
@@ -469,7 +479,7 @@ function CheckoutFormInner({
               label="Poštna številka"
               name="zip"
               autoComplete="postal-code"
-              placeholder="Vpiši poštno številko..."
+              placeholder="Vpišite poštno številko"
               value={formData.postcode}
               onChange={(v) => updateField("postcode", v)}
               inputMode="numeric"
@@ -479,7 +489,7 @@ function CheckoutFormInner({
               label="Kraj"
               name="city"
               autoComplete="address-level2"
-              placeholder="Vpiši kraj..."
+              placeholder="Vpišite kraj"
               value={formData.city}
               onChange={(v) => updateField("city", v)}
               required
@@ -535,7 +545,7 @@ function CheckoutFormInner({
           <div className="mt-4 space-y-2.5">
             {paymentMethods.length === 0 ? (
               <p className="text-sm text-[var(--color-text-secondary)]">
-                Ni omogočenih načinov plačila. Preverite WooCommerce → Plačila.
+                Plačilo trenutno ni na voljo. Pokličite nas in naročilo uredimo po telefonu.
               </p>
             ) : (
               paymentMethods.map((method) => (
@@ -584,7 +594,7 @@ function CheckoutFormInner({
             ) : (
               <p className="mt-4 rounded-[14px] bg-[var(--color-background-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)]">
                 {paymentsLoaded
-                  ? "V WooCommerce manjka Stripe publishable key, zato vnos kartice ni na voljo."
+                  ? "Plačilo s kartico trenutno ni na voljo. Izberite drug način plačila."
                   : "Nalagam vnos kartice…"}
               </p>
             ))}
@@ -619,6 +629,15 @@ function CheckoutFormInner({
         {errorMessage && (
           <p className="rounded-[14px] border border-[var(--color-warning)]/20 bg-[var(--color-warning)]/5 p-4 text-sm text-[var(--color-warning)]">
             {errorMessage}
+          </p>
+        )}
+
+        {standalone && (
+          <p className="flex items-baseline justify-between rounded-[14px] bg-[var(--color-background-subtle)] px-4 py-3 text-sm text-[var(--color-text-secondary)] lg:hidden">
+            <span>Skupaj za plačilo</span>
+            <span className="text-lg font-bold text-[var(--color-text-primary)]">
+              {formatPrice(total)}
+            </span>
           </p>
         )}
 
@@ -718,7 +737,7 @@ function CheckoutFormInner({
             </li>
             <li className="flex items-center gap-2">
               <TrustCheck />
-              Pošiljanje v 1–2 dneh
+              Odprema v 1–2 delovnih dneh
             </li>
           </ul>
 

@@ -3,8 +3,8 @@ import { siteConfig } from "@/config/site";
 const stats = [
   { value: siteConfig.stats.customers, label: "Zadovoljnih kupcev" },
   { value: `${siteConfig.stats.rating} ★`, label: "Povprečna ocena" },
-  { value: siteConfig.stats.countries, label: "Držav dostave" },
-  { value: "1–2 dni", label: "Čas pošiljanja" },
+  { value: "14 dni", label: "Za vračilo" },
+  { value: "1–2 delovna dneva", label: "Do odpreme" },
 ];
 
 export function SocialProofBar() {

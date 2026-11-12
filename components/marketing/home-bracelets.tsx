@@ -22,7 +22,7 @@ export function HomeBracelets({ bracelets }: { bracelets: Product[] }) {
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[var(--color-text-secondary)]">
               Poleg glavne terapevtske zapestnice. Izberite po tem, kdaj jo
-              nosite — ne po tem, kaj obljublja.
+              nosite – ne po tem, kaj obljublja.
             </p>
           </div>
           <Link

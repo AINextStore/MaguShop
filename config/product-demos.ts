@@ -80,10 +80,10 @@ export const productDemos: ProductDemo[] = [
         ],
       },
       after: {
-        title: "Med / po seji",
+        title: "Med uporabo in po njej",
         points: [
           "Lokalni hlad na mestu nelagodja",
-          "Tema + počitek podpresta učinek",
+          "Tema in počitek podpreta učinek",
           "Brez zdravil – ponovljivo ob prvih znakih",
         ],
       },
@@ -184,7 +184,7 @@ export const productDemos: ProductDemo[] = [
     slugIncludes: ["magnetni-pas", "pas-za-vrat"],
     title: "Kako uporabiti pas za vrat",
     subtitle:
-      "Namestitev, prilagoditev in kratke seje – za napetost med delom ali počitkom.",
+      "Namestitev, prilagoditev in kratka uporaba – za napetost med delom ali počitkom.",
     sequence: [
       {
         label: "01",
@@ -219,7 +219,7 @@ export const productDemos: ProductDemo[] = [
         points: [
           "Pas cilja mesto napetosti",
           "Nastavljivo prileganje",
-          "Ponovljive, kratke seje brez zdravil",
+          "Kratka, ponovljiva uporaba brez zdravil",
         ],
       },
     },

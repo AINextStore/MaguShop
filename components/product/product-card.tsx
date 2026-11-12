@@ -9,6 +9,7 @@ import { isBraceletProduct } from "@/lib/commerce/bracelets";
 import type { Product } from "@/lib/woocommerce/types";
 import { calcDiscountPercent } from "@/lib/utils/format-price";
 import { cn } from "@/lib/utils/cn";
+import { formatRating } from "@/lib/utils/plural";
 
 interface ProductCardProps {
   product: Product;
@@ -110,7 +111,7 @@ export function ProductCard({
         <div className="mt-2 flex items-center gap-3 text-xs font-medium text-[var(--color-text-secondary)]">
           {product.ratingCount > 0 && (
             <span>
-              ★ {product.averageRating.toFixed(1)}
+              ★ {formatRating(product.averageRating)}
               <span className="ml-1 font-normal">({product.ratingCount})</span>
             </span>
           )}

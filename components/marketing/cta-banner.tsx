@@ -16,7 +16,7 @@ export function CTABanner() {
         </h2>
         <p className="mx-auto mt-4 max-w-lg text-base leading-[1.6] text-white/70">
           Terapevtska zapestnica za vsak dan. Gel kapa, ko pride migrena.
-          Dostava v 1–2 dneh, 14 dni za vračilo.
+          Odprema v 1–2 delovnih dneh, 14 dni za vračilo.
         </p>
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href={`/product/${PRIMARY_BRACELET_SLUG}/`}>
@@ -36,7 +36,7 @@ export function CTABanner() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-white/60">
           <span className="flex items-center gap-2">
             <InlineIcon name="truck" size={15} />
-            Dostava v 1–2 dneh
+            Odprema v 1–2 delovnih dneh
           </span>
           <span className="flex items-center gap-2">
             <InlineIcon name="return" size={15} />

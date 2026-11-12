@@ -4,35 +4,17 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbJsonLd, reviewJsonLd } from "@/lib/seo/schema";
+import { breadcrumbJsonLd } from "@/lib/seo/schema";
 import { fallbackTestimonials } from "@/lib/woocommerce/fallback";
 
 export const metadata = buildPageMetadata({
   title: "Mnenja kupcev | Magu Shop",
   description:
-    "Preberite mnenja kupcev Magu Shop o gel kapah, magnetnih pasovih, zapestnicah in naravnem lajšanju bolečin.",
+    "Preberite mnenja kupcev Magu Shop o gel kapah, magnetnih pasovih in zapestnicah.",
   path: "/mnenja/",
 });
 
 export default function ReviewsPage() {
-  const avg =
-    fallbackTestimonials.reduce((sum, t) => sum + t.rating, 0) /
-    fallbackTestimonials.length;
-
-  const schema = reviewJsonLd({
-    itemName: siteConfig.name,
-    itemUrl: `${siteConfig.url}/`,
-    aggregateRating: {
-      ratingValue: avg,
-      reviewCount: fallbackTestimonials.length,
-    },
-    reviews: fallbackTestimonials.map((t) => ({
-      name: t.name,
-      rating: t.rating,
-      text: t.text,
-    })),
-  });
-
   const breadcrumbs = breadcrumbJsonLd([
     { name: "Domov", url: `${siteConfig.url}/` },
     { name: "Mnenja", url: `${siteConfig.url}/mnenja/` },
@@ -40,7 +22,6 @@ export default function ReviewsPage() {
 
   return (
     <div className="premium-page min-h-screen">
-      <JsonLd data={schema} />
       <JsonLd data={breadcrumbs} />
       <Container className="py-12 md:py-16">
         <header className="max-w-2xl">
@@ -49,8 +30,8 @@ export default function ReviewsPage() {
             Kaj pravijo kupci
           </h1>
           <p className="mt-3 text-[var(--color-text-secondary)]">
-            {avg.toFixed(1)} ★ povprečna ocena · {fallbackTestimonials.length}{" "}
-            mnenj
+            Izbrana mnenja kupcev o naših izdelkih. Izkušnje so osebne in se od
+            človeka do človeka razlikujejo.
           </p>
         </header>
 

@@ -1,4 +1,5 @@
 import { recalculateCart } from "@/lib/commerce/local-cart";
+import { CustomerError } from "@/lib/security/customer-error";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import type { Cart, CartItem } from "@/lib/woocommerce/types";
 
@@ -35,7 +36,7 @@ async function resolveStoreProductId(item: CartItem): Promise<number> {
   const byId = await fetchPublishedById(item.id);
   if (byId) return byId.id;
 
-  throw new Error(
+  throw new CustomerError(
     `Izdelka »${item.name}« ni v trgovini, zato ga ni mogoče dodati v naročilo. Osvežite stran in poskusite znova.`,
   );
 }

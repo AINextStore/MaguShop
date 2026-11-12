@@ -61,7 +61,7 @@ export function CouponField() {
               void submit();
             }
           }}
-          placeholder="Vpiši kodo..."
+          placeholder="Vpišite kodo"
           autoComplete="off"
           className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-secondary)]/55 focus:border-[var(--color-accent)]"
         />

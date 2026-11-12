@@ -7,6 +7,10 @@ import { resolveCartToStoreProducts } from "@/lib/woocommerce/resolve-cart-produ
 import { isLocalShippingRateId } from "@/lib/commerce/checkout-rates";
 import { isWooCommerceConfigured } from "@/lib/woocommerce/client";
 import { createRestOrder } from "@/lib/woocommerce/rest-orders";
+import { CouponError, applyCouponCode } from "@/lib/woocommerce/coupons";
+import { recalculateCart } from "@/lib/commerce/local-cart";
+import { CustomerError } from "@/lib/security/customer-error";
+import { limitRequests } from "@/lib/security/rate-limit";
 import type { CheckoutRequest } from "@/lib/woocommerce/types";
 import {
   CART_COOKIE,
@@ -14,7 +18,9 @@ import {
   extractShippingRates,
   applyStoreCoupon,
   fetchStoreShippingRates,
+  mapStoreCart,
   mapStoreCartTotals,
+  StoreApiError,
   parseLocalCart,
   payableMinorUnits,
   pickShippingRate,
@@ -26,30 +32,71 @@ import {
   type StoreApiSession,
 } from "@/lib/woocommerce/store-api";
 
-function validateCheckout(body: Partial<CheckoutRequest>): string | null {
-  const required = [
-    "firstName",
-    "lastName",
-    "email",
-    "phone",
-    "address",
-    "postcode",
-    "city",
-    "payment",
-    "shippingRateId",
-  ] as const;
+const CHECKOUT_FIELDS = [
+  { key: "firstName", label: "ime", max: 60 },
+  { key: "lastName", label: "priimek", max: 60 },
+  { key: "email", label: "e-pošta", max: 120 },
+  { key: "phone", label: "telefon", max: 30 },
+  { key: "address", label: "naslov", max: 120 },
+  { key: "postcode", label: "poštna številka", max: 12 },
+  { key: "city", label: "kraj", max: 80 },
+  { key: "payment", label: "način plačila", max: 60 },
+  { key: "shippingRateId", label: "način dostave", max: 80 },
+] as const;
 
-  for (const field of required) {
-    if (!body[field]?.trim()) {
-      return `Manjka obvezen podatek: ${field}`;
+const GENERIC_CHECKOUT_ERROR =
+  "Naročila trenutno ni mogoče oddati. Poskusite znova ali nas pokličite.";
+
+/** Trimmed checkout fields, or a message naming the first field that is wrong. */
+function readCheckout(
+  body: unknown,
+): { checkout: CheckoutRequest } | { error: string } {
+  if (!body || typeof body !== "object") {
+    return { error: "Manjkajo podatki za naročilo." };
+  }
+  const input = body as Record<string, unknown>;
+  const values: Record<string, string> = {};
+
+  for (const field of CHECKOUT_FIELDS) {
+    const raw = input[field.key];
+    const value = typeof raw === "string" ? raw.trim() : "";
+    if (!value) return { error: `Manjka obvezen podatek: ${field.label}.` };
+    if (value.length > field.max) {
+      return { error: `Podatek je predolg: ${field.label}.` };
     }
+    values[field.key] = value;
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email ?? "")) {
-    return "Neveljaven e-poštni naslov";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    return { error: "Neveljaven e-poštni naslov." };
+  }
+  if (
+    values.phone.replace(/\D/g, "").length < 6 ||
+    !/^[+\d\s/().-]+$/.test(values.phone)
+  ) {
+    return { error: "Neveljavna telefonska številka." };
   }
 
-  return null;
+  return { checkout: values as unknown as CheckoutRequest };
+}
+
+/** Message that is safe to show the shopper; everything else goes to the log. */
+function customerMessage(error: unknown, fallback = GENERIC_CHECKOUT_ERROR): string {
+  if (
+    error instanceof CustomerError ||
+    error instanceof CouponError ||
+    error instanceof StoreApiError
+  ) {
+    return error.message;
+  }
+  return fallback;
+}
+
+function errorDetail(error: unknown): string {
+  if (error instanceof StoreApiError) {
+    return `${error.status} ${error.code} ${error.rawBody}`;
+  }
+  return error instanceof Error ? error.message : String(error);
 }
 
 function isStripeMethod(id: string) {
@@ -143,24 +190,26 @@ function resolveRedirectUrl(params: {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as Partial<CheckoutRequest>;
-  const validationError = validateCheckout(body);
-  if (validationError) {
-    return NextResponse.json({ error: validationError }, { status: 400 });
+  const limited = limitRequests(request, "checkout", 8, 10 * 60 * 1000);
+  if (limited) return limited;
+
+  const parsed = readCheckout(await request.json().catch(() => null));
+  if ("error" in parsed) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
-  const checkout = body as CheckoutRequest;
+  const checkout = parsed.checkout;
   const cookieStore = await cookies();
   const storedCart = parseLocalCart(cookieStore.get(CART_COOKIE)?.value);
   let cart = storedCart;
   try {
     cart = await resolveCartToStoreProducts(storedCart);
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Izdelka ni mogoče dodati v naročilo.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    console.error("[checkout] cart product lookup failed:", errorDetail(error));
+    return NextResponse.json(
+      { error: customerMessage(error, "Izdelka ni mogoče dodati v naročilo.") },
+      { status: 400 },
+    );
   }
 
   if (cart.items.length === 0) {
@@ -206,10 +255,11 @@ export async function POST(request: Request) {
       pickShippingRate(storeCart, undefined, rates[0]?.rateId);
 
     if (!shippingRate) {
+      console.error("[checkout] no shipping rate for this address in WooCommerce");
       return NextResponse.json(
         {
           error:
-            "Izbrani način dostave ni na voljo. Preverite cone dostave v WooCommerce.",
+            "Dostava na ta naslov trenutno ni na voljo. Preverite naslov ali nas pokličite.",
         },
         { status: 400 },
       );
@@ -229,17 +279,55 @@ export async function POST(request: Request) {
     }
 
     if (cart.coupon?.code) {
+      // The coupon in the cart cookie can be edited in the browser. Look the
+      // code up in WooCommerce again and price it against WooCommerce's own
+      // cart lines, so its terms (including free shipping) come from the shop.
+      let couponCode = cart.coupon.code;
+      try {
+        // Unit price times quantity: line totals in the shop cart may already
+        // carry this coupon's discount from an earlier attempt.
+        const shopLines = mapStoreCart(storeCart).items.map((item) => ({
+          ...item,
+          lineTotal: item.price * item.quantity,
+        }));
+        const verified = await applyCouponCode(
+          recalculateCart(shopLines),
+          couponCode,
+        );
+        if (!verified.coupon) {
+          throw new CouponError("Koda ne velja za to naročilo.");
+        }
+        cart = { ...cart, coupon: verified.coupon };
+        couponCode = verified.coupon.code;
+      } catch (error) {
+        console.error("[checkout] coupon rejected:", errorDetail(error));
+        return NextResponse.json(
+          {
+            error: customerMessage(
+              error,
+              "Kode ni mogoče uporabiti na naročilu.",
+            ),
+          },
+          { status: 400 },
+        );
+      }
+
       try {
         ({ cart: storeCart, session } = await applyStoreCoupon(
           session,
-          cart.coupon.code,
+          couponCode,
         ));
       } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : "Kode ni mogoče uporabiti na naročilu.";
-        return NextResponse.json({ error: message }, { status: 400 });
+        console.error("[checkout] coupon not applied:", errorDetail(error));
+        return NextResponse.json(
+          {
+            error: customerMessage(
+              error,
+              "Kode ni mogoče uporabiti na naročilu.",
+            ),
+          },
+          { status: 400 },
+        );
       }
     }
 
@@ -351,8 +439,12 @@ export async function POST(request: Request) {
           description: `Naročilo ${orderId}`,
         });
         if (!intent.client_secret) {
+          console.error("[checkout] Stripe returned no client secret");
           return NextResponse.json(
-            { error: "Stripe ni pripravil plačila." },
+            {
+              error:
+                "Plačilo s kartico trenutno ni na voljo. Izberite drug način plačila.",
+            },
             { status: 502 },
           );
         }
@@ -366,11 +458,13 @@ export async function POST(request: Request) {
         return rememberSession(response, session);
       } catch (err) {
         console.error("[checkout] Stripe payment intent failed:", err);
-        const raw = err instanceof Error ? err.message : "";
-        const message = /skrivni ključ|STRIPE_SECRET_KEY/.test(raw)
-          ? "Stripe ni nastavljen. V WooCommerce vpišite skrivni ključ (Secret key)."
-          : raw || "Plačilo s kartico ni na voljo.";
-        return NextResponse.json({ error: message }, { status: 502 });
+        return NextResponse.json(
+          {
+            error:
+              "Plačilo s kartico trenutno ni na voljo. Izberite drug način plačila.",
+          },
+          { status: 502 },
+        );
       }
     }
 
@@ -445,13 +539,10 @@ export async function POST(request: Request) {
       });
       return rememberSession(response, session);
     } catch (storeError) {
-      const message =
-        storeError instanceof Error ? storeError.message : "Checkout failed";
-
       const isCod = checkout.payment === "cod";
       const paymentBlocked =
         /payment_method|payment gateway|način plačila|not available/i.test(
-          message,
+          errorDetail(storeError),
         );
 
       if (isCod && paymentBlocked) {
@@ -487,11 +578,12 @@ export async function POST(request: Request) {
       throw storeError;
     }
   } catch (error) {
-    const raw = error instanceof Error ? error.message : "Checkout failed";
+    const detail = errorDetail(error);
+    console.error("[checkout] failed:", detail);
     const message =
-      /ni mogoče dodati v košarico|cannot be added to the cart/i.test(raw)
+      /ni mogoče dodati v košarico|cannot be added to the cart/i.test(detail)
         ? "Izdelka iz košarice trgovina ne sprejme. Osvežite stran in poskusite znova."
-        : raw;
+        : customerMessage(error);
     return NextResponse.json({ error: message }, { status: 502 });
   }
 }

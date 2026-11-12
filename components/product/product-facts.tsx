@@ -19,8 +19,7 @@ export function ProductFacts({ facts }: { facts: ProductFactSheet }) {
         Ključna dejstva o izdelku
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-text-secondary)]">
-        Strukturirani podatki za hitro razumevanje: materiali, uporaba, čas do
-        olajšanja in velikost.
+        Na kratko: materiali, uporaba, kaj lahko pričakujete in velikost.
       </p>
 
       <dl className="mt-8 divide-y divide-[var(--color-border)]">

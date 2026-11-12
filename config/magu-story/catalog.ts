@@ -58,7 +58,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
     },
     {
       name: "Neodimijevi magneti",
-      specs: "Trajni magneti z močjo približno 1.200–2.000 Gauss (glede na model).",
+      specs: "Trajni magneti z močjo približno 1200–2000 gaussov (glede na model).",
       origin:
         "Tradicionalno uporabljani v magnetnih zapestnicah za lokalno podporo in občutek ravnotežja.",
     },
@@ -165,7 +165,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
     {
       question: "Kako močni so magneti?",
       answer:
-        "Magneti imajo moč v razponu približno 1.200–2.000 Gauss (odvisno od modela). Namenjeni so lokalni podpori in udobju – niso medicinski pripomoček.",
+        "Magneti imajo moč v razponu približno 1200–2000 gaussov (odvisno od modela). Namenjeni so lokalni podpori in udobju – niso medicinski pripomoček.",
     },
     {
       question: "Ali jo lahko nosim ves dan?",
@@ -517,7 +517,7 @@ const eyeMaskStory: MaguProductStoryContent = defineStory({
     {
       icon: "shield",
       title: "Popolna zatemnitev",
-      text: "Oblikovana maska blokira svetlobo za lažje uspavanje ali kratek počitek podnevi.",
+      text: "Oblikovana maska blokira svetlobo za lažji počitek zvečer ali kratek premor podnevi.",
     },
     {
       icon: "leaf",
@@ -695,7 +695,7 @@ const icePackStory: MaguProductStoryContent = defineStory({
     {
       icon: "star",
       title: "Brez kemikalij",
-      text: "Deluje zgolj na osnovi hladu – brez razpočnih vrečk ali kemičnega hlajenja.",
+      text: "Deluje zgolj na osnovi hladu – brez vrečk, ki bi lahko počile, ali kemičnega hlajenja.",
     },
   ],
   materials: [
@@ -801,7 +801,7 @@ const icePackStory: MaguProductStoryContent = defineStory({
     {
       question: "Kolikokrat ga lahko uporabim?",
       answer:
-        "Obkladek je zasnovan za večkratno uporabo – po vsaki seji ga preprosto posušite in znova zamrznete.",
+        "Obkladek je zasnovan za večkratno uporabo – po vsaki uporabi ga preprosto posušite in znova zamrznete.",
     },
     {
       question: "Ali je primeren tudi za segrevanje?",
@@ -868,7 +868,7 @@ const neckMagnetBeltStory: MaguProductStoryContent = defineStory({
     },
     {
       period: "Prvi teden",
-      title: "Krajše seje",
+      title: "Krajša uporaba",
       text: "Uporabljajte v krajših intervalih med delom ali počitkom, da se telo navadi na pas.",
     },
     {
@@ -1161,7 +1161,7 @@ const neckBackMassagerStory: MaguProductStoryContent = defineStory({
     },
     {
       name: "Grelni element",
-      specs: "Vgrajen grelnik za dodatno toploto med sejo masaže.",
+      specs: "Vgrajen grelnik za dodatno toploto med masažo.",
     },
     {
       name: "Nastavljivi trakovi",
@@ -1174,7 +1174,7 @@ const neckBackMassagerStory: MaguProductStoryContent = defineStory({
   ],
   timeline: [
     {
-      period: "Prva seja",
+      period: "Prva uporaba",
       title: "Spoznavanje intenzivnosti",
       text: "Začnite z nižjo stopnjo intenzivnosti in po potrebi povečajte, da najdete udobno nastavitev.",
     },
@@ -1186,7 +1186,7 @@ const neckBackMassagerStory: MaguProductStoryContent = defineStory({
     {
       period: "2–4 tedne",
       title: "Redna uporaba",
-      text: "Redne kratke seje (15–20 minut) postanejo del tedenske rutine sproščanja.",
+      text: "Redne kratke masaže (15–20 minut) postanejo del tedenske rutine sproščanja.",
     },
     {
       period: "1–2 meseca",
@@ -1266,7 +1266,7 @@ const neckBackMassagerStory: MaguProductStoryContent = defineStory({
     {
       question: "Ali ga lahko uporabljam vsak dan?",
       answer:
-        "Da, priporočamo kratke seje po 15–20 minut. Če imate zdravstvene omejitve, se pred uporabo posvetujte z zdravnikom.",
+        "Da, priporočamo kratko uporabo, po 15–20 minut. Če imate zdravstvene omejitve, se pred uporabo posvetujte z zdravnikom.",
     },
     notMedicineFaq("masažer za vrat in hrbet"),
     ...sharedShippingFaq,
@@ -1329,18 +1329,18 @@ const stretcherStory: MaguProductStoryContent = defineStory({
   timeline: [
     {
       period: "Prva uporaba",
-      title: "Kratka seja",
+      title: "Kratka uporaba",
       text: "Začnite z 5 minutami v ležečem položaju, da se telo navadi na pritisk točk.",
     },
     {
       period: "Prvi teden",
-      title: "Podaljševanje seje",
+      title: "Postopno podaljševanje",
       text: "Postopoma podaljšujte čas uporabe na 8–10 minut, glede na lastno udobje.",
     },
     {
       period: "2–4 tedne",
       title: "Jutranja ali večerna rutina",
-      text: "Mnogi ga vključijo v jutranjo razteznino ali večerno sproščanje pred spanjem.",
+      text: "Mnogi ga vključijo v jutranje raztezanje ali večerno sproščanje pred spanjem.",
     },
     {
       period: "1–2 meseca",
@@ -1363,7 +1363,7 @@ const stretcherStory: MaguProductStoryContent = defineStory({
     },
     {
       title: "Vstanite počasi",
-      text: "Po seji se dvignite postopoma, brez nenadnih gibov.",
+      text: "Po uporabi se dvignite postopoma, brez nenadnih gibov.",
     },
   ],
   comparison: {
@@ -1405,12 +1405,12 @@ const stretcherStory: MaguProductStoryContent = defineStory({
     {
       question: "Ali je uporaba na začetku boleča?",
       answer:
-        "Pritisk je lahko na začetku intenziven, kar je normalno pri akupresurnih pripomočkih. Priporočamo krajše seje na začetku in postopno podaljševanje.",
+        "Pritisk je lahko na začetku intenziven, kar je normalno pri akupresurnih pripomočkih. Na začetku priporočamo krajšo uporabo in postopno podaljševanje.",
     },
     {
       question: "Koliko časa naj ga uporabljam naenkrat?",
       answer:
-        "Priporočamo 5–10 minut na sejo, enkrat do dvakrat dnevno, glede na lastno udobje.",
+        "Priporočamo 5–10 minut naenkrat, enkrat do dvakrat dnevno, glede na lastno udobje.",
     },
     {
       question: "Ali je primeren za začetnike?",
@@ -1946,7 +1946,7 @@ const ankleGelBraceStory: MaguProductStoryContent = defineStory({
     },
     {
       name: "Nedrseč silikonski rob",
-      specs: "Silikonski trak na zgornjem robu preprečuje zdrsavanje med hojo.",
+      specs: "Silikonski trak na zgornjem robu preprečuje drsenje med hojo.",
     },
   ],
   timeline: [
@@ -2076,7 +2076,7 @@ const kneeSupportStory: MaguProductStoryContent = defineStory({
     {
       icon: "check",
       title: "Nedrseč rob",
-      text: "Silikonski trak na robovih preprečuje zdrsavanje opornika med tekom ali vadbo.",
+      text: "Silikonski trak na robovih preprečuje drsenje opornika med tekom ali vadbo.",
     },
     {
       icon: "leaf",
@@ -2346,7 +2346,7 @@ const footMassagerStory: MaguProductStoryContent = defineStory({
     {
       question: "Ali je primeren za občutljiva stopala?",
       answer:
-        "Pri občutljivih stopalih priporočamo krajše seje z manj pritiska in nogavice kot blažilno plast med kožo in površino.",
+        "Pri občutljivih stopalih priporočamo krajšo uporabo z manj pritiska in nogavice kot blažilno plast med kožo in površino.",
     },
     {
       question: "Kako ga očistim?",
@@ -2362,7 +2362,7 @@ const footMassagerStory: MaguProductStoryContent = defineStory({
 const archSupportStory: MaguProductStoryContent = defineStory({
   displayName: "Podpora za lok stopala MAGU",
   subtitle:
-    "Ortotski vložek, ki nudi oporo loku stopala za bolj udobno stojo in hojo skozi dan.",
+    "Oblikovan vložek, ki nudi oporo loku stopala za bolj udobno stojo in hojo skozi dan.",
   socialProofLabel: "2000+ zadovoljnih strank",
   highlights: [
     "Vložek z oporo za lok stopala",
@@ -2479,7 +2479,7 @@ const archSupportStory: MaguProductStoryContent = defineStory({
     componentsLabel: "Če bi kupili podobne komponente posebej",
     componentsPrice: 36.9,
     maguLabel: "Cena podpore za lok stopala MAGU",
-    note: "Vključuje par ortotskih vložkov z oblikovano oporo loka in garancijo vračila.",
+    note: "Vključuje par vložkov z oblikovano oporo loka in garancijo vračila.",
   },
   faq: [
     {
@@ -2649,7 +2649,7 @@ const woodenFingerMassagerStory: MaguProductStoryContent = defineStory({
     {
       question: "Kako pogosto ga lahko uporabljam?",
       answer:
-        "Uporabljate ga lahko po potrebi, tudi večkrat dnevno – kratke seje po nekaj minut na roko.",
+        "Uporabljate ga lahko po potrebi, tudi večkrat dnevno – po nekaj minut na roko.",
     },
     {
       question: "Ali je primeren tudi za dlani?",
@@ -2697,7 +2697,7 @@ const triggerPointToolStory: MaguProductStoryContent = defineStory({
     {
       icon: "star",
       title: "Dopolnilo k raztezanju",
-      text: "Odlično se poda k redni razteznini ali vadbi za sprostitev mišic po treningu.",
+      text: "Odlično se poda k rednemu raztezanju ali vadbi za sprostitev mišic po treningu.",
     },
   ],
   materials: [
@@ -2722,7 +2722,7 @@ const triggerPointToolStory: MaguProductStoryContent = defineStory({
     },
     {
       period: "Prvi teden",
-      title: "Kratke seje",
+      title: "Kratka uporaba",
       text: "Uporabljajte 1–2 minuti na točko, z odmori med predeli.",
     },
     {

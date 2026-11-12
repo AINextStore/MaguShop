@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { BraceletPurposeBadge } from "@/components/product/bracelet-purpose-badge";
 import { PriceDisplay } from "@/components/product/price-display";
 import { PRIMARY_BRACELET_SLUG } from "@/config/bracelets";
+import { CONSENT_EVENT, hasOptionalConsent } from "@/lib/consent";
 
 const STORAGE_KEY = "magushop_recently_viewed";
 const MAX_ITEMS = 8;
@@ -39,14 +40,18 @@ function canonicalSlug(slug: string) {
 
 function subscribeRecent(onStoreChange: () => void) {
   window.addEventListener(RECENT_EVENT, onStoreChange);
+  window.addEventListener(CONSENT_EVENT, onStoreChange);
   window.addEventListener("storage", onStoreChange);
   return () => {
     window.removeEventListener(RECENT_EVENT, onStoreChange);
+    window.removeEventListener(CONSENT_EVENT, onStoreChange);
     window.removeEventListener("storage", onStoreChange);
   };
 }
 
+/** The list is optional storage: it is kept only after "Sprejmi vse". */
 function readRecentRaw() {
+  if (!hasOptionalConsent()) return "";
   try {
     return localStorage.getItem(STORAGE_KEY) ?? "";
   } catch {
@@ -131,18 +136,26 @@ export function RecentlyViewed({ current, catalog = [] }: RecentlyViewedProps) {
     .slice(0, 4);
 
   useEffect(() => {
-    try {
-      const stored = parseRecent(localStorage.getItem(STORAGE_KEY) ?? "");
-      const others = withoutCurrent(stored, current);
-      const next = JSON.stringify(
-        dedupeByCanonical([current, ...others]).slice(0, MAX_ITEMS),
-      );
-      if ((localStorage.getItem(STORAGE_KEY) ?? "") === next) return;
-      localStorage.setItem(STORAGE_KEY, next);
-      window.dispatchEvent(new Event(RECENT_EVENT));
-    } catch {
-      // Storage unavailable (private mode) – skip silently.
-    }
+    const record = () => {
+      if (!hasOptionalConsent()) return;
+      try {
+        const stored = parseRecent(localStorage.getItem(STORAGE_KEY) ?? "");
+        const others = withoutCurrent(stored, current);
+        const next = JSON.stringify(
+          dedupeByCanonical([current, ...others]).slice(0, MAX_ITEMS),
+        );
+        if ((localStorage.getItem(STORAGE_KEY) ?? "") === next) return;
+        localStorage.setItem(STORAGE_KEY, next);
+        window.dispatchEvent(new Event(RECENT_EVENT));
+      } catch {
+        // Storage unavailable (private mode) – skip silently.
+      }
+    };
+
+    record();
+    // Consent given while this product is open: record it then.
+    window.addEventListener(CONSENT_EVENT, record);
+    return () => window.removeEventListener(CONSENT_EVENT, record);
   }, [current]);
 
   if (items.length === 0) return null;

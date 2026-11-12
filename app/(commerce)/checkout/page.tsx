@@ -20,10 +20,10 @@ export default function CheckoutPage() {
             Blagajna
           </h1>
           <p className="mt-2 text-[var(--color-text-secondary)]">
-            Kontakt, dostava in plačilo — vse na eni strani
+            Kontakt, dostava in plačilo – vse na eni strani
           </p>
         </header>
-        <CheckoutForm />
+        <CheckoutForm standalone />
       </Container>
     </div>
   );

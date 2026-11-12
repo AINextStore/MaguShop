@@ -12,6 +12,17 @@ const manualRedirects = [
     destination: "/product/gel-kapa-za-migreno/",
     permanent: true,
   },
+  // The guide used to be published under a misspelt address.
+  {
+    source: "/nasveti/sprostilci-migrene-ki-jih-lahko-nadzorujete",
+    destination: "/nasveti/sprozilci-migrene-ki-jih-lahko-nadzorujete/",
+    permanent: true,
+  },
+  {
+    source: "/nasveti/sprostilci-migrene-ki-jih-lahko-nadzorujete/",
+    destination: "/nasveti/sprozilci-migrene-ki-jih-lahko-nadzorujete/",
+    permanent: true,
+  },
   {
     source: "/hematit-zapestnica",
     destination: "/landing/hematit-zapestnica/",

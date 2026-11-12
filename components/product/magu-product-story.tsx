@@ -140,8 +140,8 @@ function BenefitsSection({
     <section>
       <SectionHeading
         label="Prednosti"
-        title="Zakaj jo kupiti"
-        description="Za kaj se uporablja in kaj od nje dobite – na prvi pogled."
+        title="Zakaj ta izdelek"
+        description="Za kaj se uporablja in kaj z njim dobite – na prvi pogled."
       />
       <ul className="mt-8 grid gap-3 sm:grid-cols-2">
         {benefits.map((b) => (
@@ -161,7 +161,7 @@ function InclusionSection({ rows }: { rows: InclusionRow[] }) {
       <SectionHeading
         label="Sestava"
         title="Kaj vključuje"
-        description="Materiali in odstop od pogodbe iz opisa izdelka."
+        description="Iz česa je izdelek in kaj velja ob nakupu."
       />
       <ul className="mt-8 grid gap-3 sm:grid-cols-2">
         {rows.map((row) => (
@@ -182,7 +182,7 @@ function MaterialsSection({
       <SectionHeading
         label="Sestava"
         title="Materiali in specifikacije"
-        description="Kaj točno nosite – z jasnimi specifikacijami, brez marketinške meglice."
+        description="Iz česa je izdelek – z jasnimi podatki."
       />
       <ul className="mt-10 grid gap-4 md:grid-cols-2">
         {materials.map((m) => (
@@ -217,7 +217,7 @@ function TimelineSection({
       <SectionHeading
         label="Kako deluje"
         title="Časovnica pričakovanj"
-        description="Realističen ritm – vsak organizem se odzove drugače."
+        description="Realističen ritem – vsak organizem se odzove drugače."
       />
 
       {/* Desktop: horizontal timeline bar */}
@@ -298,8 +298,8 @@ function HowToSection({
     <section>
       <SectionHeading
         label="Uporaba"
-        title="Namestitev v nekaj korakih"
-        description="Enostavno: namestite in nosite čez dan."
+        title="Uporaba v nekaj korakih"
+        description="Kratka navodila za prvo uporabo."
       />
       <ol className="mt-8 grid gap-3 sm:grid-cols-2">
         {steps.map((step, i) => (
@@ -375,8 +375,8 @@ function ReviewsSection({
     <section>
       <SectionHeading
         label="Ocene kupcev"
-        title="Resnične izkušnje"
-        description="Kratke, konkretne zgodbe – vključno s fotografijami nošenja, kjer so na voljo."
+        title="Izkušnje kupcev"
+        description="Kaj o izdelku pravijo kupci. Izkušnje so osebne in se razlikujejo."
       />
 
       {withPhotos.length > 0 && (
@@ -472,14 +472,9 @@ function ReviewFooter({ name, meta }: { name: string; meta?: string }) {
         <cite className="not-italic text-sm font-semibold text-[var(--color-text-primary)]">
           {name}
         </cite>
-        <p className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
-          <InlineIcon
-            name="check"
-            size={11}
-            className="text-[var(--color-accent)]"
-          />
-          {meta ?? "Preverjen nakup"}
-        </p>
+        {meta && (
+          <p className="text-xs text-[var(--color-text-secondary)]">{meta}</p>
+        )}
       </div>
     </footer>
   );
@@ -627,7 +622,7 @@ function GuaranteeSection({
               size={15}
               className="text-[var(--color-accent)]"
             />
-            {guarantee.delivery}
+            Odprema v 1–2 delovnih dneh
           </span>
         </div>
       </Card>

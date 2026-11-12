@@ -119,7 +119,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const productSchema = productJsonLd(product, {
     displayName: maguStory?.displayName,
     facts,
-    reviews: maguStory?.reviews,
   });
   const faqSchema =
     maguStory?.faq?.length ? faqJsonLd(maguStory.faq) : null;

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limitRequests } from "@/lib/security/rate-limit";
 import { retrieveStripePaymentIntent } from "@/lib/stripe-server";
 import { CART_COOKIE } from "@/lib/woocommerce/store-api";
 import { updateRestOrderStatus } from "@/lib/woocommerce/rest-orders";
@@ -19,14 +20,22 @@ const COOKIE_CLEAR = {
  * before the order status changes.
  */
 export async function POST(request: Request) {
-  const body = (await request.json()) as {
-    orderId?: string | number;
-    paymentIntentId?: string;
+  const limited = limitRequests(request, "stripe-complete", 20, 10 * 60 * 1000);
+  if (limited) return limited;
+
+  const body = ((await request.json().catch(() => null)) ?? {}) as {
+    orderId?: unknown;
+    paymentIntentId?: unknown;
   };
 
   const orderId = Number(body.orderId);
-  const paymentIntentId = body.paymentIntentId?.trim() ?? "";
-  if (!orderId || !paymentIntentId.startsWith("pi_")) {
+  const paymentIntentId =
+    typeof body.paymentIntentId === "string" ? body.paymentIntentId.trim() : "";
+  if (
+    !Number.isInteger(orderId) ||
+    orderId <= 0 ||
+    !/^pi_[A-Za-z0-9_]{6,120}$/.test(paymentIntentId)
+  ) {
     return NextResponse.json(
       { error: "Manjkajo podatki o plačilu." },
       { status: 400 },
@@ -37,9 +46,14 @@ export async function POST(request: Request) {
   try {
     intent = await retrieveStripePaymentIntent(paymentIntentId);
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Stripe plačila ni bilo mogoče preveriti.";
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error("[stripe-complete] payment lookup failed:", error);
+    return NextResponse.json(
+      {
+        error:
+          "Plačila ni bilo mogoče preveriti. Če je bil znesek bremenjen, nas pokličite.",
+      },
+      { status: 502 },
+    );
   }
 
   if (intent.metadata?.wc_order_id !== String(orderId)) {
@@ -60,11 +74,14 @@ export async function POST(request: Request) {
   try {
     await updateRestOrderStatus(orderId, status, intent.id);
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Naročila ni bilo mogoče označiti kot plačanega.";
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error(`[stripe-complete] order ${orderId} not marked paid:`, error);
+    return NextResponse.json(
+      {
+        error:
+          "Plačilo je uspelo, naročila pa nismo mogli potrditi. Pokličite nas in navedite številko naročila.",
+      },
+      { status: 502 },
+    );
   }
 
   const response = NextResponse.json({

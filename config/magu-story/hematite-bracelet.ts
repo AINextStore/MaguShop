@@ -183,7 +183,7 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
       name: "Gregor H.",
       meta: "Ljubljana · preverjen nakup",
       rating: 5,
-      text: "Delam 8+ ur za računalnikom. Zapestje mi je zvečer pogosto »težko« od miške. Z hematitom imam občutek, da je zapestje bolj »podprto« čez dan – ni čudež, ampak rutina, ki mi paše.",
+      text: "Delam 8+ ur za računalnikom. Zapestje mi je zvečer pogosto »težko« od miške. S hematitom imam občutek, da je zapestje bolj »podprto« čez dan – ni čudež, ampak rutina, ki mi paše.",
     },
     {
       name: "Tina M.",

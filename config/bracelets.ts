@@ -18,8 +18,8 @@ export const BRACELET_SLUG_ORDER: string[] = [
 const WHY_BY_PATTERN: Array<{ pattern: RegExp; label: string; text: string }> = [
   {
     pattern: /ametist/,
-    label: "Za spanje",
-    text: "Vijolični ametist za konec dneva. Opomnik, da dan zaključite — ni uspavalo.",
+    label: "Za večer",
+    text: "Vijolični ametist za konec dneva. Opomnik, da dan zaključite – ni uspavalo.",
   },
   {
     pattern: /labradorit/,
@@ -33,12 +33,12 @@ const WHY_BY_PATTERN: Array<{ pattern: RegExp; label: string; text: string }> = 
   },
   {
     pattern: /bakrena|baker/,
-    label: "Za sklepe",
+    label: "Občutek opore",
     text: "Baker in magneti za občutek opore ob sklepih, ki jih čez dan bolj obremenjujete.",
   },
   {
     pattern: /energij|terapevtska/,
-    label: "Splošno olajšanje",
+    label: "Za delovni dan",
     text: "Jeklena zapestnica za dneve za računalnikom. Pod rokavom je skoraj nevidna.",
   },
 ];
