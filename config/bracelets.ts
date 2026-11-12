@@ -19,7 +19,7 @@ const WHY_BY_PATTERN: Array<{ pattern: RegExp; label: string; text: string }> = 
   {
     pattern: /ametist/,
     label: "Za spanje",
-    text: "Vijolični ametist za konec dneva. Opomnik, da dan odložite — ni uspavalo.",
+    text: "Vijolični ametist za konec dneva. Opomnik, da dan zaključite — ni uspavalo.",
   },
   {
     pattern: /labradorit/,

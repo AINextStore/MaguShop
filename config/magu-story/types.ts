@@ -94,11 +94,33 @@ export const sharedShippingFaq: MaguFaqItem[] = [
   },
 ];
 
+/** Accusative, sentence-initial form: "vrnete [kaj]". */
+const RETURN_OBJECT: Record<string, string> = {
+  zapestnica: "Zapestnico",
+  "gel kapa": "Gel kapo",
+  "bakrena zapestnica": "Bakreno zapestnico",
+  "ametist zapestnica": "Ametistno zapestnico",
+  "labradorit zapestnica": "Labradoritno zapestnico",
+  "hematit zapestnica": "Hematitno zapestnico",
+  "maska za oči": "Masko za oči",
+  "blazina za vrat": "Blazino za vrat",
+  "opornica za zapestje": "Opornico za zapestje",
+  "opornica za gleženj": "Opornico za gleženj",
+  "podpora za lok stopala": "Podporo za lok stopala",
+};
+
+function returnObject(productLabel: string): string {
+  return (
+    RETURN_OBJECT[productLabel] ??
+    productLabel.charAt(0).toUpperCase() + productLabel.slice(1)
+  );
+}
+
 export function guaranteeFor(productLabel: string) {
   return {
     returnDays: 14,
     delivery: "Dostava v 1–2 delovnih dneh po Sloveniji",
-    note: `${productLabel} lahko v 14 dneh od prevzema vrnete brez navedbe razloga.`,
+    note: `${returnObject(productLabel)} lahko v 14 dneh od prevzema vrnete brez navedbe razloga.`,
   };
 }
 

@@ -408,25 +408,20 @@ function ReviewsSection({
 
       {textOnly.length > 0 && (
         <div className={withPhotos.length > 0 ? "mt-8" : "mt-10"}>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-              Več mnenj
-            </p>
-            {textOnly.length > 4 && (
-              <div className="hidden gap-2 sm:flex">
-                <SliderArrow
-                  direction="prev"
-                  onClick={() => scrollByCards(-1)}
-                  label="Prejšnja mnenja"
-                />
-                <SliderArrow
-                  direction="next"
-                  onClick={() => scrollByCards(1)}
-                  label="Naslednja mnenja"
-                />
-              </div>
-            )}
-          </div>
+          {textOnly.length > 4 && (
+            <div className="mb-4 hidden justify-end gap-2 sm:flex">
+              <SliderArrow
+                direction="prev"
+                onClick={() => scrollByCards(-1)}
+                label="Prejšnja mnenja"
+              />
+              <SliderArrow
+                direction="next"
+                onClick={() => scrollByCards(1)}
+                label="Naslednja mnenja"
+              />
+            </div>
+          )}
 
           <div
             ref={scrollerRef}
@@ -449,7 +444,7 @@ function ReviewsSection({
             ))}
           </div>
           <p className="mt-3 text-center text-[11px] text-[var(--color-text-secondary)] sm:hidden">
-            Podrsajte za več mnenj →
+            Podrsajte vstran →
           </p>
         </div>
       )}

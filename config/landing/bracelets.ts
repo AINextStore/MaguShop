@@ -323,7 +323,7 @@ export const BRACELET_LANDINGS: readonly BraceletLandingDef[] = [
       heroKicker: "Ametist zapestnica",
       heroTitle: ["Večer, ki se umiri.", "Ametist ob zapestju."],
       heroLead:
-        "Vijolični kamen, tradicionalno povezan z umirjanjem ob koncu dneva. Ni uspavalo. Je zapestnica, ki jo nadenete, ko dan odložite.",
+        "Vijolični kamen, tradicionalno povezan z umirjanjem ob koncu dneva. Ni uspavalo. Je zapestnica, ki jo nadenete, ko dan zaključite.",
       heroPoints: [
         "Naraven ametist",
         "Lahka elastična izvedba",

@@ -141,7 +141,7 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Materiali in varnost",
         body: [
-          "Tipično: nerjavno jeklo in trajni magneti (približno 1.200–2.000 Gauss).",
+          "Tipično: nerjaveče jeklo in trajni magneti (približno 1.200–2.000 Gauss).",
           "Osebe z pacemakerjem naj se pred uporabo magnetnih izdelkov posvetujejo z zdravnikom.",
         ],
       },
@@ -400,7 +400,7 @@ export const guideArticles: GuideArticle[] = [
       {
         heading: "Kaj preveriti pred nakupom",
         body: [
-          "Material (nerjavno jeklo), nastavljivost, jasna politika vračila.",
+          "Material (nerjaveče jeklo), nastavljivost, jasna politika vračila.",
           "Če imate vsadek (pacemaker), vprašajte zdravnika.",
         ],
       },

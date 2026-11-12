@@ -18,7 +18,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
     "Diskretna vsakodnevna opora za zapestje – zasnovana za udobje, ki ga lahko nosite ves dan.",
   socialProofLabel: "2000+ zadovoljnih strank",
   highlights: [
-    "Nerjavno jeklo z nastavljivo zaponko",
+    "Nerjaveče jeklo z nastavljivo zaponko",
     "Namestite na zapestje in nosite čez dan",
     "Mnogi poročajo o sproščenosti zapestja",
     "Nastavljiva, brez orodja",
@@ -52,8 +52,8 @@ const braceletStory: MaguProductStoryContent = defineStory({
   ],
   materials: [
     {
-      name: "Nerjavno jeklo",
-      specs: "Kakovostno nerjavno jeklo, odporno na vsakodnevno nošenje in vlago.",
+      name: "Nerjaveče jeklo",
+      specs: "Kakovostno nerjaveče jeklo, odporno na vsakodnevno nošenje in vlago.",
       origin: "Izbrano zaradi vzdržljivosti in diskretnega, sodobnega videza.",
     },
     {
@@ -119,13 +119,13 @@ const braceletStory: MaguProductStoryContent = defineStory({
       { label: "Magnetna podpora", magu: true, ordinary: false },
       { label: "Nastavljiva velikost", magu: true, ordinary: "Redko" },
       {
-        label: "Kakovostno nerjavno jeklo",
+        label: "Kakovostno nerjaveče jeklo",
         magu: true,
         ordinary: "Pogosto plastika / poceni kovina",
       },
       { label: "14-dnevno vračilo", magu: true, ordinary: false },
       { label: "Namenjena vsakodnevnemu udobju", magu: true, ordinary: "Predvsem okras" },
-      { label: "Podpora v slovenščini", magu: true, ordinary: false },
+      { label: "Pomoč pri izbiri", magu: true, ordinary: false },
     ],
   },
   reviews: [
@@ -160,7 +160,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
     {
       question: "Iz kakšnega materiala je zapestnica?",
       answer:
-        "Iz kakovostnega nerjavnega jekla z vgrajenimi trajnimi (neodimijevimi) magneti. Površina je gladka in primerna za vsakodnevno nošenje.",
+        "Iz kakovostnega nerjavečega jekla z vgrajenimi trajnimi (neodimijevimi) magneti. Površina je gladka in primerna za vsakodnevno nošenje.",
     },
     {
       question: "Kako močni so magneti?",
@@ -175,7 +175,7 @@ const braceletStory: MaguProductStoryContent = defineStory({
     {
       question: "Kaj, če imam občutljivo kožo ali alergijo na kovine?",
       answer:
-        "Nerjavno jeklo je na splošno dobro prenašano, a občutljivost je individualna. Če veste, da ste občutljivi na kovine, najprej preizkusite krajše nošenje. V 14 dneh lahko izdelek vrnete.",
+        "Nerjaveče jeklo je na splošno dobro prenašano, a občutljivost je individualna. Če veste, da ste občutljivi na kovine, najprej preizkusite krajše nošenje. V 14 dneh lahko izdelek vrnete.",
     },
     notMedicineFaq("zapestnica"),
     ...sharedShippingFaq,
@@ -295,7 +295,7 @@ const copperBraceletStory: MaguProductStoryContent = defineStory({
       { label: "Nastavljiv obseg", magu: true, ordinary: "Fiksna velikost" },
       { label: "Zaščita pred hitrim temnenjem", magu: true, ordinary: false },
       { label: "14-dnevno vračilo", magu: true, ordinary: false },
-      { label: "Podpora v slovenščini", magu: true, ordinary: false },
+      { label: "Pomoč pri izbiri", magu: true, ordinary: false },
     ],
   },
   reviews: [
@@ -909,7 +909,7 @@ const neckMagnetBeltStory: MaguProductStoryContent = defineStory({
       { label: "Mehak, dihajoč tekstil", magu: true, ordinary: "Odvisno" },
       { label: "Primeren za daljše nošenje", magu: true, ordinary: "Odvisno" },
       { label: "14-dnevno vračilo", magu: true, ordinary: false },
-      { label: "Podpora v slovenščini", magu: true, ordinary: false },
+      { label: "Pomoč pri izbiri", magu: true, ordinary: false },
     ],
   },
   reviews: [
@@ -2822,7 +2822,7 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     "Komplet vrtljivih prstanov za mirnejše roke in bolj osredotočen um v trenutkih nemira ali stresa.",
   socialProofLabel: "2000+ zadovoljnih strank",
   highlights: [
-    "Nerjavno jeklo, vrtljiv zunanji obroč",
+    "Nerjaveče jeklo, vrtljiv zunanji obroč",
     "Nataknite prstan in ga zavrtite",
     "Za trenutke nemira, diskreten nakit",
     "Set več velikosti, hipoalergeno jeklo",
@@ -2846,7 +2846,7 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     {
       icon: "shield",
       title: "Hipoalergena izdelava",
-      text: "Izdelano iz nerjavnega jekla, primernega tudi za občutljivo kožo.",
+      text: "Izdelano iz nerjavečega jekla, primernega tudi za občutljivo kožo.",
     },
     {
       icon: "bolt",
@@ -2856,7 +2856,7 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
   ],
   materials: [
     {
-      name: "Nerjavno jeklo",
+      name: "Nerjaveče jeklo",
       specs: "Trpežno, hipoalergeno jeklo z gladko poliranim finišem.",
     },
     {
@@ -2914,7 +2914,7 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     rows: [
       { label: "Vrtljiv mehanizem za sprostitev", magu: true, ordinary: false },
       { label: "Set več velikosti/stilov", magu: true, ordinary: false },
-      { label: "Hipoalergeno nerjavno jeklo", magu: true, ordinary: "Odvisno" },
+      { label: "Hipoalergeno nerjaveče jeklo", magu: true, ordinary: "Odvisno" },
       { label: "Diskreten videz nakita", magu: true, ordinary: true },
       { label: "Brez baterij", magu: true, ordinary: true },
       { label: "14-dnevno vračilo", magu: true, ordinary: false },
@@ -2941,7 +2941,7 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     componentsLabel: "Če bi kupili podobne komponente posebej",
     componentsPrice: 35.9,
     maguLabel: "Cena seta vrtljivih prstanov MAGU",
-    note: "Vključuje komplet prstanov različnih velikosti iz nerjavnega jekla in garancijo vračila.",
+    note: "Vključuje komplet prstanov različnih velikosti iz nerjavečega jekla in garancijo vračila.",
   },
   faq: [
     {
@@ -2952,12 +2952,12 @@ const fidgetRingsStory: MaguProductStoryContent = defineStory({
     {
       question: "Ali je primerno za občutljivo kožo?",
       answer:
-        "Nerjavno jeklo je na splošno dobro prenašano tudi pri občutljivi koži, a individualna občutljivost se lahko razlikuje.",
+        "Nerjaveče jeklo je na splošno dobro prenašano tudi pri občutljivi koži, a individualna občutljivost se lahko razlikuje.",
     },
     {
       question: "Ali jih lahko nosim pod tušem?",
       answer:
-        "Nerjavno jeklo prenese občasen stik z vodo, a priporočamo, da jih pred daljšim namakanjem (kopanje, plavanje) snamete, da ohranite sijaj.",
+        "Nerjaveče jeklo prenese občasen stik z vodo, a priporočamo, da jih pred daljšim namakanjem (kopanje, plavanje) snamete, da ohranite sijaj.",
     },
     {
       question: "Ali je primerno za otroke?",

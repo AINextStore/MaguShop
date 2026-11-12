@@ -28,7 +28,7 @@ const values = [
   },
   {
     title: "Osebna podpora",
-    text: "Pišite ali pokličite v slovenščini – pomagamo pri izbiri izdelka za konkretno težavo.",
+    text: "Pišite ali pokličite – pomagamo pri izbiri izdelka za konkretno težavo.",
   },
   {
     title: "Hitra dostava",
@@ -168,8 +168,7 @@ export default function AboutPage() {
         <div className="relative mt-24 overflow-hidden rounded-[1.75rem] bg-[var(--color-text-primary)] p-8 text-center md:p-12">
           <h2 className="section-title text-white">Imate vprašanje?</h2>
           <p className="mx-auto mt-4 max-w-lg text-white/70">
-            Vprašajte o uporabi, materialih ali izbiri izdelka – odgovorimo v
-            slovenščini.
+            Vprašajte o uporabi, materialih ali izbiri izdelka.
           </p>
           <Link href="/kontakt/" className="mt-8 inline-block">
             <Button

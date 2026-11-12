@@ -49,7 +49,7 @@ const amethystStory: MaguProductStoryContent = defineStory({
   howTo: [
     {
       title: "Nadenite jo zvečer",
-      text: "Ko odložite dan, zapestnico nadenite na zapestje, ki vam je udobnejše. Naj ne tišči.",
+      text: "Ko zaključite dan, zapestnico nadenite na zapestje, ki vam je udobnejše. Naj ne tišči.",
     },
     {
       title: "Pustite jo čez noč ali jo snamite",

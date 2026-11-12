@@ -14,7 +14,7 @@ export interface ProductFactSheet {
 
 const DEFAULT_FACTS: ProductFactSheet = {
   materials:
-    "Materiali so navedeni na strani izdelka; večina Magu pripomočkov uporablja tekstil, gel polnila, nerjavno jeklo ali magnetne komponente, odvisno od modela.",
+    "Materiali so navedeni na strani izdelka; večina Magu pripomočkov uporablja tekstil, gel polnila, nerjaveče jeklo ali magnetne komponente, odvisno od modela.",
   howToUse:
     "Uporabljajte po navodilih na embalaži: namestite na mesto nelagodja, prilagodite prileganje in uporabljajte v kratkih, ponovljivih intervalih.",
   timeToRelief:
@@ -58,7 +58,7 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
   },
   "terapevtska-zapestnica-z-energijo": {
     materials:
-      "Nerjavno jeklo; vgrajeni neodimijevi (trajni) magneti približno 1.200–2.000 Gauss (odvisno od modela); nastavljiva zaponka; gladka, polirana površina.",
+      "Nerjaveče jeklo; vgrajeni neodimijevi (trajni) magneti približno 1.200–2.000 Gauss (odvisno od modela); nastavljiva zaponka; gladka, polirana površina.",
     howToUse:
       "Odprite zaponko, namestite na zapestje (običajno dominantno), prilagodite tako, da se rahlo premika, a ne drsi. Nosite čez dan; snemite pred tuširanjem, če želite ohraniti sijaj.",
     timeToRelief:
@@ -72,7 +72,7 @@ const FACTS_BY_SLUG: Record<string, ProductFactSheet> = {
   },
   "terapevtska-zapestnica-magu": {
     materials:
-      "Nerjavno jeklo z neodimijevimi magneti (približno 1.200–2.000 Gauss) in nastavljivo zaponko.",
+      "Nerjaveče jeklo z neodimijevimi magneti (približno 1.200–2.000 Gauss) in nastavljivo zaponko.",
     howToUse:
       "Namestite na zapestje, prilagodite velikost in nosite kot del vsakodnevne rutine.",
     timeToRelief:
@@ -134,6 +134,22 @@ export function getProductFacts(slug: string): ProductFactSheet {
   }
   if (key.includes("hematit")) {
     return FACTS_BY_SLUG["hematit-zapestnica-magu"];
+  }
+  if (key.includes("prstan")) {
+    return {
+      materials: key.includes("bakren") || key.includes("baker")
+        ? "Baker z vgrajenimi magneti; nastavljiv obseg; gladka površina za nošenje na prstu."
+        : "Kovina z vgrajenimi magneti; nastavljiv obseg; gladka površina za nošenje na prstu.",
+      howToUse:
+        "Nastavite obseg in nataknite prstan na prst. Nosite ga čez dan; snemite ga pred tuširanjem, če želite ohraniti površino.",
+      timeToRelief:
+        "Občutek na prstu je takojšen. Ali vam ustreza, se pokaže v prvih dneh nošenja.",
+      sizeFit: "Nastavljiva velikost za večino prstov. Če ne ustreza, velja 14-dnevno vračilo.",
+      intendedUse:
+        "Diskreten magnetni prstan za vsakodnevno nošenje – ni zdravilo.",
+      disclaimer:
+        "Prstan ne zdravi bolezni. Pri bolečinah v sklepih se posvetujte z zdravnikom.",
+    };
   }
   if (key.includes("zapestnica")) {
     return FACTS_BY_SLUG["terapevtska-zapestnica-z-energijo"];

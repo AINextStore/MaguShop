@@ -4,7 +4,7 @@ const badges: Array<{ icon: InlineIconName; label: string }> = [
   { icon: "lock", label: "Varno plačilo" },
   { icon: "truck", label: "Hitra dostava" },
   { icon: "return", label: "14-dnevno vračilo" },
-  { icon: "chat", label: "Podpora v slovenščini" },
+  { icon: "chat", label: "Pomoč pri izbiri" },
 ];
 
 export function TrustBadges() {

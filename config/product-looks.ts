@@ -67,7 +67,7 @@ const LOOKS: Array<{ test: RegExp; look: ProductLook }> = [
   {
     test: /ametist/,
     look: {
-      lead: "Vijolični ametist za konec dneva. Zapestnica je opomnik, da dan odložite — ni uspavalo in ne obljublja spanja.",
+      lead: "Vijolični ametist za konec dneva. Zapestnica je opomnik, da dan zaključite — ni uspavalo in ne obljublja spanja.",
       detail:
         "Lahke kroglice, elastična nit. Nadenete jo zvečer, zjutraj jo odložite na suho. Kamen ne mara vode in parfuma.",
       images: [
@@ -93,9 +93,9 @@ const LOOKS: Array<{ test: RegExp; look: ProductLook }> = [
   {
     test: /gel-kapa|migren/,
     look: {
-      lead: "Gel kapa za hlad na čelu in sencih. Zamrznete jo, nadenete ob prvih znakih in jo snamete, ko hlad popusti.",
+      lead: "Gel kapa hladi čelo in sence. Zamrznete jo, nadenete jo ob prvih znakih in jo snamete, ko hlad popusti.",
       detail:
-        "Primerna tudi za kratko toploto. Pri migreni jo večina uporablja hladno. Ni zdravilo in ne nadomesti zdravnika.",
+        "Primerna je tudi za kratko segrevanje. Pri migreni jo večina uporablja hladno. Ni zdravilo in ne nadomesti zdravnika.",
       images: [
         shot(PHOTO.calm, "Počitek"),
         shot(PHOTO.desk, "Dan za mizo"),
@@ -118,6 +118,28 @@ const LOOKS: Array<{ test: RegExp; look: ProductLook }> = [
   },
 ];
 
+const COPPER_RING: ProductLook = {
+  lead: "Bakren magnetni prstan za vsakodnevno nošenje na prstu.",
+  detail:
+    "Baker je na koži topel in se s časom rahlo spremeni. Velikost nastavite, da prstan ne tišči. Pred vodo in kremami ga snemite.",
+  images: [
+    shot(PHOTO.warm, "Bakren prstan"),
+    shot(PHOTO.gold, "Detajl kovine"),
+    shot(PHOTO.wrist, "Prstan na roki"),
+  ],
+};
+
+const RING: ProductLook = {
+  lead: "Magnetni prstan z nastavljivo velikostjo, za nošenje na prstu.",
+  detail:
+    "Nataknite ga na prst in ga nosite čez dan. Pred vodo in kremami ga snemite.",
+  images: [
+    shot(PHOTO.dark, "Magnetni prstan"),
+    shot(PHOTO.gold, "Detajl prstana"),
+    shot(PHOTO.wrist, "Prstan na roki"),
+  ],
+};
+
 const FALLBACK: ProductLook = {
   lead: "Izdelek za vsakdan: preprost za uporabo, brez naročnine in brez zapletenega rituala.",
   detail:
@@ -131,5 +153,8 @@ const FALLBACK: ProductLook = {
 
 export function getProductLook(slug: string, name: string): ProductLook {
   const hay = `${slug} ${name}`.toLowerCase();
+  if (hay.includes("prstan")) {
+    return /bakren|baker/.test(hay) ? COPPER_RING : RING;
+  }
   return LOOKS.find((entry) => entry.test.test(hay))?.look ?? FALLBACK;
 }

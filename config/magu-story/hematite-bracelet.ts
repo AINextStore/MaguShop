@@ -237,7 +237,7 @@ export const hematiteBraceletStory: MaguProductStoryContent = defineStory({
       name: "Nina F.",
       meta: "Škofja Loka · preverjen nakup",
       rating: 5,
-      text: "Za mamo, ki veliko plete. Rekla je, da ji zapestje manj »teži« po dolgem večeru. Meni je všeč, da je naročilo v slovenščini in da lahko vrneš v 14 dneh – zato sem upala naročiti.",
+      text: "Za mamo, ki veliko plete. Rekla je, da ji zapestje manj »teži« po dolgem večeru. Meni je všeč, da jo lahko vrneš v 14 dneh – zato sem upala naročiti.",
     },
   ],
   value: {
